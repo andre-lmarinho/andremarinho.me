@@ -16,11 +16,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.6",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/vercel": "^11.0.17",
-    "@upstash/redis": "^1.40.0",
-    "astro": "7.4.4",
+    "@astrojs/vercel": "^11.0.22",
+    "@upstash/redis": "^1.41.1",
+    "astro": "7.4.13",
     "satori": "0.63.2",
     "sharp": "0.35.5"
   },
