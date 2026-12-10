@@ -1,31 +1,17 @@
 ---
+import NavIcon from "@/components/ui/NavIcon.astro";
+
 type Props = { pathname: string };
 
 const { pathname } = Astro.props;
 const path = pathname.replace(/\/$/, "") || "/";
 
 const routes = [
-  {
-    label: "Home",
-    href: "/",
-    icon: "M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 21V12h6v9",
-  },
-  {
-    label: "About",
-    href: "/about",
-    icon: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
-  },
-  {
-    label: "Projects",
-    href: "/projects",
-    icon: "M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z",
-  },
-  {
-    label: "Posts",
-    href: "/posts",
-    icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8",
-  },
-];
+  { label: "Home", href: "/", icon: "home" },
+  { label: "About", href: "/about", icon: "about" },
+  { label: "Projects", href: "/projects", icon: "projects" },
+  { label: "Posts", href: "/posts", icon: "posts" },
+] as const;
 ---
 
 <header
@@ -68,19 +54,7 @@ const routes = [
             >
               <span class="sr-only">{label}</span>
 
-              <svg
-                class="pointer-events-none size-6"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d={icon} />
-              </svg>
+              <NavIcon name={icon} />
             </a>
 
             <span
