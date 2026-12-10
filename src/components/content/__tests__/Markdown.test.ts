@@ -58,10 +58,7 @@ describe("Markdown", () => {
     expect(page.querySelector("pre code")?.textContent).toBe(
       '<a href="/about">Example</a>',
     );
-    expect(page.querySelector("pre code")?.className).toBe(
-      "language-html lang-html",
-    );
-    expect(page.querySelector("pre span")).toBeNull();
+    expect(page.querySelector("pre code span[style*='color:']")).not.toBeNull();
     expect(page.querySelector("pre")?.getAttribute("tabindex")).toBe("0");
   });
 });
