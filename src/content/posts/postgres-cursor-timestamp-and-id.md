@@ -54,15 +54,45 @@ Notifications can share the same `sent_at` value, especially when several record
 
 Consider the following illustrative records, ordered by timestamp and ID. Integer IDs make the example easier to read; LawFlow uses UUIDs.
 
-|  ID | sent_at  | Page |
-| --: | -------- | ---- |
-| 105 | 14:02:00 | 1    |
-| 104 | 14:01:00 | 1    |
-| 103 | 14:01:00 | 2    |
-| 102 | 14:01:00 | 2    |
-| 101 | 14:00:00 | 3    |
-
 With a page size of two, the first page ends at ID `104`, with a timestamp of `14:01:00`.
+
+:::figure{label="FIG. 01" meta="LAWFLOW / CURSOR BOUNDARY" caption="A timestamp-only cursor resumes after 14:01:00 and skips the two records that share that timestamp but were not yet displayed."}
+<svg viewBox="0 0 360 250" role="img" aria-labelledby="fig-cursor-boundary">
+  <title id="fig-cursor-boundary">Five notifications ordered by timestamp, then ID. Page 1 shows IDs 105 and 104. A timestamp-only cursor after 14:01:00 skips IDs 103 and 102, which share that timestamp and were never displayed.</title>
+  <g font-family="monospace">
+    <text x="16" y="24" fill="#94a3b8" font-size="9.5">Ordered by sent_at, then id</text>
+    <g fill="#111827" stroke="#334155">
+      <rect x="16" y="40" width="328" height="28" rx="3"/>
+      <rect x="16" y="72" width="328" height="28" rx="3"/>
+      <rect x="16" y="104" width="328" height="28" rx="3" stroke="#f59e0b"/>
+      <rect x="16" y="136" width="328" height="28" rx="3" stroke="#f59e0b"/>
+      <rect x="16" y="168" width="328" height="28" rx="3"/>
+    </g>
+    <g fill="#e2e8f0" font-size="10">
+      <text x="32" y="58">105</text>
+      <text x="32" y="90">104</text>
+      <text x="32" y="122">103</text>
+      <text x="32" y="154">102</text>
+      <text x="32" y="186">101</text>
+    </g>
+    <g fill="#94a3b8" font-size="10">
+      <text x="110" y="58">14:02:00</text>
+      <text x="110" y="90">14:01:00</text>
+      <text x="110" y="122">14:01:00</text>
+      <text x="110" y="154">14:01:00</text>
+      <text x="110" y="186">14:00:00</text>
+      <text x="300" y="58" text-anchor="end">page 1</text>
+      <text x="300" y="90" text-anchor="end">page 1</text>
+      <text x="300" y="122" text-anchor="end">page 2</text>
+      <text x="300" y="154" text-anchor="end">page 2</text>
+      <text x="300" y="186" text-anchor="end">page 3</text>
+    </g>
+    <path d="M16 102 H344" fill="none" stroke="#22c55e" stroke-dasharray="4 3"/>
+    <text x="16" y="222" fill="#f59e0b" font-size="9.5">Skipped by the timestamp-only query: 103 and 102</text>
+    <text x="16" y="240" fill="#22c55e" font-size="9">Dashed line: composite cursor after id 104.</text>
+  </g>
+</svg>
+:::
 
 If the next-page query uses only the timestamp:
 
@@ -310,6 +340,10 @@ The better choice depends on the other queries that use the table, the distribut
 Marking a notification as read can also change its membership in a partial index.
 
 I would compare these alternatives using the actual query plan before adding another index to the application.
+
+:::decision{title="Choose the index from the query plan."}
+Filters and ordering identify the candidate indexes. The plan shows whether one of them helps.
+:::
 
 An index that supports pagination does not necessarily provide an index-only scan. Retrieving fields such as `title` may still require access to the table.
 

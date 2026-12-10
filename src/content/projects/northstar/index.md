@@ -42,6 +42,49 @@ A lift figure needs its comparison, a conversion rate needs its window, and an e
 
 Event, signal, and outcome remained distinct from instrumentation through reporting. The dashboard could then show both what happened and which business result the product associated with it.
 
+:::figure{label="FIG. 01" meta="NORTHSTAR / MODEL" caption="Four ingestion paths feed one event model. Events, signals and outcomes stay distinct, and the dashboard reads all three." width="full"}
+<svg viewBox="0 0 660 230" role="img" aria-labelledby="fig-northstar-model">
+  <title id="fig-northstar-model">SDK events, server events, webhooks and CSV imports enter one event model. Events are raw facts; signals name behaviors worth tracking; outcomes record business results. The dashboard reads events, signals and outcomes together.</title>
+  <defs>
+    <marker id="fig-northstar-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <g fill="#111827" stroke="#334155">
+      <rect x="8" y="30" width="136" height="32" rx="4"/>
+      <rect x="8" y="76" width="136" height="32" rx="4"/>
+      <rect x="8" y="122" width="136" height="32" rx="4"/>
+      <rect x="8" y="168" width="136" height="32" rx="4"/>
+      <rect x="208" y="88" width="120" height="48" rx="4"/>
+      <rect x="352" y="88" width="120" height="48" rx="4"/>
+      <rect x="496" y="88" width="156" height="48" rx="4"/>
+    </g>
+    <g font-size="9.5" fill="#e2e8f0">
+      <text x="76" y="50">SDK events</text>
+      <text x="76" y="96">Server events</text>
+      <text x="76" y="142">Webhooks</text>
+      <text x="76" y="188">CSV imports</text>
+      <text x="268" y="108">Event</text>
+      <text x="268" y="122" fill="#94a3b8" font-size="8.5">raw fact</text>
+      <text x="412" y="108">Signal</text>
+      <text x="412" y="122" fill="#94a3b8" font-size="8.5">behavior worth naming</text>
+      <text x="574" y="108">Outcome</text>
+      <text x="574" y="122" fill="#94a3b8" font-size="8.5">business result</text>
+    </g>
+    <g fill="none" stroke="#64748b" marker-end="url(#fig-northstar-arrow)">
+      <path d="M144 46 H176 V112 H208"/>
+      <path d="M144 92 H208"/>
+      <path d="M144 138 H176 V112 H208"/>
+      <path d="M144 184 H176 V112 H208"/>
+      <path d="M328 112 H352"/>
+      <path d="M472 112 H496"/>
+    </g>
+    <text x="330" y="210" fill="#94a3b8" font-size="9">The dashboard reads events, signals and outcomes from the same model.</text>
+  </g>
+</svg>
+:::
+
 ### Draw the charts for the questions being asked
 
 Bespoke SVG charts kept the visual language consistent and gave the interface control over annotations, states, and hierarchy without shipping a general-purpose charting library.

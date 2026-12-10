@@ -33,6 +33,37 @@ The cover is an illustration of the information the application presents, not a 
 
 The monitor reads Linux process and socket information from `/proc`. I index the listener inodes and defer process recognition until a matching descriptor is found. A shared socket still has to be detected even when one of its owners is not a recognized server.
 
+:::figure{label="FIG. 01" meta="DEVLINGER / SCAN" caption="The scan indexes listening sockets first. Process recognition runs only for a descriptor that matches an indexed listener inode."}
+<svg viewBox="0 0 360 290" role="img" aria-labelledby="fig-devlinger-scan">
+  <title id="fig-devlinger-scan">Scan sequence: read socket tables from /proc, index listener inodes, walk process descriptors until one matches an indexed inode, recognize the process with the command catalog, and display the result in the tray menu.</title>
+  <defs>
+    <marker id="fig-scan-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <g fill="#111827" stroke="#334155">
+      <rect x="60" y="28" width="240" height="34" rx="4"/>
+      <rect x="60" y="82" width="240" height="34" rx="4"/>
+      <rect x="60" y="136" width="240" height="34" rx="4" stroke="#22c55e"/>
+      <rect x="60" y="190" width="240" height="34" rx="4"/>
+    </g>
+    <g font-size="10" fill="#e2e8f0">
+      <text x="180" y="49">Read socket tables in /proc</text>
+      <text x="180" y="103">Index listener inodes</text>
+      <text x="180" y="157" fill="#22c55e">Match a process descriptor</text>
+      <text x="180" y="211">Recognize with command signatures</text>
+    </g>
+    <g fill="none" stroke="#64748b" marker-end="url(#fig-scan-arrow)">
+      <path d="M180 62 V82"/>
+      <path d="M180 116 V136"/>
+      <path d="M180 170 V190"/>
+    </g>
+    <text x="180" y="252" fill="#94a3b8" font-size="9">Unmatched processes are never classified.</text>
+  </g>
+</svg>
+:::
+
 The command catalog also resolves each candidate path once per matching call instead of resolving it again for every signature. That matters for symlinked development tools, but it does not require a cache that survives between scans.
 
 ### Measure the whole scan

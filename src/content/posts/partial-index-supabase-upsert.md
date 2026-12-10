@@ -106,6 +106,9 @@ PostgreSQL can now infer the partial unique index. Repeating the statement leave
 
 The `WHERE` expression belongs to the conflict target. It helps PostgreSQL identify the index that governs the conflict; it does not act as a filter on the rows supplied to `INSERT`.
 
+:::comparison{label="Conflict target" left-title="Column list only" left="ON CONFLICT (workspace_id, user_id, dedupe_key) fails with 42P10 against the partial index." right-title="Column list and predicate" right="ON CONFLICT (workspace_id, user_id, dedupe_key) WHERE dedupe_key IS NOT NULL infers the partial index and leaves the existing row unchanged."}
+:::
+
 PostgreSQL documents these rules in its [INSERT and ON CONFLICT reference](https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT).
 
 The limitation in the Supabase integration was that its [JavaScript upsert API](https://supabase.com/docs/reference/javascript/upsert) exposed the conflict columns without an equivalent option for the index predicate.
@@ -171,6 +174,10 @@ WHERE revoked_at IS NULL;
 The predicate is part of the business rule. Several historical memberships may exist, but only one can remain active.
 
 Replacing this index with an unconditional unique index would prevent the historical records from coexisting.
+
+:::decision{title="Keep the predicate when it defines the rule."}
+A predicate that only restates `NOT NULL` columns can go. One that separates active rows from historical rows stays.
+:::
 
 In this case, preserve the predicate and use an operation that can express the required conflict target:
 
@@ -279,12 +286,8 @@ I measured the change in June 2026, using an isolated workspace seeded with lead
 
 The comparison counted notification-generation write statements when opening the notification panel with unread notifications.
 
-| Metric                                  | Before |   After |
-| --------------------------------------- | -----: | ------: |
-| Write statements                        | ~30–60 |       1 |
-| Captured duplicate-key errors (`23505`) | ~30–60 |       0 |
-| Write statement reduction               |      — | ~97–98% |
-| Elapsed time reduction                  |      — | ~20–40% |
+:::benchmark{label="Benchmark / LawFlow" before="~30–60" after="1" before-label="Individual inserts" after-label="One batch" note="Write statements when opening the notification panel · June 2026 · duplicate-key errors (23505) ~30–60 → 0 · statement reduction ~97–98% · elapsed time ~20–40% lower"}
+:::
 
 The old inserts already ran concurrently through `Promise.all`. Replacing them with one batch therefore did not eliminate 30–60 sequential network round trips.
 

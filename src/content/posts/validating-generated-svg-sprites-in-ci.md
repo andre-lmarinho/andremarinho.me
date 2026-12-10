@@ -33,17 +33,35 @@ The generator reads the catalog and produces two artifacts:
 
 The generation pipeline follows this structure:
 
-```text
-Icon catalog + Lucide SVG files
-             |
-      Validate and sort
-             |
-      Validated icon collection
-          /          \
-    SVG sprite    TypeScript names
-```
-
-Both outputs use the same validated icon collection.
+:::figure{label="FIG. 01" meta="TYPED-SVG-SPRITE / PIPELINE" caption="The catalog and Lucide files pass one validation step. Both generated outputs come from the same sorted collection."}
+<svg viewBox="0 0 360 290" role="img" aria-labelledby="fig-generation-pipeline">
+  <title id="fig-generation-pipeline">The icon catalog and Lucide SVG files pass through validation and sorting, producing one validated icon collection. That collection feeds two outputs: the SVG sprite and the TypeScript icon names.</title>
+  <defs>
+    <marker id="fig-pipeline-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <rect x="100" y="28" width="160" height="32" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="180" y="48" fill="#e2e8f0" font-size="10">Icon catalog + SVG files</text>
+    <path d="M180 60 V92" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
+    <rect x="100" y="92" width="160" height="32" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="180" y="112" fill="#e2e8f0" font-size="10">Validate and sort</text>
+    <path d="M180 124 V156" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
+    <rect x="100" y="156" width="160" height="32" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
+    <text x="180" y="176" fill="#22c55e" font-size="10">Validated icons</text>
+    <path d="M180 188 V204 H96 V216" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
+    <path d="M180 204 H264 V216" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
+    <rect x="16" y="216" width="160" height="36" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="96" y="232" fill="#e2e8f0" font-size="9.5">SVG sprite</text>
+    <text x="96" y="245" fill="#94a3b8" font-size="8.5">public/icons/sprite.svg</text>
+    <rect x="184" y="216" width="160" height="36" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="264" y="232" fill="#e2e8f0" font-size="9.5">Type names</text>
+    <text x="264" y="245" fill="#94a3b8" font-size="8.5">src/icon/icon-names.ts</text>
+    <text x="180" y="278" fill="#94a3b8" font-size="9">Both outputs come from the same sorted collection.</text>
+  </g>
+</svg>
+:::
 
 The generated TypeScript file uses the standard literal-array pattern:
 
@@ -240,15 +258,35 @@ The developer must run the generator, review the output, and include the expecte
 
 The project uses complementary checks rather than relying on a single successful build.
 
-| Check                       | Guarantee within its scope                                            |
-| --------------------------- | --------------------------------------------------------------------- |
-| TypeScript                  | Component calls use allowed icon names                                |
-| Generator validation        | Selected inputs meet the generator's supported format                 |
-| Identifier consistency test | The catalog, generated names, and symbol IDs agree                    |
-| Fresh-generation test       | Committed artifacts match current generator output                    |
-| CI Git checks               | Expected artifacts are tracked and regeneration leaves them unchanged |
-
-Each check addresses a different failure mode.
+:::figure{label="FIG. 02" meta="TYPED-SVG-SPRITE / CHECKS" caption="Each layer guarantees one thing within its scope. None of them covers the whole chain alone."}
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-validation-layers">
+  <title id="fig-validation-layers">Five validation layers from top to bottom: TypeScript checks icon names at call sites, generator validation checks inputs, the identifier consistency test checks catalog, names and symbol IDs, the fresh-generation test compares output with committed artifacts, and CI Git checks confirm tracked artifacts stay unchanged.</title>
+  <g font-family="monospace">
+    <text x="16" y="24" fill="#94a3b8" font-size="9.5">Each layer covers one failure mode</text>
+    <g fill="#111827" stroke="#334155">
+      <rect x="16" y="36" width="328" height="44" rx="4"/>
+      <rect x="16" y="88" width="328" height="44" rx="4"/>
+      <rect x="16" y="140" width="328" height="44" rx="4"/>
+      <rect x="16" y="192" width="328" height="44" rx="4"/>
+      <rect x="16" y="244" width="328" height="44" rx="4" stroke="#22c55e"/>
+    </g>
+    <g font-size="10">
+      <text x="30" y="54" fill="#e2e8f0">TypeScript</text>
+      <text x="30" y="106" fill="#e2e8f0">Generator validation</text>
+      <text x="30" y="158" fill="#e2e8f0">Identifier consistency test</text>
+      <text x="30" y="210" fill="#e2e8f0">Fresh-generation test</text>
+      <text x="30" y="262" fill="#22c55e">CI Git checks</text>
+    </g>
+    <g font-size="9" fill="#94a3b8">
+      <text x="30" y="70">Component calls use allowed icon names</text>
+      <text x="30" y="122">Selected inputs meet the supported format</text>
+      <text x="30" y="174">Catalog, generated names and symbol IDs agree</text>
+      <text x="30" y="226">Committed artifacts match current generator output</text>
+      <text x="30" y="278">Tracked files stay unchanged by regeneration</text>
+    </g>
+  </g>
+</svg>
+:::
 
 None of them independently proves that every SVG symbol renders correctly in every browser or that the production server delivers the same artifact.
 

@@ -28,6 +28,40 @@ The team delivered:
 
 Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker. Project data, sessions, tool calls, and checkpoints were persisted, while WebSockets carried terminal output, file events, and agent updates.
 
+:::figure{label="FIG. 01" meta="ANVIL / EXECUTION" caption="Each project runs in its own temporary sandbox. Persistence keeps the session state. WebSockets return output and events to the workspace."}
+<svg viewBox="0 0 360 290" role="img" aria-labelledby="fig-anvil-execution">
+  <title id="fig-anvil-execution">The agent conversation sends requests to a Go sandbox manager. The manager runs each project in an isolated Firecracker sandbox. Project data, sessions, tool calls and checkpoints persist in storage. WebSockets carry terminal output, file events and agent updates back to the workspace.</title>
+  <defs>
+    <marker id="fig-anvil-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <g fill="#111827" stroke="#334155">
+      <rect x="60" y="28" width="240" height="34" rx="4"/>
+      <rect x="60" y="82" width="240" height="34" rx="4"/>
+      <rect x="60" y="136" width="240" height="34" rx="4" stroke="#22c55e"/>
+      <rect x="20" y="200" width="150" height="34" rx="4"/>
+      <rect x="190" y="200" width="150" height="34" rx="4"/>
+    </g>
+    <g font-size="10" fill="#e2e8f0">
+      <text x="180" y="49">Agent conversation</text>
+      <text x="180" y="103">Go sandbox manager</text>
+      <text x="180" y="157" fill="#22c55e">Firecracker sandbox per project</text>
+      <text x="95" y="221">Persisted state</text>
+      <text x="265" y="221">Workspace UI</text>
+    </g>
+    <g fill="none" stroke="#64748b" marker-end="url(#fig-anvil-arrow)">
+      <path d="M180 62 V82"/>
+      <path d="M180 116 V136"/>
+      <path d="M90 170 V200"/>
+    </g>
+    <path d="M300 153 H330 V217 H340" fill="none" stroke="#22c55e" stroke-dasharray="4 3" marker-end="url(#fig-anvil-arrow)"/>
+    <text x="330" y="270" fill="#94a3b8" font-size="8.5">WebSocket · terminal, files, agent</text>
+  </g>
+</svg>
+:::
+
 ## Decisions
 
 ### Keep the development loop in one frame
@@ -40,7 +74,32 @@ The interface had to keep file events, terminal output, and agent progress in sy
 
 ### Make reversibility visible
 
-Each agent step became a Git checkpoint the developer could inspect or return to from the interface. The product also asked for confirmation before destructive commands.
+Each agent step became a Git checkpoint the developer could inspect or return to from the interface.
+
+:::figure{label="FIG. 02" meta="ANVIL / CHECKPOINTS" caption="Each agent step leaves a Git checkpoint. The developer can inspect any checkpoint or return to it from the interface."}
+<svg viewBox="0 0 360 150" role="img" aria-labelledby="fig-anvil-checkpoints">
+  <title id="fig-anvil-checkpoints">Three agent steps, each followed by a Git checkpoint. The developer can inspect any checkpoint or return the project to it.</title>
+  <g font-family="monospace" text-anchor="middle">
+    <path d="M40 60 H320" fill="none" stroke="#334155"/>
+    <g fill="#111827" stroke="#334155">
+      <rect x="18" y="40" width="88" height="40" rx="4"/>
+      <rect x="136" y="40" width="88" height="40" rx="4"/>
+      <rect x="254" y="40" width="88" height="40" rx="4" stroke="#22c55e"/>
+    </g>
+    <g font-size="9.5" fill="#e2e8f0">
+      <text x="62" y="56">Agent step 1</text>
+      <text x="62" y="70" fill="#94a3b8" font-size="8.5">checkpoint</text>
+      <text x="180" y="56">Agent step 2</text>
+      <text x="180" y="70" fill="#94a3b8" font-size="8.5">checkpoint</text>
+      <text x="298" y="56" fill="#22c55e">Agent step 3</text>
+      <text x="298" y="70" fill="#94a3b8" font-size="8.5">checkpoint</text>
+    </g>
+    <text x="180" y="112" fill="#94a3b8" font-size="9">Inspect any checkpoint or return to it.</text>
+  </g>
+</svg>
+:::
+
+The product also asked for confirmation before destructive commands.
 
 ## Disclosure
 

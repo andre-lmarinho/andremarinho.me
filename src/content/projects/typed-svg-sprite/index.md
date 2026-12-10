@@ -73,6 +73,9 @@ The second experiment copies Cal.diy's actual components and 156-symbol sprite i
 
 Loading results were mixed. In the synthetic dashboard, median LCP improved from 796 to 768 ms with the scoped sprite, while icon geometry resolved later, from 791 to 872 ms. LCP measured text; the custom geometry proxy uses `getBBox()` and a following frame, not exact pixel visibility. The experiments used 15 samples per condition, emulated network and CPU limits, and cold/repeat document navigations. Cache reuse applied to every strategy.
 
+:::benchmark{label="Measurement / typed-svg-sprite · icon readiness" before="791 ms" after="872 ms" before-label="Inline SVG" after-label="Sprite, 60 icons" note="Median icon geometry ready · synthetic dashboard · first visit · 15 samples per condition · LCP improved 796 → 768 ms in the same runs"}
+:::
+
 The [synthetic report](https://github.com/andre-lmarinho/typed-svg-sprite/blob/5d5079105dd92afeda024af1911ca7a4ca72aa13/docs/performance-analysis.md) and [source-extraction report](https://github.com/andre-lmarinho/typed-svg-sprite/blob/5d5079105dd92afeda024af1911ca7a4ca72aa13/docs/cal-diy-performance-analysis.md) retain methods, raw samples and reproduction commands. These results do not establish a general loading-time improvement or an enterprise production gain. The complete Cal.diy Next.js application, SSR/hydration and production delivery were not measured, and the experiments are not one combined A/B test. Type safety and generated-artifact consistency remain separate development benefits; maintenance savings were not measured.
 
 ## Evidence and licensing

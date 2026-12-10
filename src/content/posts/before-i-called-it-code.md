@@ -56,6 +56,9 @@ That changed what a discrepancy meant. If a value was wrong in the spreadsheet, 
 
 It did not remove the need to check the numbers. Errors in the system still needed someone to investigate them. What it removed was the repeated work of extracting and transferring the information.
 
+:::comparison{label="The spreadsheet's source" left-title="Before" left="Copy the figures by hand from a printed report, almost every day." right-title="After" right="Read directly from the system's SQL database, so a discrepancy traces back to its source."}
+:::
+
 I was learning about databases by working with one that people already depended on.
 
 ## Then came logistics

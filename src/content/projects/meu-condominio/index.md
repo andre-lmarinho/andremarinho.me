@@ -28,6 +28,37 @@ The monorepo separates the authenticated Next.js application from the public sit
 
 A correction or cancellation creates a new movement revision instead of overwriting the previous value. The history retains the earlier record, reason, and time of the change. Financial facts and the cash balance are updated in the same transaction, so the balance can be reconstructed from the records.
 
+:::figure{label="FIG. 01" meta="MEU CONDOMÍNIO / REVISIONS" caption="Illustrative sequence. Each correction or cancellation adds a revision, so the earlier record stays in the history."}
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-revision-chain">
+  <title id="fig-revision-chain">A movement starts as revision one, the original entry. A correction adds revision two with its reason and time, and a cancellation adds revision three. Each earlier revision remains in the history.</title>
+  <defs>
+    <marker id="fig-revision-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <g fill="#111827" stroke="#334155">
+      <rect x="60" y="30" width="240" height="50" rx="4"/>
+      <rect x="60" y="112" width="240" height="50" rx="4"/>
+      <rect x="60" y="194" width="240" height="50" rx="4" stroke="#22c55e"/>
+    </g>
+    <g fill="#e2e8f0" font-size="10">
+      <text x="180" y="50">Revision 1</text>
+      <text x="180" y="66" fill="#94a3b8" font-size="9">original entry</text>
+      <text x="180" y="132">Revision 2</text>
+      <text x="180" y="148" fill="#94a3b8" font-size="9">correction · reason · time</text>
+      <text x="180" y="214" fill="#22c55e">Revision 3</text>
+      <text x="180" y="230" fill="#94a3b8" font-size="9">cancellation · reason · time</text>
+    </g>
+    <g fill="none" stroke="#64748b" marker-end="url(#fig-revision-arrow)">
+      <path d="M180 80 V112"/>
+      <path d="M180 162 V194"/>
+    </g>
+    <text x="180" y="272" fill="#94a3b8" font-size="9">The balance is updated in the same transaction.</text>
+  </g>
+</svg>
+:::
+
 ### Enforce the condominium boundary in the database
 
 Users only see condominiums where they are members. Row Level Security and composite foreign keys protect tenant boundaries; financial RPCs check membership and serialize writes for the condominium. Database tests run migrations against a clean database and use pgTAP to check permissions and financial invariants.
