@@ -32,8 +32,8 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
       { name: project.title, path: `/projects/${slug}` },
     ])}
   />
-  <article class="py-12 sm:py-16">
-    <header class="page-container project-copy space-y-5">
+  <article>
+    <header class="page-container space-y-5">
       <MorphTitle
         as="h1"
         title={project.title}
@@ -72,7 +72,7 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
 
     <ProjectImage project={project} />
 
-    <div class="page-container project-copy">
+    <div class="page-container">
       <Markdown content={project.body} />
       {posts.length > 0 ? (
         <aside
@@ -88,9 +88,3 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
     </div>
   </article>
 </Base>
-
-<style>
-.project-copy {
-  padding-block: 0;
-}
-</style>
