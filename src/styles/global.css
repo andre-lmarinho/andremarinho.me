@@ -9,7 +9,7 @@
   --color-muted: light-dark(#475569, #94a3b8);
   --color-faint: light-dark(#58677c, #7e8ca3);
   --color-foreground: light-dark(#0f172a, #e2e8f0);
-  --color-accent: light-dark(#15803d, #22c55e);
+  --color-accent: light-dark(#166534, #22c55e);
   --color-warning: light-dark(#b45309, #f59e0b);
   --font-body: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
