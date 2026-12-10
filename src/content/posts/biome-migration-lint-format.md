@@ -1,22 +1,44 @@
 ---
-title: "Migrating from ESLint and Prettier to Biome: what the benchmark missed"
-description: A Next.js migration to Biome cut local lint and format time, but also changed CI coverage, formatting, and accessibility tests. Here's what I'd check before switching.
+title: "Migrating from ESLint and Prettier to Biome: Performance and Rule Coverage"
+description: A Next.js migration from ESLint and Prettier to Biome, comparing lint and format performance, rule coverage, CI enforcement, and accessibility testing.
 date: 2026-11-10
-tags: Biome, ESLint, Prettier, CI, Developer Tooling
+tags: Biome, ESLint, Prettier, Next.js, CI, Developer Tooling
 project: turistar
 ---
 
-When I replaced ESLint and Prettier with Biome in [Turistar](/projects/turistar), the local checks became much faster. In a later comparison, lint went from 2.21 seconds to 0.19 seconds and the combined quality gate went from 6.50 seconds to 0.99 seconds.
+Is Biome a suitable replacement for ESLint and Prettier in a Next.js application? The answer depends on more than execution speed.
 
-The [actual pull request](https://github.com/andre-lmarinho/turistar/pull/368) changed more than the tool running the checks. It changed which files CI inspected, introduced different formatting choices, and removed `jest-axe` tests along with the old dependencies. A follow-up had to clean up hundreds of diagnostics before the new checks could be applied across the project.
+When I replaced ESLint and Prettier with Biome in [Turistar](/projects/turistar), local checks became significantly faster. In a later comparison, lint time went from 2.21 seconds to 0.19 seconds, while the combined quality gate went from 6.50 seconds to 0.99 seconds.
 
-Before comparing speed, establish what the existing checks protect. A faster gate can also be a weaker one.
+However, the [migration pull request](https://github.com/andre-lmarinho/turistar/pull/368) also changed which files CI inspected, introduced different formatting conventions, and removed automated accessibility tests. A follow-up had to address hundreds of diagnostics before the new checks could be applied across the project.
 
-## The old and new gates did different work
+The migration demonstrated a performance benefit, but the timing comparison alone could not establish equivalent quality coverage.
 
-Turistar is a Next.js application using TypeScript and React. Before the migration, ESLint used the Next.js recommended and Core Web Vitals rules, a TypeScript parser, and React and React Hooks plugins. Prettier handled formatting, including a Tailwind plugin configured for `cva` calls.
+Before comparing speed, establish what the existing checks protect.
 
-The migration introduced Biome 2.3.10 and changed the package scripts to:
+## ESLint and Prettier vs. Biome: compare what the tools check
+
+Turistar is a Next.js application using TypeScript and React.
+
+Before the migration, ESLint used the Next.js recommended and Core Web Vitals rules, a TypeScript parser, and React and React Hooks plugins. Prettier handled formatting, including a Tailwind plugin configured for `cva` calls.
+
+The migration introduced Biome 2.3.10.
+
+| Responsibility                    | Before                            | After the migration                        |
+| --------------------------------- | --------------------------------- | ------------------------------------------ |
+| JavaScript and TypeScript linting | ESLint                            | Biome                                      |
+| React and Next.js rules           | ESLint configurations and plugins | Biome recommended rules and domains        |
+| Code formatting                   | Prettier                          | Biome                                      |
+| Tailwind class formatting         | Prettier Tailwind plugin          | No equivalent configured in this migration |
+| TypeScript checking               | TypeScript compiler               | TypeScript compiler                        |
+| Rendered accessibility assertions | jest-axe                          | Removed                                    |
+| CI lint scope                     | Repository-wide                   | Changed files                              |
+
+This comparison describes the historical Turistar configuration. It is not a complete inventory of the capabilities available in either tool today.
+
+Replacing ESLint and Prettier does not require removing TypeScript checking or accessibility tests. Those were separate responsibilities, even when the associated dependencies appeared in the same migration.
+
+The new package scripts were:
 
 ```json
 {
@@ -26,71 +48,226 @@ The migration introduced Biome 2.3.10 and changed the package scripts to:
 }
 ```
 
-The [new configuration](https://github.com/andre-lmarinho/turistar/blob/6e023dddd0d0b175dd8136ad4609e52451738102/biome.json) enabled recommended rules and the React and Next domains. TypeScript checking remained a separate command. Combining lint and formatting under Biome did not turn `biome check` into a replacement for `tsc`.
+The [Biome configuration](https://github.com/andre-lmarinho/turistar/blob/6e023dddd0d0b175dd8136ad4609e52451738102/biome.json) enabled recommended rules and the React and Next.js domains.
 
-The pre-commit setup also changed. Previously, `lint-staged` ran Prettier and ESLint fixes on staged JavaScript and TypeScript files. Afterward, it ran `biome check --write` on those files and formatted staged JSON. The Biome command treated warnings as errors unless `SKIP_WARNINGS` was enabled. Those are enforcement choices, separate from the rules themselves.
+The `biome check` command consolidated several code-quality checks, but it did not replace the TypeScript compiler. Typechecking remained a separate step.
 
-### Preserve architecture rules explicitly
+## Preserve ESLint rules that enforce application architecture
 
-The Biome configuration added restricted-import patterns for module boundaries. For example, code under `src/shared` could not import from `@/features/**` or `@/app/**`; code under `src/features` could not import from `@/app/**`.
+Lint rules can protect more than code style.
 
-This is the kind of rule I would check independently during any linter migration. A linter can report unused variables and still allow dependencies to cross a boundary the architecture relies on. The useful question is not whether both tools have a rule called `noRestrictedImports`; it is whether the configured patterns, file scopes, and severity enforce the intended boundary.
+The Turistar configuration enforces architectural boundaries between application modules. For example:
 
-Biome's [migration documentation](https://biomejs.dev/installation/migrate-from-other-tools/) notes that translated or inspired rules may not behave exactly like their ESLint counterparts. For a rule that matters, I would test a deliberately invalid import in the affected directory as well as an allowed import outside it. I did not preserve such a side-by-side rule parity test for this migration.
+- Code under `src/shared` cannot import from `@/features/**` or `@/app/**`.
+- Code under `src/features` cannot import from `@/app/**`.
 
-## Formatting changes are part of the diff
+The migration configured Biome's `noRestrictedImports` rule with directory-specific overrides.
 
-The previous Prettier configuration specified single quotes, a print width of 100, and the Tailwind plugin. The new Biome configuration specified double quotes, a line width of 110, and no equivalent Tailwind plugin in that setup. The PR also enabled parsing for Tailwind directives and CSS modules.
+This excerpt shows one of the restricted-import patterns from the historical configuration:
 
-Those differences matter in review. A formatter change can produce a large diff even when application behavior stays the same. A removed plugin can also stop performing a transformation the team expects. I would separate the mechanical formatting commit from changes to application logic and inspect representative output, including Tailwind class handling, rather than assuming migrated settings produce identical files.
+```json
+{
+  "noRestrictedImports": {
+    "level": "error",
+    "options": {
+      "patterns": [
+        {
+          "group": ["@/features/**"],
+          "message": "Shared should not import from features to avoid circular dependencies."
+        }
+      ]
+    }
+  }
+}
+```
 
-The migration tools in Biome's documentation can translate configuration, but their output still needs review. They were not evidence that this historical PR preserved every Prettier or ESLint behavior.
+The rule appears inside an override that restricts its scope to files under `src/shared`. The example omits the other restrictions.
 
-## Changed-files linting left a gap
+The configuration matters as much as the rule name. Two linters can offer similarly named rules while interpreting patterns, file scopes, or exceptions differently.
 
-Before the switch, CI ran the project's lint script over the repository. The migration changed the CI step to obtain changed paths from Git and run Biome against those paths:
+Biome's [migration documentation](https://biomejs.dev/installation/migrate-from-other-tools/) explains that translated or inspired rules may not behave exactly like their ESLint counterparts.
+
+For architecture rules, I would test representative imports that should be accepted or rejected.
+
+| Importing file                 | Imported module   | Expected result               |
+| ------------------------------ | ----------------- | ----------------------------- |
+| `src/shared/example.ts`        | `@/features/auth` | Rejected                      |
+| `src/shared/example.ts`        | `@/app/settings`  | Rejected                      |
+| `src/features/auth/example.ts` | `@/app/settings`  | Rejected                      |
+| `src/features/auth/example.ts` | `@/shared/utils`  | Allowed by these restrictions |
+
+These are illustrative rule-validation scenarios derived from the configuration. I did not preserve a side-by-side rule parity test for the original migration.
+
+The objective is not necessarily to reproduce every ESLint rule. It is to make any change in enforcement intentional.
+
+## Review formatting differences separately
+
+The previous Prettier configuration used single quotes, a print width of 100, and the Tailwind formatting plugin.
+
+The new Biome configuration used double quotes, a line width of 110, and no equivalent Tailwind class-sorting configuration.
+
+It also enabled CSS parsing support for Tailwind directives and CSS modules.
+
+| Formatting behavior    | Prettier configuration      | Biome configuration      |
+| ---------------------- | --------------------------- | ------------------------ |
+| JavaScript quote style | Single                      | Double                   |
+| Line width             | 100                         | 110                      |
+| Tailwind class sorting | Configured through a plugin | No equivalent configured |
+
+These are choices made in the historical migration, not limitations of Biome as a whole.
+
+A formatter change can produce a large diff without changing application behavior. Removing a plugin can also eliminate a transformation that the project previously relied on.
+
+I would separate mechanical formatting changes from application logic and compare representative output for TypeScript, JSX, CSS, and Tailwind class expressions.
+
+Configuration migration commands can provide a useful starting point, but their output is not proof of equivalent formatting or lint behavior.
+
+## Changed-files linting can hide existing violations
+
+Before the switch, CI ran the lint script across the repository.
+
+The migration changed CI to obtain changed paths from Git and run Biome against those files:
 
 ```sh
 git diff --name-only --diff-filter=ACMRT -z "$base" "$head" |
   xargs -0 -r npx biome check
 ```
 
-The workflow selected base and head SHAs from the pull request or push event, and fell back to `biome check .` if either was missing. The command used NUL-delimited paths, so spaces in file names would not split arguments. It excluded deleted files from the check, which is sensible when the tool needs files that still exist.
+The workflow selected the base and head SHAs from the pull request or push event. If either SHA was missing, it fell back to `biome check .`.
 
-The tradeoff was scope: a green changed-files run did not establish that the rest of the repository passed the new rules. The follow-up [cleanup PR](https://github.com/andre-lmarinho/turistar/pull/377) addressed 578 errors and 65 warnings. In hindsight, I would run the full new gate before relying on it to block merges, fix the baseline, and then decide whether changed-file checks offer enough benefit to justify maintaining two scopes.
+The command used NUL-delimited paths to handle filenames containing spaces. It also excluded deleted files because they were no longer available to check.
 
-Changed-file checks can be useful for incremental adoption, but they need an explicit end state. Otherwise, old violations remain outside the gate until a later change happens to touch those files.
+The limitation was coverage.
 
-## The accessibility tests were a separate loss
+A successful changed-files check did not establish that the rest of the repository passed Biome's rules.
 
-The migration also removed `jest-axe`, its matcher setup, and several accessibility test files. Those tests were not ESLint or Prettier. Removing them was a loss of automated accessibility assertions, not a necessary consequence of choosing Biome.
+The follow-up [cleanup pull request](https://github.com/andre-lmarinho/turistar/pull/377) addressed 578 errors and 65 warnings.
 
-This is why I would inventory checks by _purpose_ before removing packages: lint rules, formatting, typechecking, unit and integration tests, accessibility assertions, and build checks. A new linter may cover some static accessibility rules; that does not establish equivalence with tests that run assertions against rendered components. Conversely, keeping `jest-axe` would not prove the interface accessible to keyboard or screen-reader users. Each check has its own scope.
+Changing the linter and narrowing the CI scope at the same time made it easier for existing diagnostics to remain outside the merge gate.
 
-For this migration, the dependency cleanup and test removal were in the same PR as the tooling change. Reviewing those as separate decisions would have made the lost coverage harder to miss.
+For another migration, I would establish a repository-wide baseline before relying on the new tool to block merges:
 
-## What the timing comparison says
+```sh
+biome check .
+```
 
-The comparison was run on August 11, 2026, using worktrees from before and after the migration against the same code. I ran five iterations with cache cleared between rounds and recorded the best time for each operation.
+Once the baseline is understood, changed-file checks can be evaluated as a separate optimization.
 
-| Check         | Before |  After |        Ratio |
-| ------------- | -----: | -----: | -----------: |
-| Lint          | 2.21 s | 0.19 s | 11.4× faster |
-| Format check  | 4.28 s | 0.16 s | 27.0× faster |
-| Combined gate | 6.50 s | 0.99 s |  6.6× faster |
+They can be useful for incremental adoption, but the project needs an explicit policy for existing violations. Otherwise, files outside the current diff remain unchecked by that gate until a later change includes them.
 
-The file scopes were close but not identical: ESLint checked 416 files, Prettier 425, and Biome 421, in a project with roughly 421 TypeScript and TSX files. The best of five runs is not a median, and the different rule sets mean these are timings for the configured commands, not an equal-work benchmark. The combined gate is its own measurement; it should not be reconstructed by adding the two rows above it.
+The pre-commit workflow changed too. Previously, `lint-staged` ran Prettier and ESLint fixes on staged JavaScript and TypeScript files. After the migration, it ran `biome check --write` on those files and formatted staged JSON.
 
-A separate CI change recorded a reduction from 104 to 79 seconds by parallelizing jobs. I would not attribute that result to the linter switch. Nor do the local timings measure editor responsiveness or saved developer time across a team.
+The Biome command also treated warnings as errors unless `SKIP_WARNINGS` was enabled.
 
-## How I would approach the switch now
+Warning policies, ignored files, and check scope are part of the enforcement contract, independent of the linter's available rules.
 
-For a project considering ESLint and Prettier versus Biome, I'd compare the contracts in this order:
+## Static accessibility rules do not replace rendered accessibility tests
 
-1. **List the current checks and their scope.** Include plugin behavior, warning policies, generated or ignored files, tests, and editor integration. A dependency list alone does not tell you which guarantees are in use.
-2. **Run the candidate against the whole repository.** Record diagnostics before making it a merge gate. Decide which rules to keep, change, or replace, and test important architectural boundaries with examples.
-3. **Review formatting separately.** Compare output for real files, including conventions supplied by plugins. Isolate the mechanical diff so it does not hide behavior changes.
-4. **Preserve checks outside the linter.** Keep accessibility tests and typechecking unless there's a separate decision to replace them. Verify the replacement before removing the old check.
-5. **Measure the actual workflow.** Compare matched file scopes and report the rule differences, cache conditions, and statistic. Local lint time and total CI time answer different questions.
+The migration removed `jest-axe`, its matcher setup, and several accessibility test files.
 
-Biome made this project's local checks faster and reduced the tooling involved. The migration also showed that a successful command and a green CI run do not tell you, on their own, whether the new pipeline checks the same things as the old one.
+Those tests were not ESLint or Prettier. Their removal was a loss of automated accessibility assertions, not a requirement of switching to Biome.
+
+Static accessibility rules and rendered accessibility tests operate at different boundaries.
+
+| Check                        | What it evaluates                                          |
+| ---------------------------- | ---------------------------------------------------------- |
+| Static accessibility linting | Detectable accessibility issues in source code             |
+| jest-axe                     | Automated accessibility assertions against rendered markup |
+| Manual keyboard testing      | Actual focus management and keyboard interaction           |
+| Assistive technology testing | Behavior experienced through tools such as screen readers  |
+
+No individual check establishes complete accessibility.
+
+A static linter cannot establish that it provides equivalent coverage to accessibility tests against rendered components. Conversely, keeping `jest-axe` does not prove that an interface is fully accessible.
+
+For a tooling migration, I would inventory checks by purpose before removing dependencies. Typechecking, accessibility assertions, integration tests, and build verification should remain independent decisions.
+
+Removing accessibility tests in the same pull request as the linter migration made that distinction easier to miss.
+
+## Biome vs. ESLint and Prettier: benchmark results
+
+On August 11, 2026, I compared the configurations using worktrees from before and after the migration against the same code.
+
+I ran five iterations, cleared caches between rounds, and recorded the best time for each operation.
+
+| Check         | Before |  After | Speedup |
+| ------------- | -----: | -----: | ------: |
+| Lint          | 2.21 s | 0.19 s |   11.4× |
+| Format check  | 4.28 s | 0.16 s |   27.0× |
+| Combined gate | 6.50 s | 0.99 s |    6.6× |
+
+The file scopes were close but not identical.
+
+| Tool     | Files checked |
+| -------- | ------------: |
+| ESLint   |           416 |
+| Prettier |           425 |
+| Biome    |           421 |
+
+The project contained approximately 421 TypeScript and TSX files.
+
+The timing comparison establishes that the configured Biome commands ran faster in the tested environment. It does not establish that the tools performed identical work.
+
+The best of five runs is not a median. Differences in rule coverage, configuration, and file scope also limit the comparison.
+
+The combined gate is its own measurement. Its timing should not be reconstructed by adding the individual lint and format results.
+
+A separate CI optimization reduced execution time from 104 to 79 seconds by parallelizing jobs. That result should not be attributed to the linter migration.
+
+Local command execution time, editor responsiveness, total CI duration, and developer time saved across a team are different measurements.
+
+## A practical checklist for migrating to Biome
+
+Based on this migration, I would evaluate a replacement for ESLint and Prettier in the following order.
+
+### 1. Inventory existing checks
+
+Identify enabled lint rules, plugins, formatting conventions, ignored files, warning policies, editor integration, and CI scope.
+
+Record what each check is intended to protect rather than relying only on the dependency list.
+
+### 2. Establish a repository-wide baseline
+
+Run the candidate configuration across the complete repository.
+
+Review diagnostics before making the new tool a merge gate. Test important architectural and framework-specific restrictions with representative code.
+
+Decide which existing rules to preserve, replace, or remove.
+
+### 3. Separate mechanical formatting changes
+
+Compare representative files, including transformations previously handled by formatter plugins.
+
+Keep mechanical formatting changes separate from application logic where practical.
+
+### 4. Preserve independent quality checks
+
+Continue running TypeScript checking, tests, accessibility assertions, and build verification unless there is a separate decision to change them.
+
+Verify replacement coverage before removing an existing check.
+
+### 5. Measure equivalent workflows
+
+Compare similar file scopes, document rule differences, and record the cache conditions and measurement statistic.
+
+Evaluate local execution and CI duration separately.
+
+A faster command is useful only in the context of what the command actually checks.
+
+## Is migrating to Biome worth it?
+
+For Turistar, Biome reduced the time required to run local lint and formatting checks and consolidated parts of the development tooling.
+
+The migration also demonstrated that tool replacement involves several independent decisions: lint rule coverage, formatting behavior, CI enforcement, and the preservation of existing tests.
+
+I would consider Biome for another React or Next.js project, but I would establish the expected quality coverage before comparing performance.
+
+The useful outcome is not simply a faster quality gate. It is a faster gate that preserves the guarantees the project still needs.
+
+## References
+
+- [Biome — Migrate from other tools](https://biomejs.dev/installation/migrate-from-other-tools/)
+- [Biome — Configuration reference](https://biomejs.dev/reference/configuration/)
+- [Biome — CLI reference](https://biomejs.dev/reference/cli/)
+- [Turistar — Original migration PR](https://github.com/andre-lmarinho/turistar/pull/368)
+- [Turistar — Follow-up cleanup PR](https://github.com/andre-lmarinho/turistar/pull/377)

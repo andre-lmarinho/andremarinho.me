@@ -1,52 +1,274 @@
 ---
-title: "A type-safe SVG sprite is only safe if the generated files agree"
-description: How to generate SVG symbols and TypeScript icon names from one catalog, validate the input, and catch stale artifacts in CI.
+title: "Generating Type-Safe SVG Sprites in React and Validating Them in CI"
+description: Generate SVG symbols and TypeScript icon names from one catalog, validate generated artifacts, and detect code generation drift with automated tests and GitHub Actions.
 date: 2026-11-16
-tags: SVG, TypeScript, Code Generation, CI
+tags: SVG, TypeScript, React, Code Generation, CI
 project: typed-svg-sprite
 ---
 
-TypeScript can verify that `<Icon name="calendar" />` uses an allowed name. It cannot, by itself, verify that the SVG sprite served to the browser actually contains a `<symbol id="calendar">`. If the type file and the sprite are generated separately or one is stale, the component can typecheck while rendering no icon.
+TypeScript can verify that `<Icon name="calendar" />` uses an allowed icon name. It cannot, by itself, verify that the SVG sprite served to the browser contains a corresponding `<symbol id="calendar">`.
 
-In [typed-svg-sprite](/projects/typed-svg-sprite), I generate both artifacts from one catalog and check the committed output in CI. The generator validates the input and produces stable output from the same icon set; CI fails if either committed artifact is out of sync.
+If the TypeScript definitions and SVG sprite are maintained separately, the component can pass typechecking while referencing a symbol that does not exist.
 
-## One catalog, two consumers
+I built [typed-svg-sprite](/projects/typed-svg-sprite) to address this consistency problem. The project generates an SVG sprite and its TypeScript icon definitions from one catalog, validates the input, and checks the generated artifacts through automated tests and CI.
 
-The source is a TypeScript array of Lucide icon IDs. The [generator](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/scripts/build-icons.mjs) reads that file as text rather than compiling or executing it. It removes comments, looks for the expected exported array and accepts string literals in lowercase kebab-case. It rejects empty lists, duplicates and malformed entries.
+The objective is to keep the compile-time contract consistent with the runtime asset.
 
-For every ID, it reads the corresponding SVG from `lucide-static`. It checks for a complete, nonempty outer SVG wrapper and extracts the inner markup. Read and validation failures are collected and reported before the generated files are written. The icons are then sorted by ID so that catalog ordering does not produce unnecessary changes in the output.
+## Generate SVG symbols and TypeScript types from one catalog
 
-The result becomes both:
+The source of truth is a TypeScript array of Lucide icon IDs.
 
-- `public/icons/sprite.svg`, containing one `<symbol>` per selected ID;
-- `src/icon/icon-names.ts`, exporting the corresponding literal names and `IconName` type.
+An illustrative catalog looks like this:
 
-The generated type uses the standard literal-array pattern:
+```ts
+export const lucideIcons = ["calendar", "map"] as const;
+```
+
+The generator reads the catalog and produces two artifacts:
+
+| Generated file            | Responsibility                                              |
+| ------------------------- | ----------------------------------------------------------- |
+| `public/icons/sprite.svg` | Contains the SVG symbol definitions used by the browser     |
+| `src/icon/icon-names.ts`  | Exports the available icon names and their TypeScript union |
+
+The generation pipeline follows this structure:
+
+```text
+Icon catalog + Lucide SVG files
+             |
+      Validate and sort
+             |
+      Validated icon collection
+          /          \
+    SVG sprite    TypeScript names
+```
+
+Both outputs use the same validated icon collection.
+
+The generated TypeScript file uses the standard literal-array pattern:
 
 ```ts
 export const iconNames = ["calendar", "map"] as const;
+
 export type IconName = (typeof iconNames)[number];
 ```
 
-Those names are illustrative. `IconName` comes from the same generated list used for the sprite, rather than a second handwritten union.
+The resulting `IconName` type is equivalent to a union of the generated string literals.
 
-## Determinism makes drift visible
+There is no separate handwritten union to maintain when an icon is added or removed.
 
-The build runs icon generation before TypeScript and Vite. The [CI workflow](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/.github/workflows/ci.yml) installs dependencies, runs coverage, builds, then checks the generated files:
+## Reference the generated sprite from a React component
+
+The [Icon component](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/src/icon/Icon.tsx) imports the generated `IconName` type and uses it to constrain the `name` prop.
+
+The relevant type declaration is:
+
+```tsx
+type IconProps = React.SVGProps<SVGSVGElement> & {
+  name: IconName;
+  size?: number | string;
+};
+```
+
+The component references the external SVG sprite through a `<use>` element:
+
+```tsx
+const SPRITE_URL = `${import.meta.env.BASE_URL}icons/sprite.svg`;
+
+// Inside the Icon component:
+<use href={`${SPRITE_URL}#${name}`} />;
+```
+
+The Vite base URL matters when the application is deployed under a subdirectory. A hardcoded root-relative sprite path could reference the wrong location.
+
+The generated type provides autocomplete and compile-time validation:
+
+```tsx
+<Icon name="calendar" />
+<Icon name="map" />
+```
+
+Assuming the illustrative catalog above, an unsupported icon name produces a TypeScript error.
+
+However, the type system does not inspect the external SVG file. The relationship between the allowed names and the available symbols must be established at another boundary.
+
+## Validate generator inputs before writing artifacts
+
+The [generator](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/scripts/build-icons.mjs) reads the TypeScript catalog as text rather than compiling or executing it.
+
+It removes comments, locates the expected exported array, and validates the icon IDs.
+
+The parser supports plain string literals. It rejects an empty catalog, duplicate names, unsupported expressions, and names that do not match the lowercase kebab-case format.
+
+For every accepted ID, the generator reads the corresponding SVG file from `lucide-static`.
+
+It checks for a complete, nonempty outer SVG wrapper and extracts the inner markup.
+
+Missing files and invalid wrappers are collected into an error before either generated artifact is written.
+
+This prevents a validation failure from publishing an incomplete icon collection.
+
+There are deliberate limits to this approach:
+
+- The catalog parser is not a general-purpose TypeScript parser.
+- Computed arrays, imported lists, and arbitrary expressions are outside its supported input format.
+- SVG wrapper checks do not constitute complete XML validation or sanitization of arbitrary SVG content.
+
+The generator works with a controlled catalog and SVG files supplied by an installed dependency.
+
+## Make code generation deterministic
+
+Generated files are easier to verify when the same inputs produce the same output.
+
+The generator sorts the validated icons by ID before rendering the sprite and TypeScript definitions.
+
+This prevents changes in catalog ordering from producing unnecessary differences in the generated files.
+
+The two renderers then consume the same sorted collection:
+
+```text
+Validated icons
+  → renderSprite(icons)
+  → renderTypes(icons)
+```
+
+The generated content does not include timestamps or other values that change on every execution.
+
+The dependency lockfile and `npm ci` also constrain the SVG source files used during CI.
+
+Determinism does not mean generated artifacts should never change. Adding an icon or upgrading the source dependency can legitimately change the output.
+
+The objective is to make those changes visible and reviewable rather than introduce unrelated differences between builds.
+
+## Test the consistency of generated artifacts
+
+The project's [generator tests](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/scripts/build-icons.test.mjs) cover parsing, SVG extraction, ordering, rendering, and file generation.
+
+They also validate the relationship between the catalog and the committed artifacts.
+
+### Check that the catalog, types, and SVG symbols agree
+
+One test reads the source catalog, generated TypeScript file, and SVG sprite.
+
+It extracts their icon IDs and checks that they match:
+
+```ts
+expect(generatedIds).toEqual(sourceIds);
+expect(symbolIds).toEqual(sourceIds);
+expect(new Set(symbolIds).size).toBe(symbolIds.length);
+```
+
+This verifies that the checked-in artifacts contain the expected icon names and that the sprite does not contain duplicate symbol IDs.
+
+It addresses a consistency problem that TypeScript checking alone cannot detect.
+
+### Compare fresh generation with committed output
+
+Matching icon names is not sufficient to establish that the generated files are current.
+
+An SVG drawing could change in the installed dependency without changing its ID. A generator change could also alter symbol attributes or other output content.
+
+Another test runs the generator against the real catalog and installed Lucide package, writing the results into a temporary directory.
+
+It then compares the complete generated contents with the committed artifacts:
+
+```ts
+expect(freshSprite).toBe(checkedInSprite);
+expect(freshTypes).toBe(checkedInTypes);
+```
+
+This catches differences beyond the icon names themselves.
+
+The temporary output paths also allow the test to verify generation without modifying the repository's committed files.
+
+### Preserve existing artifacts when validation fails
+
+The generator tests include a scenario in which one selected icon is missing.
+
+The test supplies existing output files, runs the generator, and checks that both files retain their original contents after the validation failure.
+
+The generator validates its inputs before starting output writes.
+
+This is not a transactional filesystem guarantee. The two output files are written separately, so a failure during the write phase could still leave them inconsistent.
+
+The tests protect the validation boundary, while regeneration and artifact checks address consistency across builds.
+
+## Detect generated file drift in GitHub Actions
+
+The project runs icon generation before TypeScript checking and the Vite production build:
+
+```json
+{
+  "build:icons": "node scripts/build-icons.mjs",
+  "build": "npm run build:icons && tsc --noEmit && vite build"
+}
+```
+
+Regenerating artifacts before typechecking ensures that the compiler checks the newly generated definitions.
+
+However, regeneration alone can hide stale committed files. A build may succeed because it corrected those files locally, even though the changes were never committed.
+
+The [GitHub Actions workflow](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/.github/workflows/ci.yml) performs these steps:
+
+1. Install dependencies with `npm ci`.
+2. Run the tests with coverage.
+3. Generate icons and build the application.
+4. Check that the generated artifacts are tracked and unchanged.
+
+The final check uses two Git commands:
 
 ```sh
 git ls-files --error-unmatch public/icons/sprite.svg src/icon/icon-names.ts
 git diff --exit-code -- public/icons/sprite.svg src/icon/icon-names.ts
 ```
 
-The first command matters because `git diff` alone does not report an untracked generated file as a difference. The second compares the regenerated tracked artifacts with the checked-out versions. If someone changes the catalog but forgets to commit the corresponding sprite or type file, the build changes those files and CI fails.
+The first command verifies that both expected artifact paths are tracked.
 
-This check depends on stable inputs and output. Sorting the icons removes one source of nondeterministic ordering; the lockfile and clean installation constrain dependency versions for the CI run. A dependency upgrade can legitimately change the generated sprite and should appear in the diff for review.
+This matters because `git diff` does not report ordinary untracked files as differences.
 
-## What the check does not prove
+The second command compares the regenerated files with the Git index. In the clean CI checkout, this detects differences from the committed artifacts.
 
-The workflow runs on pull requests and manual dispatch. It detects drift; it does not update the contributor's branch. It also cannot guarantee that a production server deploys the same artifact or that every browser displays every symbol correctly. Those require checks at different boundaries.
+If generation modifies either tracked file, the command returns a nonzero exit status and fails the workflow.
 
-Parsing the catalog as text keeps the generator independent of a TypeScript runtime, but intentionally restricts its input format. A computed array or imported list is not supported by this parser. The generator's tests cover parsing and generation separately from CI's tracked-file check.
+The tests run before the build, so an inconsistent checked-in artifact can also fail earlier.
 
-The [sprite loading benchmarks](/posts/svg-sprite-bundle-and-loading-benchmarks) address another tradeoff: a consistent sprite is not automatically the smallest or fastest delivery strategy. The generated-file contract makes names and symbols agree; the benchmark helps decide whether the delivery strategy fits a particular workload.
+These checks detect drift. They do not automatically modify the contributor's branch or commit regenerated files.
+
+The developer must run the generator, review the output, and include the expected changes in the pull request.
+
+## Why validate generated files at several boundaries?
+
+The project uses complementary checks rather than relying on a single successful build.
+
+| Check                       | Guarantee within its scope                                            |
+| --------------------------- | --------------------------------------------------------------------- |
+| TypeScript                  | Component calls use allowed icon names                                |
+| Generator validation        | Selected inputs meet the generator's supported format                 |
+| Identifier consistency test | The catalog, generated names, and symbol IDs agree                    |
+| Fresh-generation test       | Committed artifacts match current generator output                    |
+| CI Git checks               | Expected artifacts are tracked and regeneration leaves them unchanged |
+
+Each check addresses a different failure mode.
+
+None of them independently proves that every SVG symbol renders correctly in every browser or that the production server delivers the same artifact.
+
+Those require validation at the browser and deployment boundaries.
+
+Performance is also a separate concern. A consistent SVG sprite is not necessarily the smallest or fastest way to deliver icons.
+
+In [SVG Sprites vs. Inline SVG in React: Performance Benchmarks](/posts/svg-sprite-bundle-and-loading-benchmarks), I compare external sprites, inline React components, and runtime SVG injection across 375 measured browser navigations.
+
+The code generation pipeline establishes consistency between the icon catalog, generated types, and runtime asset. The performance benchmark evaluates whether that delivery strategy fits a particular workload.
+
+The same consistency pattern can apply to other generated artifacts: API clients, schema-derived types, static registries, and configuration files.
+
+When compile-time definitions describe a separate runtime artifact, typechecking is only one part of the contract. Deterministic generation, artifact comparison, and CI checks help establish that both representations still agree.
+
+## References
+
+- [typed-svg-sprite — Source repository](https://github.com/andre-lmarinho/typed-svg-sprite)
+- [TypeScript — Indexed Access Types](https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html)
+- [MDN — SVG symbol element](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/symbol)
+- [MDN — SVG use element](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/use)
+- [Git — git diff](https://git-scm.com/docs/git-diff)
+- [Git — git ls-files](https://git-scm.com/docs/git-ls-files)

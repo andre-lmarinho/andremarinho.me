@@ -1,60 +1,191 @@
 ---
-title: Keeping drag-and-drop stable during realtime updates
-description: How Turistar separated drag previews from persistence, what a seven-to-one write simulation measured, and why later commits carry a move intention instead of a whole draft.
+title: "Handling Realtime Updates During Drag and Drop in React"
+description: How Turistar separates drag previews from persisted state, prevents stale drafts from overwriting remote changes, and uses ID-based move operations in a collaborative React application.
 date: 2026-10-04
-tags: React, Realtime, Event Sourcing, Drag and Drop
+tags: React, Realtime, Event Sourcing, Drag and Drop, State Management
 project: turistar
 ---
 
-A card moving under the pointer can change position many times before someone drops it. In [Turistar](/projects/turistar), those intermediate positions need to look immediate without becoming a sequence of persisted itinerary changes. Remote updates make the problem harder: another screen can change the same plan while the gesture is active.
+Drag-and-drop interactions become more complex when other users can modify the same data during an active gesture.
 
-The January implementation kept a local draft for the drag and saved the final result once on drop. In an August simulation using that revision's drag code, a path across a full column and into the next on a four-day board with four activities per day produced seven effective reorder steps. Publishing every step would mean seven writes; committing the result meant one.
+A local drag preview can make the interface responsive and avoid unnecessary network requests. However, committing that preview as the complete next application state can overwrite changes made by another client.
 
-That design also exposed a stale-draft problem. In September I changed the commit boundary again, from submitting the whole itinerary draft to submitting the moved activity's ID and intended destination.
+I encountered this problem in [Turistar](/projects/turistar), a collaborative travel planner built with React and dnd-kit.
 
-## The original drag draft belonged to the board
+The January 2026 implementation separated drag previews from persistence. In a later simulation using that revision, seven effective reorder steps required only one final commit instead of seven hypothetical persistence calls.
 
-In the [January board component](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/components/ActivityBoard.tsx), `draftDays` supplied the rendered columns. The drag hook received `setDraftDays` for preview changes and a separate callback for the final commit.
+That design introduced another problem: the local draft could become stale while remote changes continued to arrive.
 
-`handleDragOver` updated only the draft. Its `requestAnimationFrame` scheduling retained the latest hovered target while allowing at most one pending frame callback. That reduced redundant local work without sending an update to the persistence layer on each pointer event.
+In September, I replaced whole-draft commits with ID-based move operations. The drag preview became a projection over the latest shared state, and dropping an activity communicated the intended move rather than submitting a replacement itinerary.
 
-The [drop handler](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/hooks/useDragHandlers.ts) resolved the final target, applied any remaining local move, and called `onDaysCommit` if a local reorder had occurred. Cancellation cleared the drag state without publishing that draft.
+## Separate drag previews from persisted state
 
-## Freezing the draft kept remote state out of the gesture
+A single drag gesture can produce many intermediate positions before the user releases a card.
 
-The board copied incoming shared state into its draft only when no activity was being dragged:
+Those positions are useful for visual feedback, but most do not represent changes the user intends to persist.
+
+The original Turistar board maintained two representations:
+
+| State            | Responsibility                                     |
+| ---------------- | -------------------------------------------------- |
+| Shared itinerary | Represents the application's collaborative state   |
+| Local drag draft | Displays intermediate positions during the gesture |
+
+The [January board component](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/components/ActivityBoard.tsx) initialized a local draft and supplied separate callbacks for preview updates and final commits.
+
+The relevant code had this structure:
+
+```tsx
+const [draftDays, setDraftDays] = useState(days);
+
+const {
+  activeId,
+  handleDragStart,
+  handleDragOver,
+  handleDragEnd,
+  handleDragCancel,
+} = useDragHandlers(draftDays, {
+  onDaysChange: setDraftDays,
+  onDaysCommit: handleDaysCommit,
+});
+```
+
+The drag handler updates `draftDays` while the user moves an activity. The shared application state is updated only when the gesture produces a final change.
+
+The [original drag hook](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/hooks/useDragHandlers.ts) also uses `requestAnimationFrame` to schedule preview updates. It retains the latest hovered target and allows at most one pending frame callback.
+
+That scheduling reduces redundant local work. The separation between preview and commit prevents intermediate positions from becoming persisted changes.
+
+These mechanisms address different concerns:
+
+- Frame scheduling controls how frequently the local preview updates.
+- The commit boundary controls when the application publishes a change.
+
+Canceling the gesture clears the drag state without publishing the draft.
+
+## How separating previews reduced persistence calls
+
+In August 2026, I simulated a drag using the historical [applyDragMove implementation](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/lib/dragUtils.ts).
+
+The scenario contained four days with four activities per day. The drag moved an activity across a full column and into the next.
+
+The simulation counted seven effective reorder steps.
+
+| Persistence strategy            | Calls for the modeled gesture |
+| ------------------------------- | ----------------------------: |
+| Publish every effective reorder |                             7 |
+| Commit the final changed order  |                             1 |
+
+That represents approximately 86% fewer persistence calls for this particular modeled interaction.
+
+The comparison does not count every pointer event. It counts intermediate steps that actually changed the order.
+
+It also does not establish a reduction of seven database statements to one. A persistence call can produce several events or database operations.
+
+This was a code-level simulation, not a browser performance benchmark or a measurement of production network traffic.
+
+Shorter gestures may produce fewer intermediate changes. An unchanged or canceled gesture may produce no persisted mutation.
+
+The principle is to keep temporary interaction state local and publish only meaningful changes.
+
+## Why freezing state during a drag creates a stale-draft problem
+
+Realtime collaboration introduces another source of changes: remote events.
+
+The original board synchronized its local draft with incoming shared state only when no activity was being dragged.
 
 ```tsx
 useEffect(() => {
-  if (!activeId) setDraftDays(days);
+  if (!activeId) {
+    setDraftDays(days);
+  }
 }, [activeId, days]);
 ```
 
-Remote events could update the shared `days` while the visible draft stayed stable. A remote reorder would therefore not move the dragged card underneath the pointer midway through the gesture. Once the drag ended, the board could synchronize with shared state again.
+This prevented an incoming remote update from replacing the entire array rendered by an active gesture.
 
-A debounce on persistence alone would not provide that behavior. It could delay writes while still letting remote state replace the array that the active gesture was rendering. The draft gave the board a separate state boundary for the duration of the interaction.
+For example, a remote reorder could update the shared itinerary without immediately moving the activity underneath the local user's pointer.
 
-## The measured path had seven steps, not every drag
+A debounce on persistence would not provide this behavior. It could delay network requests while still allowing incoming state to replace the active drag preview.
 
-The simulation used the real [`applyDragMove` function](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/lib/dragUtils.ts) and counted the steps that returned a changed order. The scenario was four days with four activities per day, moving across a full column and into the next.
+The frozen draft solved a visual stability problem, but it created two versions of the itinerary:
 
-Seven changed intermediate orders could have triggered seven persistence calls if every preview had used the shared-state setter. The local-draft path published one final result. A short drag has fewer intermediate changes, and an unchanged or cancelled drag may publish none. Seven-to-one describes this modeled path.
+```text
+Shared state
+  → Continues receiving remote events
 
-This was a code-level simulation, without captured user traffic or a latency measurement.
+Local drag draft
+  → Retains the state captured before those events
+  → Applies temporary drag positions
+```
 
-## A whole draft can accidentally describe a deletion
+That difference becomes important when the user drops the card.
 
-The January revision eventually committed the final `DayPlan[]`. The [collaboration layer compared that array against its current shared state](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/events/hooks/usePlanCollaboration.ts) to produce events.
+## How a stale drag preview can delete another user's data
 
-Suppose a second screen added an activity while the first screen was dragging. The shared state could receive the addition, while the frozen draft never contained it. On drop, comparing the current shared state with that old draft could interpret the missing activity as an intentional deletion. A concurrent edit to an existing card could similarly be overwritten by the draft's older fields.
+The January implementation committed the complete final `DayPlan[]`.
 
-The gesture stayed visually stable, but the commit could misrepresent what the person intended. Versioning the resulting events did not recover the intent lost in that whole-array comparison.
+The [collaboration hook](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/events/hooks/usePlanCollaboration.ts) compared that array with its latest shared state:
 
-That conflict required edits to the same itinerary during the active drag and its commit. I did not measure the race window or its frequency. This limitation belongs to the linked historical revision; the later move contract avoids submitting that whole draft.
+```ts
+const events = diffEvents(planId, snapshotRef.current, nextDays, actorId);
+```
 
-## The later commit describes a move
+The comparison assumes that differences between the two arrays represent intentional changes.
 
-The [September change](https://github.com/andre-lmarinho/turistar/commit/151498387e729ca5759137a7de6a37686452a817) removed that whole-draft commit path. The hook retains the active activity and destination, using `moveActivityOperation` to project a preview over the latest `days`. On drop it calls the move callback with an activity ID and an ID-based destination:
+That assumption becomes unsafe when the supplied array is a stale drag draft.
+
+Consider two clients editing the same itinerary:
+
+| Step                     | Client A's drag draft | Current shared state |
+| ------------------------ | --------------------- | -------------------- |
+| Initial state            | A, B, C               | A, B, C              |
+| Client A starts moving A | B, A, C               | A, B, C              |
+| Client B adds D          | B, A, C               | A, B, C, D           |
+| Client A drops A         | B, A, C               | A, B, C, D           |
+
+Client A intends to move activity A.
+
+However, its submitted draft also omits activity D.
+
+The historical [diffEvents implementation](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/events/lib/diffEvents.ts) generates an `activity.deleted` event when an activity present in the previous state is absent from the next state.
+
+The stale draft can therefore produce two kinds of changes:
+
+```text
+Intended change:
+  Move activity A
+
+Unintended change:
+  Delete activity D
+```
+
+The same problem applies to concurrent edits. If another client changes an activity's title, the frozen draft may still contain the old title. The historical diff can interpret that difference as an intentional update.
+
+Event versioning alone cannot recover the user's intent once the application has translated a stale draft into incorrect domain events.
+
+The defect belongs to the historical whole-draft commit design. I did not measure its occurrence frequency or the duration of the race window.
+
+## Represent the user's move instead of replacing the list
+
+The [September implementation](https://github.com/andre-lmarinho/turistar/commit/151498387e729ca5759137a7de6a37686452a817) removed the whole-draft commit boundary.
+
+Instead of retaining a complete replacement itinerary, the drag hook retains:
+
+- The ID of the active activity.
+- The intended destination day.
+- The ID of the activity that should follow the moved activity, when applicable.
+
+The destination contract is:
+
+```ts
+interface ActivityDestination {
+  toDayId: string;
+  beforeActivityId?: string;
+}
+```
+
+Dropping an activity invokes the move callback:
 
 ```ts
 onActivityMove(activityId, {
@@ -63,8 +194,197 @@ onActivityMove(activityId, {
 });
 ```
 
-This shows the callback contract; the [implementation](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/modules/planner/hooks/useDragHandlers.ts) resolves those values from the hovered destination. The operation asks to move one activity before another, or to the end of a day. It does not ask to replace every activity with a local copy.
+This describes a domain operation rather than a replacement document.
 
-A [regression test](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/modules/planner/hooks/useDragHandlers.test.ts) starts a drag, supplies updated remote days, and checks that a remote title survives in the preview. It also checks that drop publishes the activity ID and destination, and that cancellation publishes no mutation. The [operation helper](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/features/events/lib/planOperations.ts) returns no move for a missing activity or destination.
+For example:
 
-The new boundary avoids expressing unrelated remote additions as deletions merely because a drag preview omitted them. Concurrent moves of the same activity still require an ordering policy, and this event-sourced design does not promise CRDT conflict resolution.
+```text
+Move activity A
+  → To day 2
+  → Before activity C
+```
+
+The operation does not include unrelated activities, their titles, descriptions, or other fields.
+
+As a result, the drag cannot describe an unrelated remote addition as a deletion merely because that addition was absent from a local preview.
+
+### Why use IDs instead of array indexes?
+
+An array index describes a position in a particular version of a list.
+
+If another client inserts or removes an item before that position, the same index can refer to a different destination.
+
+An ID-based destination describes a relationship between entities:
+
+| Destination representation | Meaning                                           |
+| -------------------------- | ------------------------------------------------- |
+| `index: 3`                 | Move to the fourth position in a particular array |
+| `beforeActivityId: "c"`    | Move before activity C                            |
+| No `beforeActivityId`      | Move to the end of the destination day            |
+
+The second representation can remain meaningful after unrelated list changes.
+
+It still requires a policy for cases where the reference activity no longer exists. The ID identifies the intended anchor; it does not guarantee that the anchor remains available.
+
+## Project the drag preview over the latest shared state
+
+The September implementation also changes how the board derives its visible state.
+
+Instead of freezing the complete itinerary, the [drag hook](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/modules/planner/hooks/useDragHandlers.ts) projects the active move over the latest `days`.
+
+The central expression is:
+
+```tsx
+const previewDays =
+  activeId && destination
+    ? moveActivityOperation(days, String(activeId), destination).reduce(
+        applyEvent,
+        days,
+      )
+    : days;
+```
+
+The preview is derived from two inputs:
+
+```text
+Latest shared itinerary
+          +
+Current drag intention
+          ↓
+   Rendered preview
+```
+
+If a remote update changes an unrelated activity's title, the shared itinerary receives that change. The next preview applies the local move to the updated itinerary instead of restoring the old title from a frozen draft.
+
+The preview does not itself publish the operation. It calculates the state the user should see during the gesture.
+
+Dropping publishes the move intention. Canceling removes that intention and returns the preview to the shared state.
+
+Unlike the earlier frozen draft, the new projection allows remote changes to remain visible during the gesture.
+
+That does not guarantee that every remote structural change will be visually seamless. It addresses the stale-document problem by avoiding a separate, complete replacement state.
+
+## Translate the move intention into a domain event
+
+The [moveActivityOperation helper](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/features/events/lib/planOperations.ts) resolves the move against the itinerary supplied to it.
+
+It finds the activity's current source day and the requested destination day, removes the active activity from the destination's candidate ordering, and resolves the position relative to the requested anchor.
+
+The resulting operation has this structure:
+
+```ts
+{
+  type: "activity.moved",
+  payload: {
+    activityId,
+    fromDayId: source.id,
+    toDayId,
+    position: midpoint(
+      remaining[index - 1]?.position,
+      remaining[index]?.position,
+    ),
+  },
+}
+```
+
+This excerpt shows the operation returned by the helper. Event persistence and version management remain separate concerns.
+
+The position is calculated from neighboring activities rather than supplied as a fixed array index captured at the start of the drag.
+
+The helper also defines behavior when the shared state changes:
+
+| Condition                                         | Operation behavior                    |
+| ------------------------------------------------- | ------------------------------------- |
+| Activity no longer exists                         | Return no move                        |
+| Destination day no longer exists                  | Return no move                        |
+| Destination anchor no longer exists               | Resolve to the end of the day         |
+| Move leaves the activity in its existing position | Return no move                        |
+| Valid changed destination                         | Produce an `activity.moved` operation |
+
+The missing-anchor fallback is part of this implementation's conflict behavior. Another application might instead reject the move or ask the user to select a new destination.
+
+These decisions belong to the domain operation, not exclusively to the drag-and-drop component.
+
+## Test realtime changes during an active drag
+
+The September revision includes a [regression test](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/modules/planner/hooks/useDragHandlers.test.ts) that exercises a remote update while a drag is active.
+
+The test uses Vitest and React Testing Library's `renderHook`.
+
+It starts dragging activity `a1`, moves the preview into another day, and then rerenders the hook with updated remote data. The remote data changes the title of activity `a2`.
+
+The following excerpts preserve the relevant assertions from that test:
+
+```ts
+rerender({ days: remoteDays });
+
+expect(result.current.previewDays[0].activities[0].title).toBe("Remote title");
+```
+
+The updated preview retains the remote title while the local drag remains active.
+
+The test then completes the gesture and checks the published move contract:
+
+```ts
+expect(onActivityMove).toHaveBeenCalledWith("a1", {
+  toDayId: "2",
+  beforeActivityId: undefined,
+});
+```
+
+The callback receives the activity ID and destination rather than the complete itinerary.
+
+The same test checks that the preview returns to the supplied shared state after the gesture ends.
+
+Other tests in the historical revision cover cancellation, invalid drop targets without a preceding valid destination, and dropping before another activity.
+
+The [operation tests](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/features/events/lib/planOperations.test.ts) also check moves within and across days, missing activities or destination days, and operations that leave the activity in its existing position.
+
+These tests protect the local projection and move-operation contract. They do not simulate two complete browser sessions delivering concurrent events over a real network.
+
+Additional integration scenarios worth evaluating include:
+
+- A remote addition to the destination day during a drag.
+- A remote deletion of the dragged activity.
+- Removal of the destination anchor.
+- Concurrent moves of the same activity.
+- Rejected persistence after the local move preview.
+
+## Optimistic previews do not provide complete conflict resolution
+
+The new contract prevents a particular class of stale-state errors: replacing unrelated shared data with values from a local interaction draft.
+
+It does not resolve every possible concurrent modification.
+
+Two users can still move the same activity to different destinations. One user can remove a destination while another is preparing a move. An ordering reference can disappear before an operation is processed.
+
+Those cases require explicit policies for accepting, rejecting, ordering, or recalculating operations.
+
+Turistar uses an event-sourced collaboration model. It does not claim Conflict-free Replicated Data Type (CRDT) semantics or automatic conflict-free merging of arbitrary concurrent changes.
+
+There is also a distinction between an interaction preview and an optimistic persistence update:
+
+| Mechanism              | Responsibility                                           |
+| ---------------------- | -------------------------------------------------------- |
+| Drag preview           | Displays a temporary local gesture                       |
+| Move intention         | Describes the requested domain change                    |
+| Optimistic persistence | Displays a change while server confirmation is pending   |
+| Reconciliation         | Updates local state according to accepted shared changes |
+
+Keeping those responsibilities separate makes their failure modes easier to identify.
+
+I discuss cache-level optimistic updates and rollback limitations in a separate [React Kanban case study](/posts/optimistic-kanban-updates).
+
+For related persistence concerns in Turistar, see [when the event version was current but the snapshot wasn't](/posts/event-version-and-stale-snapshot).
+
+## Design collaborative interactions around operations
+
+The January implementation established a useful boundary between temporary drag positions and persisted changes.
+
+Its limitation was treating the final local draft as a replacement for shared state that could change during the gesture.
+
+The September implementation retained the interaction boundary while changing the data contract. It projects an ID-based move over the latest itinerary and publishes that move instead of a complete replacement document.
+
+For collaborative drag-and-drop interfaces, the central decisions are what the preview owns, when a change becomes persistent, and how to represent the user's intention when shared data changes.
+
+A local preview can keep an interaction responsive. An operation-based commit can preserve unrelated remote changes. Neither requires the application to treat a temporary visual representation as the authoritative next state of the entire document.
