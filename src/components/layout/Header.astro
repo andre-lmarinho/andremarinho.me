@@ -46,7 +46,7 @@ const routes = [
             : path === href || path.startsWith(`${href}/`);
 
         return (
-          <li class="relative">
+          <li class="group relative">
             {active && (
               <span
                 aria-hidden="true"
@@ -62,7 +62,7 @@ const routes = [
               }
               data-astro-prefetch="load"
               class:list={[
-                "group relative z-10 flex items-center justify-center px-5 py-4 transition-colors sm:p-3.5",
+                "relative z-10 flex items-center justify-center px-5 py-4 transition-colors sm:p-3.5",
                 active ? "text-accent" : "text-muted hover:text-foreground",
               ]}
             >
@@ -81,14 +81,16 @@ const routes = [
               >
                 <path d={icon} />
               </svg>
+            </a>
 
-              <span
-                aria-hidden="true"
-                class="pointer-events-none invisible absolute top-full mt-2 whitespace-nowrap text-xs font-medium text-muted opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 lg:top-1/2 lg:left-full lg:mt-0 lg:ml-3 lg:-translate-y-1/2"
-              >
+            <span
+              aria-hidden="true"
+              class="invisible absolute top-full left-1/2 z-20 -translate-x-1/2 pt-2 opacity-0 transition-[opacity,visibility] duration-200 ease-out group-hover:visible group-hover:opacity-100 group-has-focus-visible:visible group-has-focus-visible:opacity-100 lg:top-1/2 lg:left-full lg:translate-x-0 lg:-translate-y-1/2 lg:pt-0 lg:pl-3"
+            >
+              <span class="block whitespace-nowrap text-sm font-medium text-muted motion-safe:-translate-y-1 motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover:translate-y-0 motion-safe:group-has-focus-visible:translate-y-0 lg:motion-safe:translate-y-0 lg:motion-safe:-translate-x-1 lg:motion-safe:group-hover:translate-x-0 lg:motion-safe:group-has-focus-visible:translate-x-0">
                 {label}
               </span>
-            </a>
+            </span>
           </li>
         );
       })}
