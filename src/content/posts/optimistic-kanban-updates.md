@@ -18,36 +18,81 @@ That change also introduces a consistency problem: the interface displays a stat
 
 ## Remove network requests from the visual feedback path
 
-The original interaction depended on two sequential network round trips before the card appeared in its new column:
-
-```text
-Card dropped
-  → Mutation request
-  → Server response
-  → Refetch request
-  → Server response
-  → Cache update
-  → Repaint
-```
+The original interaction depended on two sequential network round trips before the card appeared in its new column.
 
 Neither request was necessary to display the user's intended move.
 
 The client already knew which card had moved and its destination stage. It could update the cached data immediately and let the server validate the change afterward.
 
-With an optimistic update, the interaction follows a different sequence:
+The difference is the path that produces the repaint:
 
-```text
-Card dropped
-  → Cancel in-flight query
-  → Save cache snapshot
-  → Update cache
-  → Repaint
+:::figure{label="FIG. 01" meta="LAWFLOW / FEEDBACK PATH" caption="The original path waited for a mutation and a refetch before repainting. The optimistic path repaints from the cache and reconciles with the server afterward." width="full"}
+<svg viewBox="0 0 660 336" role="img" aria-labelledby="fig-optimistic-path">
+  <title id="fig-optimistic-path">The original Kanban path runs drop, mutation, response, refetch, response, cache update and repaint in sequence, taking about 350 to 700 milliseconds. The optimistic path runs drop, cancel, snapshot, cache update and repaint in under 16 milliseconds, while mutation and reconciliation continue separately.</title>
+  <defs>
+    <marker id="fig-optimistic-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+    <marker id="fig-optimistic-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <rect x="4" y="4" width="652" height="150" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
+    <text x="16" y="24" fill="#94a3b8" font-size="10" text-anchor="start">Waits for the server · ~350–700 ms</text>
+    <g fill="#111827" stroke="#334155">
+      <rect x="16" y="40" width="76" height="30" rx="3"/>
+      <rect x="108" y="40" width="76" height="30" rx="3"/>
+      <rect x="200" y="40" width="76" height="30" rx="3"/>
+      <rect x="292" y="40" width="76" height="30" rx="3"/>
+      <rect x="384" y="40" width="76" height="30" rx="3"/>
+      <rect x="476" y="40" width="76" height="30" rx="3"/>
+      <rect x="568" y="40" width="76" height="30" rx="3"/>
+    </g>
+    <g fill="#e2e8f0" font-size="9.5">
+      <text x="54" y="59">Drop</text>
+      <text x="146" y="59">Mutation</text>
+      <text x="238" y="59">Response</text>
+      <text x="330" y="59">Refetch</text>
+      <text x="422" y="59">Response</text>
+      <text x="514" y="59">Cache</text>
+      <text x="606" y="59">Repaint</text>
+    </g>
+    <g fill="none" stroke="#64748b" marker-end="url(#fig-optimistic-arrow)">
+      <path d="M92 55 H108"/>
+      <path d="M184 55 H200"/>
+      <path d="M276 55 H292"/>
+      <path d="M368 55 H384"/>
+      <path d="M460 55 H476"/>
+      <path d="M552 55 H568"/>
+    </g>
+    <path d="M16 100 H644" fill="none" stroke="#334155"/>
+    <text x="330" y="118" fill="#94a3b8" font-size="9">~350–700 ms</text>
 
-Mutation request
-  → Server response
-  → Rollback if rejected
-  → Refetch and reconcile
-```
+    <rect x="4" y="172" width="652" height="154" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
+    <text x="16" y="192" fill="#22c55e" font-size="10" text-anchor="start">Optimistic update · &lt;16 ms</text>
+    <g fill="#111827" stroke="#334155">
+      <rect x="16" y="208" width="100" height="30" rx="3"/>
+      <rect x="176" y="208" width="200" height="30" rx="3"/>
+      <rect x="544" y="208" width="100" height="30" rx="3"/>
+    </g>
+    <g fill="#e2e8f0" font-size="9.5">
+      <text x="66" y="227">Drop</text>
+      <text x="276" y="227">Cache update</text>
+      <text x="594" y="227">Repaint</text>
+    </g>
+    <g fill="none" stroke="#22c55e" marker-end="url(#fig-optimistic-arrow-accent)">
+      <path d="M116 223 H176"/>
+      <path d="M376 223 H544"/>
+    </g>
+    <path d="M16 252 H644" fill="none" stroke="#334155"/>
+    <text x="330" y="268" fill="#22c55e" font-size="9">&lt;16 ms</text>
+    <rect x="16" y="280" width="628" height="40" rx="4" fill="#111827" stroke="#334155" stroke-dasharray="3 4"/>
+    <text x="330" y="297" fill="#e2e8f0" font-size="9.5">Mutation → response → rollback or refetch</text>
+    <text x="330" y="312" fill="#94a3b8" font-size="9">Reconciliation continues after repaint</text>
+  </g>
+</svg>
+:::
 
 The cache update no longer waits for the mutation response or the subsequent refetch.
 
@@ -101,6 +146,10 @@ The snapshot provides a recovery point when the mutation rejects. The invalidati
 Because the invalidation is not awaited in this implementation, reconciliation can continue after the mutation lifecycle completes.
 
 The cache remains provisional until the server confirms the change. Authorization, business rules, and persistence still belong to the server.
+
+:::decision{title="Repaint from the intended state; reconcile after the server responds."}
+The cache is provisional until confirmation. The mutation and refetch stay on the server path, while authorization and persistence remain server responsibilities.
+:::
 
 ## Why whole-list rollbacks can break with concurrent mutations
 
@@ -186,6 +235,9 @@ I measured the change in June 2026 in an isolated environment, counting frames b
 | Network round trips before visual feedback |           2 |        0 |
 | Mutation request                           |    Required | Required |
 | Reconciliation refetch                     |    Required | Required |
+
+:::benchmark{label="Benchmark / LawFlow" before="~350–700 ms" after="<16 ms" before-label="Mutation + refetch" after-label="Optimistic update" note="Drop-to-repaint, isolated test · two round trips before feedback → none · mutation and reconciliation refetch still required · June 2026"}
+:::
 
 The original scenario assumed two sequential round trips to a Supabase instance in São Paulo.
 

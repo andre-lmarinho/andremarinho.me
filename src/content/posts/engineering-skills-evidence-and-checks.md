@@ -18,6 +18,46 @@ I separated these into `technical-seo` and `search-content-review`. The first fo
 
 Documentation and accessibility get their own workflows for the same reason. Documentation needs comparison with the implementation: an omitted value and an explicit zero can have different behavior. Accessibility needs interaction evidence: a control with the expected name can still be impossible to operate by keyboard.
 
+:::figure{label="FIG. 01" meta="ENGINEERING SKILLS / EVIDENCE" caption="Each skill follows the evidence its task requires. The split is by review surface, not by topic."}
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-skill-evidence">
+  <title id="fig-skill-evidence">Four skills and the evidence each requires: technical SEO follows source, response and rendered output; content review follows claims, sources and qualifications; documentation compares prose with implementation; accessibility follows rendered markup and interaction.</title>
+  <g font-family="monospace">
+    <rect x="8" y="8" width="168" height="136" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="20" y="30" fill="#22c55e" font-size="10">technical-seo</text>
+    <text x="20" y="52" fill="#94a3b8" font-size="9">Evidence</text>
+    <text x="20" y="68" fill="#e2e8f0" font-size="9.5">Source, response,</text>
+    <text x="20" y="81" fill="#e2e8f0" font-size="9.5">rendered output</text>
+    <text x="20" y="106" fill="#94a3b8" font-size="9">Prevents</text>
+    <text x="20" y="122" fill="#e2e8f0" font-size="9.5">judging a page</text>
+    <text x="20" y="135" fill="#e2e8f0" font-size="9.5">from source alone</text>
+    <rect x="184" y="8" width="168" height="136" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="196" y="30" fill="#22c55e" font-size="10">content review</text>
+    <text x="196" y="52" fill="#94a3b8" font-size="9">Evidence</text>
+    <text x="196" y="68" fill="#e2e8f0" font-size="9.5">Claims, sources,</text>
+    <text x="196" y="81" fill="#e2e8f0" font-size="9.5">qualifications</text>
+    <text x="196" y="106" fill="#94a3b8" font-size="9">Prevents</text>
+    <text x="196" y="122" fill="#e2e8f0" font-size="9.5">unsupported claims</text>
+    <text x="196" y="135" fill="#e2e8f0" font-size="9.5">surviving an excerpt</text>
+    <rect x="8" y="156" width="168" height="136" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="20" y="178" fill="#22c55e" font-size="10">documentation</text>
+    <text x="20" y="200" fill="#94a3b8" font-size="9">Evidence</text>
+    <text x="20" y="216" fill="#e2e8f0" font-size="9.5">Implementation</text>
+    <text x="20" y="229" fill="#e2e8f0" font-size="9.5">comparison</text>
+    <text x="20" y="254" fill="#94a3b8" font-size="9">Prevents</text>
+    <text x="20" y="270" fill="#e2e8f0" font-size="9.5">docs that miss</text>
+    <text x="20" y="283" fill="#e2e8f0" font-size="9.5">omitted values</text>
+    <rect x="184" y="156" width="168" height="136" rx="6" fill="#111827" stroke="#334155"/>
+    <text x="196" y="178" fill="#22c55e" font-size="10">web-accessibility</text>
+    <text x="196" y="200" fill="#94a3b8" font-size="9">Evidence</text>
+    <text x="196" y="216" fill="#e2e8f0" font-size="9.5">Rendered markup</text>
+    <text x="196" y="229" fill="#e2e8f0" font-size="9.5">and interaction</text>
+    <text x="196" y="254" fill="#94a3b8" font-size="9">Prevents</text>
+    <text x="196" y="270" fill="#e2e8f0" font-size="9.5">a named control</text>
+    <text x="196" y="283" fill="#e2e8f0" font-size="9.5">keyboard cannot use</text>
+  </g>
+</svg>
+:::
+
 Each skill can be installed independently. Its main instructions and references stay inside its directory, so using the documentation skill does not depend on another skill being present.
 
 ## Put decisions in the entry point

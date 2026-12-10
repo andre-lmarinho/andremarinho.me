@@ -21,20 +21,65 @@ The tRPC HTTP batch link allows multiple procedures to share one HTTP request. T
 :::source{title="tRPC — HTTP Batch Link" href="https://trpc.io/docs/client/links/httpBatchLink" meta="trpc.io · client links" action="Read the batching docs"}
 :::
 
-Consider a dashboard that requests three protected resources:
+The resulting lifecycle is:
 
-```text
-HTTP batch request
-  ├─ leads.list       → resolve workspace → database query
-  ├─ proposals.list   → resolve workspace → database query
-  └─ dashboard.get    → resolve workspace → database query
-```
+:::figure{label="FIG. 01" meta="LAWFLOW / REQUEST LIFECYCLE" caption="Each HTTP request owns an independent workspace promise. Procedures reuse the lookup only within that request." width="full"}
+<svg viewBox="0 0 660 272" role="img" aria-labelledby="fig-request-lifecycle">
+  <title id="fig-request-lifecycle">Two independent HTTP request contexts. Request A shares one workspace promise across three procedures. Request B creates its own promise and performs a new membership lookup.</title>
+  <defs>
+    <marker id="fig-lifecycle-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+    <marker id="fig-lifecycle-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <rect x="8" y="6" width="644" height="116" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
+    <text x="20" y="25" fill="#e2e8f0" font-size="11.5" text-anchor="start">HTTP request A</text>
+    <text x="640" y="25" fill="#94a3b8" font-size="10" text-anchor="end">Context A</text>
+    <rect x="24" y="44" width="160" height="17" rx="3" fill="#111827" stroke="#334155"/>
+    <text x="104" y="56" fill="#e2e8f0" font-size="9.5">Procedure 1</text>
+    <rect x="24" y="64" width="160" height="17" rx="3" fill="#111827" stroke="#334155"/>
+    <text x="104" y="76" fill="#e2e8f0" font-size="9.5">Procedure 2</text>
+    <rect x="24" y="84" width="160" height="17" rx="3" fill="#111827" stroke="#334155"/>
+    <text x="104" y="96" fill="#e2e8f0" font-size="9.5">Procedure 3</text>
+    <path d="M184 52.5 H214 V92.5 H184 M184 72.5 H236" fill="none" stroke="#64748b" marker-end="url(#fig-lifecycle-arrow)"/>
+    <text x="214" y="43" fill="#94a3b8" font-size="9">getId()</text>
+    <rect x="238" y="49" width="170" height="47" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
+    <text x="323" y="68" fill="#22c55e" font-size="10.5">Workspace</text>
+    <text x="323" y="83" fill="#22c55e" font-size="10.5">promise A</text>
+    <path d="M409 72.5 H428" fill="none" stroke="#22c55e" marker-end="url(#fig-lifecycle-arrow-accent)"/>
+    <rect x="430" y="49" width="206" height="47" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="533" y="68" fill="#e2e8f0" font-size="10">Membership</text>
+    <text x="533" y="83" fill="#94a3b8" font-size="10">lookup ×1</text>
+    <path d="M8 135 H250 M410 135 H652" fill="none" stroke="#334155" stroke-dasharray="3 4"/>
+    <text x="330" y="139" fill="#94a3b8" font-size="10">No shared cache</text>
+    <g transform="translate(0 144)">
+      <rect x="8" y="6" width="644" height="116" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
+      <text x="20" y="25" fill="#e2e8f0" font-size="11.5" text-anchor="start">HTTP request B</text>
+      <text x="640" y="25" fill="#94a3b8" font-size="10" text-anchor="end">Context B</text>
+      <rect x="24" y="64" width="160" height="17" rx="3" fill="#111827" stroke="#334155"/>
+      <text x="104" y="76" fill="#e2e8f0" font-size="9.5">Procedure 1</text>
+      <path d="M184 72.5 H236" fill="none" stroke="#64748b" marker-end="url(#fig-lifecycle-arrow)"/>
+      <text x="210" y="64" fill="#94a3b8" font-size="9">getId()</text>
+      <rect x="238" y="49" width="170" height="47" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
+      <text x="323" y="68" fill="#22c55e" font-size="10.5">Workspace</text>
+      <text x="323" y="83" fill="#22c55e" font-size="10.5">promise B</text>
+      <path d="M409 72.5 H428" fill="none" stroke="#22c55e" marker-end="url(#fig-lifecycle-arrow-accent)"/>
+      <rect x="430" y="49" width="206" height="47" rx="4" fill="#111827" stroke="#334155"/>
+      <text x="533" y="68" fill="#e2e8f0" font-size="10">Membership</text>
+      <text x="533" y="83" fill="#94a3b8" font-size="10">lookup ×1</text>
+    </g>
+  </g>
+</svg>
+:::
+
+Procedures share the result within a request. Separate HTTP requests do not share the cached promise.
 
 Each procedure needs an authorized workspace ID before accessing tenant data. Without a shared resolution mechanism, all three can query the same membership independently.
 
-The expected workspace is the same because the procedures belong to the same authenticated request.
-
-This makes the workspace lookup a candidate for request-scoped memoization, provided that the authorization scope remains consistent throughout the request.
+When procedures share the same authenticated identity and authorization scope, they can reuse the workspace lookup through request-scoped memoization.
 
 ## Why caching the resolved value is not enough
 
@@ -71,7 +116,7 @@ All three procedures observe an empty cache while the first query is still pendi
 
 Caching the promise instead of the resolved value closes that window. The first caller starts the lookup and stores its promise immediately. Subsequent callers await the same operation.
 
-:::figure{label="FIG. 01" meta="LAWFLOW / REQUESTS" caption="Concurrent procedures await one shared promise, so the batch performs a single membership query."}
+:::figure{label="FIG. 02" meta="LAWFLOW / REQUESTS" caption="Concurrent procedures await one shared promise, so the batch performs a single membership query."}
 <svg viewBox="0 0 360 320" role="img" aria-labelledby="fig-shared-promise">
   <title id="fig-shared-promise">Procedures A, B and C await one shared workspace promise, which performs one membership query, and all three receive that result.</title>
   <defs>

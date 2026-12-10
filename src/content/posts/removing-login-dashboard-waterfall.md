@@ -24,15 +24,70 @@ In LawFlow, the loading path had grown as authentication, workspace management, 
 
 The original dependency structure was approximately:
 
-```text
-User logs in
-  → Hydrate client session
-  → Resolve current workspace
-  → Resolve billing access
-  → Load shared application state
-  → Mount authenticated screens
-  → Start screen-specific requests
-```
+:::figure{label="FIG. 01" meta="LAWFLOW / LOGIN" caption="The browser path resolves each dependency after mounting, so every stage waits for the previous one. The server path resolves the same dependencies before the response, and the client starts from a snapshot." width="full"}
+<svg viewBox="0 0 660 340" role="img" aria-labelledby="fig-login-waterfall">
+  <title id="fig-login-waterfall">Before, login, session hydration, workspace resolution, billing access, shared state, mounting and screen requests run in a browser-side chain. After, one authenticated server request verifies the session, resolves the workspace, establishes billing access and loads shared state, then returns a snapshot that initializes providers and renders the interface.</title>
+  <defs>
+    <marker id="fig-login-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+    <marker id="fig-login-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace">
+    <rect x="4" y="4" width="320" height="332" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
+    <text x="16" y="24" fill="#94a3b8" font-size="10">Browser: waits after every mount</text>
+    <g fill="#111827" stroke="#334155">
+      <rect x="32" y="40" width="288" height="28" rx="3"/>
+      <rect x="32" y="84" width="288" height="28" rx="3"/>
+      <rect x="32" y="128" width="288" height="28" rx="3"/>
+      <rect x="32" y="172" width="288" height="28" rx="3"/>
+      <rect x="32" y="216" width="288" height="28" rx="3"/>
+      <rect x="32" y="260" width="288" height="28" rx="3"/>
+      <rect x="32" y="304" width="288" height="28" rx="3"/>
+    </g>
+    <g fill="#e2e8f0" font-size="9.5" text-anchor="middle">
+      <text x="176" y="58">User logs in</text>
+      <text x="176" y="102">Hydrate client session</text>
+      <text x="176" y="146">Resolve current workspace</text>
+      <text x="176" y="190">Check billing access</text>
+      <text x="176" y="234">Load shared application state</text>
+      <text x="176" y="278">Mount authenticated screens</text>
+      <text x="176" y="322">Start screen-specific requests</text>
+    </g>
+    <g fill="none" stroke="#64748b" marker-end="url(#fig-login-arrow)">
+      <path d="M176 68 V84"/>
+      <path d="M176 112 V128"/>
+      <path d="M176 156 V172"/>
+      <path d="M176 200 V216"/>
+      <path d="M176 244 V260"/>
+      <path d="M176 288 V304"/>
+    </g>
+
+    <rect x="336" y="4" width="320" height="332" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
+    <text x="348" y="24" fill="#22c55e" font-size="10">Server: resolves before the response</text>
+    <rect x="352" y="40" width="288" height="124" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="366" y="58" fill="#94a3b8" font-size="9">authenticated entry request</text>
+    <g fill="#e2e8f0" font-size="9.5">
+      <text x="366" y="78">1 · verify session</text>
+      <text x="366" y="96">2 · resolve authorized workspace</text>
+      <text x="366" y="114">3 · establish billing access</text>
+      <text x="366" y="132">4 · load authorized shared state</text>
+    </g>
+    <path d="M496 164 V180" fill="none" stroke="#64748b" marker-end="url(#fig-login-arrow)"/>
+    <rect x="352" y="180" width="288" height="28" rx="3" fill="#111827" stroke="#334155"/>
+    <text x="496" y="198" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Bootstrap snapshot</text>
+    <path d="M496 208 V224" fill="none" stroke="#64748b" marker-end="url(#fig-login-arrow)"/>
+    <rect x="352" y="224" width="288" height="28" rx="3" fill="#111827" stroke="#334155"/>
+    <text x="496" y="242" fill="#e2e8f0" font-size="9.5" text-anchor="middle">Initialize React providers</text>
+    <path d="M496 252 V268" fill="none" stroke="#22c55e" marker-end="url(#fig-login-arrow-accent)"/>
+    <rect x="352" y="268" width="288" height="28" rx="3" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
+    <text x="496" y="286" fill="#22c55e" font-size="9.5" text-anchor="middle">Render authenticated interface</text>
+    <text x="496" y="318" fill="#94a3b8" font-size="9" text-anchor="middle">Dependencies preserved · owner changed</text>
+  </g>
+</svg>
+:::
 
 This diagram represents the main dependencies rather than an exact network trace. Some operations already ran concurrently or shared an HTTP batch.
 
@@ -67,24 +122,13 @@ I moved the responsibility for preparing the initial application state to the au
 
 The server now resolves the session, workspace, billing access, and shared bootstrap data before passing the result to the client.
 
-The resulting dependency structure is approximately:
-
-```text
-Authenticated entry request
-  → Verify session
-  → Resolve authorized workspace
-  → Establish billing access
-  → Load authorized shared state
-  → Return bootstrap snapshot
-       ↓
-     Initialize React providers
-       ↓
-     Render authenticated interface
-```
-
 The necessary dependencies remain. Authentication still precedes workspace authorization, and access checks still precede the loading of protected application data.
 
 The difference is that these dependencies are resolved within one server-owned flow, instead of being distributed across client components that discover their inputs after mounting.
+
+:::decision{title="Resolve authenticated state where the session is known."}
+The server already holds the verified identity. Resolving workspace, billing access and shared state there removes the browser's discovery steps, while authorization stays attached to the data.
+:::
 
 The authenticated Next.js page follows this shape:
 
@@ -125,23 +169,10 @@ The LawFlow bootstrap snapshot contains shared application data:
 
 The client providers initialize their state from those values. Their mount no longer triggers a second bootstrap through `useEffect`.
 
-Conceptually, the change replaces this lifecycle:
+Conceptually, the change replaces the mount-time bootstrap with initialization from the server snapshot:
 
-```text
-Mount provider
-  → Discover required context
-  → Fetch initial data
-  → Store result
-  → Enable dependent components
-```
-
-With this one:
-
-```text
-Receive authorized initial data
-  → Initialize provider
-  → Enable dependent components
-```
+:::comparison{label="Provider initialisation" left-title="Mount-time bootstrap" left="Mount provider → discover required context → fetch initial data → store result → enable dependent components" right-title="Server snapshot" right="Receive authorized initial data → initialize provider → enable dependent components"}
+:::
 
 The initial snapshot does not replace the application's ongoing state management. Providers can still respond to user interactions, mutations, and changes after initialization.
 
@@ -249,6 +280,9 @@ The work took place between May and June 2026.
 | Intermediate optimization, production | Approximately 5,700–6,000 ms |
 | Intermediate optimization, preview    |       Approximately 5,500 ms |
 | Server-side bootstrap                 |         Approximately 760 ms |
+
+:::benchmark{label="Measurement / LawFlow" before="≈7,441 ms" after="≈760 ms" before-label="Client waterfall" after-label="Server bootstrap" note="Login click to rendered CRM · ~90% reduction · approximate figures recorded during implementation · tool, run count and raw traces not preserved · intermediate step measured 5.5–6.0 s · worst observed case above 15 s"}
+:::
 
 The difference between the original and final measurements represents a reduction of approximately 90%.
 

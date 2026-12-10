@@ -28,16 +28,57 @@ The application received and parsed each snapshot to derive an activity count.
 
 The [historical repository implementation](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/features/plan/repositories/PlanRepository.ts) already executed those snapshot requests through `Promise.all`.
 
-The loading pattern was approximately:
+The loading pattern made one request per destination:
 
-```text
-Load plans and destinations
-  → Fetch snapshot for destination A
-  → Fetch snapshot for destination B
-  → Fetch snapshot for destination C
-  → ...
-  → Count activities in the application
-```
+:::figure{label="FIG. 01" meta="TURISTAR / DASHBOARD" caption="Per-destination snapshots return full itineraries so the application can count activities. The read model returns the counts with the summary." width="full"}
+<svg viewBox="0 0 660 210" role="img" aria-labelledby="fig-dashboard-read-model">
+  <title id="fig-dashboard-read-model">Before the change, the dashboard fetched one full itinerary snapshot per destination and counted activities in the application. After the change, one summary RPC returns plan fields and activity counts calculated by PostgreSQL.</title>
+  <defs>
+    <marker id="fig-dashboard-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" text-anchor="middle">
+    <rect x="4" y="4" width="320" height="196" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
+    <text x="16" y="24" fill="#e2e8f0" font-size="10.5" text-anchor="start">Before: per-destination snapshots</text>
+    <rect x="104" y="40" width="120" height="26" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="164" y="57" fill="#e2e8f0" font-size="10">Dashboard</text>
+    <path d="M164 66 V80 M62 80 H266" fill="none" stroke="#64748b"/>
+    <path d="M62 80 V90" fill="none" stroke="#64748b" marker-end="url(#fig-dashboard-arrow)"/>
+    <path d="M164 80 V90" fill="none" stroke="#64748b" marker-end="url(#fig-dashboard-arrow)"/>
+    <path d="M266 80 V90" fill="none" stroke="#64748b" marker-end="url(#fig-dashboard-arrow)"/>
+    <g fill="#111827" stroke="#334155">
+      <rect x="20" y="90" width="84" height="24" rx="3"/>
+      <rect x="122" y="90" width="84" height="24" rx="3"/>
+      <rect x="224" y="90" width="84" height="24" rx="3"/>
+    </g>
+    <g fill="#e2e8f0" font-size="9.5">
+      <text x="62" y="106">snapshot A</text>
+      <text x="164" y="106">snapshot B</text>
+      <text x="266" y="106">snapshot C</text>
+    </g>
+    <path d="M62 114 V130" fill="none" stroke="#64748b" marker-end="url(#fig-dashboard-arrow)"/>
+    <path d="M164 114 V130" fill="none" stroke="#64748b" marker-end="url(#fig-dashboard-arrow)"/>
+    <path d="M266 114 V130" fill="none" stroke="#64748b" marker-end="url(#fig-dashboard-arrow)"/>
+    <rect x="56" y="130" width="216" height="26" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="164" y="147" fill="#e2e8f0" font-size="9.5">Count activities in Node.js</text>
+    <text x="164" y="178" fill="#94a3b8" font-size="9">3 requests · full snapshots transferred</text>
+
+    <rect x="336" y="4" width="320" height="196" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
+    <text x="348" y="24" fill="#22c55e" font-size="10.5" text-anchor="start">After: one summary RPC</text>
+    <rect x="436" y="40" width="120" height="26" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="496" y="57" fill="#e2e8f0" font-size="10">Dashboard</text>
+    <path d="M496 66 V96" fill="none" stroke="#22c55e" marker-end="url(#fig-dashboard-arrow)"/>
+    <rect x="386" y="96" width="220" height="26" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
+    <text x="496" y="113" fill="#22c55e" font-size="9.5">get_user_plan_summaries</text>
+    <path d="M496 122 V138" fill="none" stroke="#22c55e" marker-end="url(#fig-dashboard-arrow)"/>
+    <rect x="356" y="138" width="280" height="34" rx="4" fill="#111827" stroke="#334155"/>
+    <text x="496" y="153" fill="#e2e8f0" font-size="9.5">PostgreSQL counts activities</text>
+    <text x="496" y="166" fill="#94a3b8" font-size="9">Returns summary rows</text>
+    <text x="496" y="190" fill="#94a3b8" font-size="9">1 request · summary fields and activity_count</text>
+  </g>
+</svg>
+:::
 
 The snapshot requests ran concurrently rather than sequentially.
 
@@ -263,6 +304,9 @@ The recorded median timings were:
 | -------------------------------- | --------: |
 | Per-destination snapshot loading | 129.10 ms |
 | PostgreSQL summary RPC           |  39.03 ms |
+
+:::benchmark{label="Benchmark / Turistar" before="129.10 ms" after="39.03 ms" before-label="Snapshot requests" after-label="Summary RPC" note="Median dashboard data loading · 50 plans × 40 activities · 30 ms added API latency · 69.77% reduction · HTTP request to parsed JSON"}
+:::
 
 The relative reduction was 69.77%:
 
