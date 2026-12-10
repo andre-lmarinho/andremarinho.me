@@ -1,6 +1,5 @@
 ---
 import PostList from "@/components/content/PostList.astro";
-import PageTitle from "@/components/ui/PageTitle.astro";
 import Base from "@/layouts/Base.astro";
 import { postsMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
@@ -10,7 +9,7 @@ const posts = await getPosts();
 
 <Base metadata={postsMetadata}>
   <section class="page-container">
-    <PageTitle>Posts</PageTitle>
+    <h1 class="page-heading">Posts</h1>
     <PostList posts={posts} titleAs="h2" />
   </section>
 </Base>
