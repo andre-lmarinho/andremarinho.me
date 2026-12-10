@@ -10,6 +10,12 @@ import { siteUrl } from "@/lib/site";
  *   :::benchmark{label="Benchmark / LawFlow" before="~4–6" after="1" note="Isolated run"}
  *   :::
  *
+ *   :::benchmark{label="Benchmark / Tool" before="6.50 s" after="0.99 s"}
+ *   | Check | Before | After |
+ *   | ----- | -----: | ----: |
+ *   | Lint  | 2.21 s | 0.19 s |
+ *   :::
+ *
  *   :::decision{title="Memoize the promise, not the resolved value."}
  *   Markdown body.
  *   :::
@@ -83,13 +89,21 @@ function benchmarkColumn(
   return `<div class="article-benchmark-column" data-tone="${tone}"><p class="article-benchmark-label">${escapeHtml(label)}</p><p class="article-benchmark-value">${escapeHtml(value)}</p>${bar(value, maximum)}</div>`;
 }
 
-function benchmark(attributes: Attributes) {
+function benchmark(attributes: Attributes, hasDetail: boolean) {
   const before = read(attributes, "before");
   const after = read(attributes, "after");
   const maximum = Math.max(firstNumber(before) ?? 0, firstNumber(after) ?? 0);
   const note = read(attributes, "note");
+  const summary = before || after;
 
-  return `<aside class="article-card article-benchmark"><p class="article-eyebrow">${escapeHtml(read(attributes, "label", "Benchmark"))}</p><div class="article-benchmark-grid">${benchmarkColumn("before", before, read(attributes, "before-label", "Before"), maximum)}${benchmarkColumn("after", after, read(attributes, "after-label", "After"), maximum)}</div>${note ? `<p class="article-note">${escapeHtml(note)}</p>` : ""}</aside>`;
+  const grid = summary
+    ? `<div class="article-benchmark-grid">${benchmarkColumn("before", before, read(attributes, "before-label", "Before"), maximum)}${benchmarkColumn("after", after, read(attributes, "after-label", "After"), maximum)}</div>`
+    : "";
+
+  return {
+    open: `<aside class="article-card article-benchmark"><p class="article-eyebrow">${escapeHtml(read(attributes, "label", "Benchmark"))}</p>${grid}${hasDetail ? '<div class="article-benchmark-detail">' : ""}`,
+    close: `${hasDetail ? "</div>" : ""}${note ? `<p class="article-note">${escapeHtml(note)}</p>` : ""}</aside>`,
+  };
 }
 
 function comparison(attributes: Attributes) {
@@ -165,7 +179,12 @@ export function exportMarkdown(body: string) {
               ),
             ].join(" · ");
             const note = [details, attributes.note].filter(Boolean).join(" · ");
-            return `**${attributes.label ?? "Benchmark"}:** ${attributes.before || "no data"} → ${attributes.after || "no data"}${note ? ` (${note})` : ""}`;
+            const measurement =
+              attributes.before || attributes.after
+                ? ` ${attributes.before || "no data"} → ${attributes.after || "no data"}`
+                : "";
+            const summary = `**${attributes.label ?? "Benchmark"}:**${measurement}${note ? ` (${note})` : ""}`;
+            return [summary, inner].filter(Boolean).join("\n\n");
           }
           case "source":
             return `[${attributes.title ?? attributes.href}](${attributes.href})`;
@@ -198,8 +217,10 @@ export const articleElements: ArticlePlugin = {
   containerDirective(node, context) {
     const attributes = node.attributes ?? {};
     switch (node.name) {
-      case "benchmark":
-        return raw(benchmark(attributes));
+      case "benchmark": {
+        const { open, close } = benchmark(attributes, node.children.length > 0);
+        return surround(context, node, open, close);
+      }
       case "comparison":
         return raw(comparison(attributes));
       case "decision":

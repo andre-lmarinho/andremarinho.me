@@ -51,4 +51,25 @@ describe("exportMarkdown", () => {
 
     expect(output).toBe("**Speed:** 4 → 1 (queries)");
   });
+
+  it("keeps a benchmark table in the Markdown export", () => {
+    const output = exportMarkdown(
+      ':::benchmark{label="Benchmark / Tool" before="6.50 s" after="0.99 s" note="Five runs"}\n| Check | Before | After |\n| --- | --- | --- |\n| Lint | 2.21 s | 0.19 s |\n\n:::',
+    );
+
+    expect(output).toContain(
+      "**Benchmark / Tool:** 6.50 s → 0.99 s (Five runs)",
+    );
+    expect(output).toContain("| Lint | 2.21 s | 0.19 s |");
+  });
+
+  it("exports a benchmark card without a summary", () => {
+    const output = exportMarkdown(
+      ':::benchmark{label="Measured output"}\n| Metric | Result |\n| --- | --- |\n| LCP | 999 ms |\n\n:::',
+    );
+
+    expect(output).toBe(
+      "**Measured output:**\n\n| Metric | Result |\n| --- | --- |\n| LCP | 999 ms |",
+    );
+  });
 });

@@ -112,6 +112,46 @@ A \`catch\` handler clears the cached **promise**.
     expect(page.body.textContent).not.toContain(":::");
   });
 
+  it("renders a benchmark table inside the card", async () => {
+    const page = await render(`
+:::benchmark{label="Benchmark / Tool" before="6.50 s" after="0.99 s" note="Best of five runs"}
+| Check | Before | After |
+| ----- | -----: | ----: |
+| Lint  | 2.21 s | 0.19 s |
+
+:::
+`);
+
+    const detail = page.querySelector(
+      ".article-benchmark .article-benchmark-detail",
+    );
+    expect(detail?.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(detail?.querySelector("td")?.textContent).toBe("Lint");
+    expect(
+      page.querySelector(".article-benchmark .article-note")?.textContent,
+    ).toBe("Best of five runs");
+    expect(page.querySelector(".article-benchmark-value")?.textContent).toBe(
+      "6.50 s",
+    );
+  });
+
+  it("renders a benchmark card without a summary comparison", async () => {
+    const page = await render(`
+:::benchmark{label="Measured output"}
+| Metric | Result |
+| ------ | -----: |
+| LCP    | 999 ms |
+
+:::
+`);
+
+    expect(page.querySelector(".article-benchmark-grid")).toBeNull();
+    expect(page.querySelectorAll(".article-bar")).toHaveLength(0);
+    expect(
+      page.querySelector(".article-benchmark-detail tbody td")?.textContent,
+    ).toBe("LCP");
+  });
+
   it("keeps the content of unknown directives", async () => {
     const page = await render(":::unknown\nVisible **content**.\n:::");
 
