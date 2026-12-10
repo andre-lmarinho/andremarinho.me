@@ -64,7 +64,7 @@ describe("Markdown", () => {
 
   it("renders article elements from container directives", async () => {
     const page = await render(`
-:::benchmark{label="Benchmark / Example" before-label="Previous" before="~4–6" after-label="Memoized" after="1" note="Isolated run"}
+:::benchmark{label="Benchmark / Example" before-label="Previous" before="4" after-label="Memoized" after="1" note="Isolated run"}
 :::
 
 :::comparison{label="Cache granularity" left-title="Value" left="Sequential only." right-title="Promise" right="Concurrent too."}
@@ -91,7 +91,7 @@ A \`catch\` handler clears the cached **promise**.
     ).toBe("Benchmark / Example");
     expect(
       page.querySelectorAll(".article-benchmark-value")[0]?.textContent,
-    ).toBe("~4–6");
+    ).toBe("4");
     expect(page.querySelectorAll(".article-bar > span")).toHaveLength(2);
     expect(page.querySelector(".article-comparison")?.textContent).toContain(
       "Sequential only.",
@@ -145,6 +145,28 @@ A \`catch\` handler clears the cached **promise**.
     expect(page.querySelector(".article-benchmark-value")?.textContent).toBe(
       "6.50 s",
     );
+  });
+
+  it("draws bars only when both benchmark values are single numbers", async () => {
+    const page = await render(`
+:::benchmark{label="Range" before="~1–3 MB" after="<1 KB"}
+:::
+
+:::benchmark{label="Threshold" before="73/100" after="≥90/100"}
+:::
+
+:::benchmark{label="One range" before="~30–60" after="1"}
+:::
+
+:::benchmark{label="Exact" before="6.50 s" after="0.99 s"}
+:::
+`);
+
+    const cards = [...page.querySelectorAll(".article-benchmark")];
+    expect(cards[0]?.querySelectorAll(".article-bar")).toHaveLength(0);
+    expect(cards[1]?.querySelectorAll(".article-bar")).toHaveLength(0);
+    expect(cards[2]?.querySelectorAll(".article-bar")).toHaveLength(0);
+    expect(cards[3]?.querySelectorAll(".article-bar")).toHaveLength(2);
   });
 
   it("renders a benchmark card without a summary comparison", async () => {

@@ -66,14 +66,19 @@ function read(attributes: Attributes, name: string, fallback = "") {
   return typeof value === "string" ? value.trim() : fallback;
 }
 
-/** First number in a display value, so "~4–6" and "7 writes" size their bar. */
-function firstNumber(value: string) {
+/**
+ * The number of a single display value, such as "5.4 s", "≈760 ms" or
+ * "7 writes". Ranges and bounds ("~4–6", "≥90/100", "<16 ms") have no single
+ * value to draw, so they get no bar.
+ */
+function exactNumber(value: string) {
+  if (!/^[~≈]?\d[\d.,]*(?:\s*[^\d~≈≥≤<>–—\-/]*)?$/.test(value)) return null;
   const match = value.match(/\d+(?:[.,]\d+)?/);
   return match ? Number.parseFloat(match[0].replace(",", ".")) : null;
 }
 
 function bar(value: string, maximum: number) {
-  const number = firstNumber(value);
+  const number = exactNumber(value);
   if (number === null || number <= 0 || maximum <= 0) return "";
 
   const width = Math.max(6, Math.round((number / maximum) * 100));
@@ -92,7 +97,11 @@ function benchmarkColumn(
 function benchmark(attributes: Attributes, hasDetail: boolean) {
   const before = read(attributes, "before");
   const after = read(attributes, "after");
-  const maximum = Math.max(firstNumber(before) ?? 0, firstNumber(after) ?? 0);
+  const comparable =
+    exactNumber(before) !== null && exactNumber(after) !== null;
+  const maximum = comparable
+    ? Math.max(exactNumber(before) ?? 0, exactNumber(after) ?? 0)
+    : 0;
   const note = read(attributes, "note");
   const summary = before || after;
 
