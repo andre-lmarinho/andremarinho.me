@@ -7,7 +7,11 @@ interface Props {
 }
 
 const processor = await createSatteriMarkdownProcessor({
-  syntaxHighlight: false,
+  syntaxHighlight: "shiki",
+  shikiConfig: {
+    theme: "github-dark",
+    wrap: false,
+  },
   features: { smartPunctuation: false },
   hastPlugins: [
     {
@@ -41,13 +45,6 @@ const processor = await createSatteriMarkdownProcessor({
                     : [name],
                 ),
               },
-              // Keep the existing code block height and language classes.
-              children: [
-                {
-                  type: "text",
-                  value: context.textContent(node).replace(/\n$/, ""),
-                },
-              ],
             };
           }
         },

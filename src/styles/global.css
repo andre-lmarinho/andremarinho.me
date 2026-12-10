@@ -297,6 +297,10 @@ button:active {
     font-size: inherit;
   }
 
+  .prose pre.astro-code {
+    background-color: var(--color-surface) !important;
+  }
+
   .prose img {
     height: auto;
     max-width: 100%;
