@@ -42,30 +42,30 @@ These procedures help an agent find the affected documents without relying on co
   <title id="fig-context-hierarchy">Three levels of career context. Factual sources at the top: experiences, projects and events. Summaries in the middle. Derived pieces at the bottom: résumés, letters and profile material. Corrections flow downward from the source, and sent snapshots stay outside the flow.</title>
   <defs>
     <marker id="fig-hierarchy-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <g fill="#111827" stroke="#334155">
-      <rect x="40" y="28" width="200" height="44" rx="4" stroke="#22c55e"/>
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
+      <rect x="40" y="28" width="200" height="44" rx="4" class="stroke-accent"/>
       <rect x="40" y="108" width="200" height="44" rx="4"/>
       <rect x="40" y="188" width="200" height="44" rx="4"/>
-      <rect x="264" y="108" width="80" height="44" rx="4" stroke="#64748b" stroke-dasharray="4 3"/>
+      <rect x="264" y="108" width="80" height="44" rx="4" stroke-dasharray="4 3" class="stroke-faint"/>
     </g>
-    <g fill="#e2e8f0" font-size="10">
+    <g font-size="10" class="fill-foreground">
       <text x="140" y="46">Facts</text>
-      <text x="140" y="60" fill="#94a3b8" font-size="8.5">experiences · projects · events</text>
+      <text x="140" y="60" font-size="8.5" class="fill-muted">experiences · projects · events</text>
       <text x="140" y="126">Summaries</text>
       <text x="140" y="206">Derived pieces</text>
-      <text x="140" y="220" fill="#94a3b8" font-size="8.5">résumés · letters · profile</text>
-      <text x="304" y="126" fill="#94a3b8" font-size="9">Sent</text>
-      <text x="304" y="140" fill="#94a3b8" font-size="8.5">snapshots</text>
+      <text x="140" y="220" font-size="8.5" class="fill-muted">résumés · letters · profile</text>
+      <text x="304" y="126" font-size="9" class="fill-muted">Sent</text>
+      <text x="304" y="140" font-size="8.5" class="fill-muted">snapshots</text>
     </g>
-    <g fill="none" stroke="#22c55e" marker-end="url(#fig-hierarchy-arrow)">
+    <g fill="none" marker-end="url(#fig-hierarchy-arrow)" class="stroke-accent">
       <path d="M140 72 V108"/>
       <path d="M140 152 V188"/>
     </g>
-    <text x="180" y="262" fill="#94a3b8" font-size="9">Fix the source first, then search the consumers.</text>
+    <text x="180" y="262" font-size="9" class="fill-muted">Fix the source first, then search the consumers.</text>
   </g>
 </svg>
 :::
@@ -81,30 +81,30 @@ The split keeps arithmetic deterministic and reviewable while the judgment stays
   <title id="fig-job-fit-split">The agent classifies each requirement against the evidence and marks missing evidence as unknown. The script receives those rows, applies fixed weights and factors, and produces an adherence score, a coverage figure and the list of unmet required gaps.</title>
   <defs>
     <marker id="fig-split-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <rect x="8" y="30" width="344" height="78" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
-    <text x="20" y="48" fill="#94a3b8" font-size="9.5" text-anchor="start">Agent (skill)</text>
-    <rect x="20" y="58" width="150" height="40" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="95" y="75" fill="#e2e8f0" font-size="9.5">Classifies each</text>
-    <text x="95" y="89" fill="#94a3b8" font-size="8.5">requirement · unknown if no evidence</text>
-    <path d="M180 78 H196" fill="none" stroke="#64748b" marker-end="url(#fig-split-arrow)"/>
-    <rect x="200" y="58" width="144" height="40" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="272" y="75" fill="#e2e8f0" font-size="9.5">Rows passed on</text>
-    <text x="272" y="89" fill="#94a3b8" font-size="8.5">to the scoring script</text>
+  <g class="font-body" text-anchor="middle">
+    <rect x="8" y="30" width="344" height="78" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-border"/>
+    <text x="20" y="48" font-size="9.5" text-anchor="start" class="fill-muted">Agent (skill)</text>
+    <rect x="20" y="58" width="150" height="40" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="95" y="75" font-size="9.5" class="fill-foreground">Classifies each</text>
+    <text x="95" y="89" font-size="8.5" class="fill-muted">requirement · unknown if no evidence</text>
+    <path d="M180 78 H196" fill="none" marker-end="url(#fig-split-arrow)" class="stroke-faint"/>
+    <rect x="200" y="58" width="144" height="40" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="272" y="75" font-size="9.5" class="fill-foreground">Rows passed on</text>
+    <text x="272" y="89" font-size="8.5" class="fill-muted">to the scoring script</text>
 
-    <rect x="8" y="130" width="344" height="78" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
-    <text x="20" y="148" fill="#22c55e" font-size="9.5" text-anchor="start">Script</text>
-    <rect x="20" y="158" width="150" height="40" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
-    <text x="95" y="175" fill="#e2e8f0" font-size="9.5">Applies fixed weights</text>
-    <text x="95" y="189" fill="#94a3b8" font-size="8.5">and factors</text>
-    <path d="M180 178 H196" fill="none" stroke="#64748b" marker-end="url(#fig-split-arrow)"/>
-    <rect x="200" y="158" width="144" height="40" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="272" y="175" fill="#e2e8f0" font-size="9.5">Score · coverage</text>
-    <text x="272" y="189" fill="#94a3b8" font-size="8.5">unmet required gaps</text>
-    <text x="180" y="234" fill="#94a3b8" font-size="9">The script never classifies a requirement or decides an outcome.</text>
+    <rect x="8" y="130" width="344" height="78" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="20" y="148" font-size="9.5" text-anchor="start" class="fill-accent">Script</text>
+    <rect x="20" y="158" width="150" height="40" rx="4" class="fill-accent/7 stroke-accent"/>
+    <text x="95" y="175" font-size="9.5" class="fill-foreground">Applies fixed weights</text>
+    <text x="95" y="189" font-size="8.5" class="fill-muted">and factors</text>
+    <path d="M180 178 H196" fill="none" marker-end="url(#fig-split-arrow)" class="stroke-faint"/>
+    <rect x="200" y="158" width="144" height="40" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="272" y="175" font-size="9.5" class="fill-foreground">Score · coverage</text>
+    <text x="272" y="189" font-size="8.5" class="fill-muted">unmet required gaps</text>
+    <text x="180" y="234" font-size="9" class="fill-muted">The script never classifies a requirement or decides an outcome.</text>
   </g>
 </svg>
 :::

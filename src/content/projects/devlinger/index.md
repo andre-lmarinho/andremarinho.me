@@ -38,28 +38,28 @@ The monitor reads Linux process and socket information from `/proc`. I index the
   <title id="fig-devlinger-scan">Scan sequence: read socket tables from /proc, index listener inodes, walk process descriptors until one matches an indexed inode, recognize the process with the command catalog, and display the result in the tray menu.</title>
   <defs>
     <marker id="fig-scan-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
       <rect x="60" y="28" width="240" height="34" rx="4"/>
       <rect x="60" y="82" width="240" height="34" rx="4"/>
-      <rect x="60" y="136" width="240" height="34" rx="4" stroke="#22c55e"/>
+      <rect x="60" y="136" width="240" height="34" rx="4" class="stroke-accent"/>
       <rect x="60" y="190" width="240" height="34" rx="4"/>
     </g>
-    <g font-size="10" fill="#e2e8f0">
+    <g font-size="10" class="fill-foreground">
       <text x="180" y="49">Read socket tables in /proc</text>
       <text x="180" y="103">Index listener inodes</text>
-      <text x="180" y="157" fill="#22c55e">Match a process descriptor</text>
+      <text x="180" y="157" class="fill-accent">Match a process descriptor</text>
       <text x="180" y="211">Recognize with command signatures</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-scan-arrow)">
+    <g fill="none" marker-end="url(#fig-scan-arrow)" class="stroke-faint">
       <path d="M180 62 V82"/>
       <path d="M180 116 V136"/>
       <path d="M180 170 V190"/>
     </g>
-    <text x="180" y="252" fill="#94a3b8" font-size="9">Unmatched processes are never classified.</text>
+    <text x="180" y="252" font-size="9" class="fill-muted">Unmatched processes are never classified.</text>
   </g>
 </svg>
 :::

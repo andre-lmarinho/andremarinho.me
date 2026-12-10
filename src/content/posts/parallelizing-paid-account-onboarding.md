@@ -27,16 +27,16 @@ That single fact determines where the flow can split:
   <title id="fig-onboarding-dependencies">Before, six operations run in sequence from user to subscription. After, user, workspace and membership run beside payment customer creation, and both branches converge at the billing account and subscription.</title>
   <defs>
     <marker id="fig-onboarding-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
     <marker id="fig-onboarding-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <rect x="4" y="4" width="652" height="116" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
-    <text x="16" y="24" fill="#94a3b8" font-size="10" text-anchor="start">Sequential: each step waits for the previous one</text>
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <rect x="4" y="4" width="652" height="116" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-border"/>
+    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted">Sequential: each step waits for the previous one</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="40" width="92" height="40" rx="3"/>
       <rect x="122" y="40" width="92" height="40" rx="3"/>
       <rect x="228" y="40" width="92" height="40" rx="3"/>
@@ -44,7 +44,7 @@ That single fact determines where the flow can split:
       <rect x="440" y="40" width="92" height="40" rx="3"/>
       <rect x="546" y="40" width="92" height="40" rx="3"/>
     </g>
-    <g fill="#e2e8f0" font-size="9.5">
+    <g font-size="9.5" class="fill-foreground">
       <text x="62" y="64">User</text>
       <text x="168" y="64">Workspace</text>
       <text x="274" y="64">Membership</text>
@@ -54,7 +54,7 @@ That single fact determines where the flow can split:
       <text x="486" y="70">account</text>
       <text x="592" y="64">Subscription</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-onboarding-arrow)">
+    <g fill="none" marker-end="url(#fig-onboarding-arrow)" class="stroke-faint">
       <path d="M108 60 H122"/>
       <path d="M214 60 H228"/>
       <path d="M320 60 H334"/>
@@ -62,9 +62,9 @@ That single fact determines where the flow can split:
       <path d="M532 60 H546"/>
     </g>
 
-    <rect x="4" y="132" width="652" height="200" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
-    <text x="16" y="152" fill="#22c55e" font-size="10" text-anchor="start">Concurrent: independent work starts early</text>
-    <g fill="#111827" stroke="#334155">
+    <rect x="4" y="132" width="652" height="200" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="16" y="152" font-size="10" text-anchor="start" class="fill-accent">Concurrent: independent work starts early</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="168" width="120" height="40" rx="3"/>
       <rect x="176" y="168" width="120" height="40" rx="3"/>
       <rect x="336" y="168" width="120" height="40" rx="3"/>
@@ -72,22 +72,22 @@ That single fact determines where the flow can split:
       <rect x="496" y="168" width="148" height="40" rx="3"/>
       <rect x="496" y="240" width="148" height="40" rx="3"/>
     </g>
-    <g fill="#e2e8f0" font-size="9.5">
+    <g font-size="9.5" class="fill-foreground">
       <text x="76" y="192">User</text>
       <text x="236" y="192">Workspace</text>
       <text x="396" y="192">Membership</text>
       <text x="76" y="257">Payment customer</text>
       <text x="570" y="192">Billing account</text>
-      <text x="570" y="264" fill="#22c55e">Subscription</text>
+      <text x="570" y="264" class="fill-accent">Subscription</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-onboarding-arrow)">
+    <g fill="none" marker-end="url(#fig-onboarding-arrow)" class="stroke-faint">
       <path d="M136 188 H176"/>
       <path d="M296 188 H336"/>
       <path d="M456 188 H496"/>
       <path d="M136 260 H476 V200 H496"/>
     </g>
-    <path d="M570 208 V240" fill="none" stroke="#22c55e" marker-end="url(#fig-onboarding-arrow-accent)"/>
-    <text x="330" y="318" fill="#94a3b8" font-size="9">No operation removed · dependency intact · join on customer ID</text>
+    <path d="M570 208 V240" fill="none" marker-end="url(#fig-onboarding-arrow-accent)" class="stroke-accent"/>
+    <text x="330" y="318" font-size="9" class="fill-muted">No operation removed · dependency intact · join on customer ID</text>
   </g>
 </svg>
 :::

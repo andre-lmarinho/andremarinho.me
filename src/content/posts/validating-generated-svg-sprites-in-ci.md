@@ -38,27 +38,27 @@ The generation pipeline follows this structure:
   <title id="fig-generation-pipeline">The icon catalog and Lucide SVG files pass through validation and sorting, producing one validated icon collection. That collection feeds two outputs: the SVG sprite and the TypeScript icon names.</title>
   <defs>
     <marker id="fig-pipeline-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <rect x="100" y="28" width="160" height="32" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="180" y="48" fill="#e2e8f0" font-size="10">Icon catalog + SVG files</text>
-    <path d="M180 60 V92" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
-    <rect x="100" y="92" width="160" height="32" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="180" y="112" fill="#e2e8f0" font-size="10">Validate and sort</text>
-    <path d="M180 124 V156" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
-    <rect x="100" y="156" width="160" height="32" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
-    <text x="180" y="176" fill="#22c55e" font-size="10">Validated icons</text>
-    <path d="M180 188 V204 H96 V216" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
-    <path d="M180 204 H264 V216" fill="none" stroke="#64748b" marker-end="url(#fig-pipeline-arrow)"/>
-    <rect x="16" y="216" width="160" height="36" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="96" y="232" fill="#e2e8f0" font-size="9.5">SVG sprite</text>
-    <text x="96" y="245" fill="#94a3b8" font-size="8.5">public/icons/sprite.svg</text>
-    <rect x="184" y="216" width="160" height="36" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="264" y="232" fill="#e2e8f0" font-size="9.5">Type names</text>
-    <text x="264" y="245" fill="#94a3b8" font-size="8.5">src/icon/icon-names.ts</text>
-    <text x="180" y="278" fill="#94a3b8" font-size="9">Both outputs come from the same sorted collection.</text>
+  <g class="font-body" text-anchor="middle">
+    <rect x="100" y="28" width="160" height="32" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="180" y="48" font-size="10" class="fill-foreground">Icon catalog + SVG files</text>
+    <path d="M180 60 V92" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
+    <rect x="100" y="92" width="160" height="32" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="180" y="112" font-size="10" class="fill-foreground">Validate and sort</text>
+    <path d="M180 124 V156" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
+    <rect x="100" y="156" width="160" height="32" rx="4" class="fill-accent/7 stroke-accent"/>
+    <text x="180" y="176" font-size="10" class="fill-accent">Validated icons</text>
+    <path d="M180 188 V204 H96 V216" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
+    <path d="M180 204 H264 V216" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
+    <rect x="16" y="216" width="160" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="96" y="232" font-size="9.5" class="fill-foreground">SVG sprite</text>
+    <text x="96" y="245" font-size="8.5" class="fill-muted">public/icons/sprite.svg</text>
+    <rect x="184" y="216" width="160" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="264" y="232" font-size="9.5" class="fill-foreground">Type names</text>
+    <text x="264" y="245" font-size="8.5" class="fill-muted">src/icon/icon-names.ts</text>
+    <text x="180" y="278" font-size="9" class="fill-muted">Both outputs come from the same sorted collection.</text>
   </g>
 </svg>
 :::
@@ -261,23 +261,23 @@ The project uses complementary checks rather than relying on a single successful
 :::figure{label="FIG. 02" meta="TYPED-SVG-SPRITE / CHECKS" caption="Each layer guarantees one thing within its scope. None of them covers the whole chain alone."}
 <svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-validation-layers">
   <title id="fig-validation-layers">Five validation layers from top to bottom: TypeScript checks icon names at call sites, generator validation checks inputs, the identifier consistency test checks catalog, names and symbol IDs, the fresh-generation test compares output with committed artifacts, and CI Git checks confirm tracked artifacts stay unchanged.</title>
-  <g font-family="monospace">
-    <text x="16" y="24" fill="#94a3b8" font-size="9.5">Each layer covers one failure mode</text>
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body">
+    <text x="16" y="24" font-size="9.5" class="fill-muted">Each layer covers one failure mode</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="36" width="328" height="44" rx="4"/>
       <rect x="16" y="88" width="328" height="44" rx="4"/>
       <rect x="16" y="140" width="328" height="44" rx="4"/>
       <rect x="16" y="192" width="328" height="44" rx="4"/>
-      <rect x="16" y="244" width="328" height="44" rx="4" stroke="#22c55e"/>
+      <rect x="16" y="244" width="328" height="44" rx="4" class="stroke-accent"/>
     </g>
     <g font-size="10">
-      <text x="30" y="54" fill="#e2e8f0">TypeScript</text>
-      <text x="30" y="106" fill="#e2e8f0">Generator validation</text>
-      <text x="30" y="158" fill="#e2e8f0">Identifier consistency test</text>
-      <text x="30" y="210" fill="#e2e8f0">Fresh-generation test</text>
-      <text x="30" y="262" fill="#22c55e">CI Git checks</text>
+      <text x="30" y="54" class="fill-foreground">TypeScript</text>
+      <text x="30" y="106" class="fill-foreground">Generator validation</text>
+      <text x="30" y="158" class="fill-foreground">Identifier consistency test</text>
+      <text x="30" y="210" class="fill-foreground">Fresh-generation test</text>
+      <text x="30" y="262" class="fill-accent">CI Git checks</text>
     </g>
-    <g font-size="9" fill="#94a3b8">
+    <g font-size="9" class="fill-muted">
       <text x="30" y="70">Component calls use allowed icon names</text>
       <text x="30" y="122">Selected inputs meet the supported format</text>
       <text x="30" y="174">Catalog, generated names and symbol IDs agree</text>

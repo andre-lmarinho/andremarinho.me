@@ -52,29 +52,29 @@ Every domain record carries a `workspace_id`. A protected tRPC procedure resolve
   <title id="fig-lawflow-boundary">Request chain for a protected read: the tRPC procedure resolves the caller and workspace, the service applies the business rule, the repository runs a scoped query with explicit columns, and PostgreSQL returns rows filtered by workspace_id.</title>
   <defs>
     <marker id="fig-boundary-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
       <rect x="60" y="30" width="240" height="40" rx="4"/>
       <rect x="60" y="92" width="240" height="40" rx="4"/>
       <rect x="60" y="154" width="240" height="40" rx="4"/>
-      <rect x="60" y="216" width="240" height="40" rx="4" stroke="#22c55e"/>
+      <rect x="60" y="216" width="240" height="40" rx="4" class="stroke-accent"/>
     </g>
-    <g font-size="10" fill="#e2e8f0">
+    <g font-size="10" class="fill-foreground">
       <text x="180" y="47">tRPC procedure</text>
       <text x="180" y="109">Service</text>
       <text x="180" y="171">Repository</text>
-      <text x="180" y="233" fill="#22c55e">PostgreSQL</text>
+      <text x="180" y="233" class="fill-accent">PostgreSQL</text>
     </g>
-    <g font-size="8.5" fill="#94a3b8">
+    <g font-size="8.5" class="fill-muted">
       <text x="180" y="60">resolves caller and workspace</text>
       <text x="180" y="122">applies the business rule</text>
       <text x="180" y="184">scoped query, explicit columns</text>
       <text x="180" y="246">rows filtered by workspace_id</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-boundary-arrow)">
+    <g fill="none" marker-end="url(#fig-boundary-arrow)" class="stroke-faint">
       <path d="M180 70 V92"/>
       <path d="M180 132 V154"/>
       <path d="M180 194 V216"/>

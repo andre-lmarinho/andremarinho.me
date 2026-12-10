@@ -21,31 +21,31 @@ Web accessibility has its own workflow for the same reason. A control with the e
 :::figure{label="FIG. 01" meta="ENGINEERING SKILLS / EVIDENCE" caption="Each of the three skills follows the evidence its task requires. The split is by review surface, not by topic."}
 <svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-skill-evidence">
   <title id="fig-skill-evidence">Three skills and the evidence each requires: technical SEO follows source, response and rendered output; content review follows claims, sources and qualifications; accessibility follows rendered markup and interaction.</title>
-  <g font-family="monospace">
-    <rect x="8" y="8" width="344" height="88" rx="6" fill="#111827" stroke="#334155"/>
-    <text x="20" y="29" fill="#22c55e" font-size="10">technical-seo</text>
-    <text x="20" y="48" fill="#94a3b8" font-size="9">Evidence</text>
-    <text x="20" y="64" fill="#e2e8f0" font-size="9.5">Source, response,</text>
-    <text x="20" y="77" fill="#e2e8f0" font-size="9.5">rendered output</text>
-    <text x="188" y="48" fill="#94a3b8" font-size="9">Prevents</text>
-    <text x="188" y="64" fill="#e2e8f0" font-size="9.5">Judging a page</text>
-    <text x="188" y="77" fill="#e2e8f0" font-size="9.5">from source alone</text>
-    <rect x="8" y="106" width="344" height="88" rx="6" fill="#111827" stroke="#334155"/>
-    <text x="20" y="127" fill="#22c55e" font-size="10">search-content-review</text>
-    <text x="20" y="146" fill="#94a3b8" font-size="9">Evidence</text>
-    <text x="20" y="162" fill="#e2e8f0" font-size="9.5">Claims, sources,</text>
-    <text x="20" y="175" fill="#e2e8f0" font-size="9.5">qualifications</text>
-    <text x="188" y="146" fill="#94a3b8" font-size="9">Prevents</text>
-    <text x="188" y="162" fill="#e2e8f0" font-size="9.5">Unsupported claims</text>
-    <text x="188" y="175" fill="#e2e8f0" font-size="9.5">surviving an excerpt</text>
-    <rect x="8" y="204" width="344" height="88" rx="6" fill="#111827" stroke="#334155"/>
-    <text x="20" y="225" fill="#22c55e" font-size="10">web-accessibility</text>
-    <text x="20" y="244" fill="#94a3b8" font-size="9">Evidence</text>
-    <text x="20" y="260" fill="#e2e8f0" font-size="9.5">Rendered markup</text>
-    <text x="20" y="273" fill="#e2e8f0" font-size="9.5">and interaction</text>
-    <text x="188" y="244" fill="#94a3b8" font-size="9">Prevents</text>
-    <text x="188" y="260" fill="#e2e8f0" font-size="9.5">Controls inaccessible</text>
-    <text x="188" y="273" fill="#e2e8f0" font-size="9.5">to keyboard users</text>
+  <g class="font-body">
+    <rect x="8" y="8" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
+    <text x="20" y="29" font-size="10" class="fill-accent">technical-seo</text>
+    <text x="20" y="48" font-size="9" class="fill-muted">Evidence</text>
+    <text x="20" y="64" font-size="9.5" class="fill-foreground">Source, response,</text>
+    <text x="20" y="77" font-size="9.5" class="fill-foreground">rendered output</text>
+    <text x="188" y="48" font-size="9" class="fill-muted">Prevents</text>
+    <text x="188" y="64" font-size="9.5" class="fill-foreground">Judging a page</text>
+    <text x="188" y="77" font-size="9.5" class="fill-foreground">from source alone</text>
+    <rect x="8" y="106" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
+    <text x="20" y="127" font-size="10" class="fill-accent">search-content-review</text>
+    <text x="20" y="146" font-size="9" class="fill-muted">Evidence</text>
+    <text x="20" y="162" font-size="9.5" class="fill-foreground">Claims, sources,</text>
+    <text x="20" y="175" font-size="9.5" class="fill-foreground">qualifications</text>
+    <text x="188" y="146" font-size="9" class="fill-muted">Prevents</text>
+    <text x="188" y="162" font-size="9.5" class="fill-foreground">Unsupported claims</text>
+    <text x="188" y="175" font-size="9.5" class="fill-foreground">surviving an excerpt</text>
+    <rect x="8" y="204" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
+    <text x="20" y="225" font-size="10" class="fill-accent">web-accessibility</text>
+    <text x="20" y="244" font-size="9" class="fill-muted">Evidence</text>
+    <text x="20" y="260" font-size="9.5" class="fill-foreground">Rendered markup</text>
+    <text x="20" y="273" font-size="9.5" class="fill-foreground">and interaction</text>
+    <text x="188" y="244" font-size="9" class="fill-muted">Prevents</text>
+    <text x="188" y="260" font-size="9.5" class="fill-foreground">Controls inaccessible</text>
+    <text x="188" y="273" font-size="9.5" class="fill-foreground">to keyboard users</text>
   </g>
 </svg>
 :::

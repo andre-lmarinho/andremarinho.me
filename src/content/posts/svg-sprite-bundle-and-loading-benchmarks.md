@@ -96,22 +96,22 @@ Total payload includes compressed HTML, CSS, JavaScript, and the SVG sprite when
 :::figure{label="FIG. 01" meta="SYNTHETIC DASHBOARD / PAYLOAD" caption="First-page total in compressed bytes. The scoped sprite adds 895 bytes to the initial download; the full catalog adds 22,003." width="full"}
 <svg viewBox="0 0 660 230" role="img" aria-labelledby="fig-payload-bars">
   <title id="fig-payload-bars">First-page total compressed bytes. Inline SVG: 51,586. Sprite with 60 icons: 52,481. Sprite with 500 icons: 73,589.</title>
-  <g font-family="monospace">
-    <text x="16" y="24" fill="#e2e8f0" font-size="10">First-page total, compressed bytes</text>
-    <g font-size="10" fill="#e2e8f0">
+  <g class="font-body">
+    <text x="16" y="24" font-size="10" class="fill-foreground">First-page total, compressed bytes</text>
+    <g font-size="10" class="fill-foreground">
       <text x="16" y="70">Inline SVG</text>
       <text x="16" y="120">Sprite, 60 icons</text>
       <text x="16" y="170">Sprite, 500 icons</text>
     </g>
-    <rect x="200" y="56" width="308" height="24" rx="3" fill="#64748b"/>
-    <rect x="200" y="106" width="314" height="24" rx="3" fill="#64748b"/>
-    <rect x="200" y="156" width="440" height="24" rx="3" fill="#22c55e" fill-opacity=".5"/>
-    <g font-size="9.5" fill="#111827" text-anchor="end">
+    <rect x="200" y="56" width="308" height="24" rx="3" class="fill-faint"/>
+    <rect x="200" y="106" width="314" height="24" rx="3" class="fill-faint"/>
+    <rect x="200" y="156" width="440" height="24" rx="3" class="fill-accent/50"/>
+    <g font-size="9.5" text-anchor="end" class="fill-surface-2">
       <text x="500" y="72">51,586</text>
       <text x="506" y="122">52,481</text>
       <text x="632" y="172">73,589</text>
     </g>
-    <text x="16" y="216" fill="#94a3b8" font-size="9">Scoped sprite: +1.73% against inline · full-catalog sprite: +42.65%</text>
+    <text x="16" y="216" font-size="9" class="fill-muted">Scoped sprite: +1.73% against inline · full-catalog sprite: +42.65%</text>
   </g>
 </svg>
 :::
@@ -147,32 +147,32 @@ The first-page median timings were:
 :::figure{label="FIG. 02" meta="SYNTHETIC DASHBOARD / FIRST PAGE" width="full" caption="Median timings per strategy. The text paints before the icons resolve in each variant; the gap grows with the sprite's size."}
 <svg viewBox="0 0 660 290" role="img" aria-labelledby="fig-lcp-geometry">
   <title id="fig-lcp-geometry">Median first-page timings. Inline SVG: text painted at 796 ms, icons resolved at 791 ms. Sprite with 60 icons: text at 768 ms, icons at 872 ms. Sprite with 500 icons: text at 772 ms, icons at 1,019 ms.</title>
-  <g font-family="monospace">
-    <circle cx="16" cy="24" r="4" fill="#94a3b8"/>
-    <text x="28" y="28" fill="#94a3b8" font-size="9.5">Text painted (LCP)</text>
-    <circle cx="170" cy="24" r="4" fill="#22c55e"/>
-    <text x="182" y="28" fill="#94a3b8" font-size="9.5">Icons resolved (geometry)</text>
-    <g font-size="10" fill="#e2e8f0">
+  <g class="font-body">
+    <circle cx="16" cy="24" r="4" class="fill-muted"/>
+    <text x="28" y="28" font-size="9.5" class="fill-muted">Text painted (LCP)</text>
+    <circle cx="170" cy="24" r="4" class="fill-accent"/>
+    <text x="182" y="28" font-size="9.5" class="fill-muted">Icons resolved (geometry)</text>
+    <g font-size="10" class="fill-foreground">
       <text x="16" y="74">Inline SVG</text>
       <text x="16" y="144">Sprite, 60 icons</text>
       <text x="16" y="214">Sprite, 500 icons</text>
     </g>
-    <g font-size="9" fill="#94a3b8">
+    <g font-size="9" class="fill-muted">
       <text x="16" y="90">LCP 796 · icons 791</text>
       <text x="16" y="160">LCP 768 · icons 872</text>
       <text x="16" y="230">LCP 772 · icons 1,019</text>
     </g>
-    <path d="M516 70 H518" stroke="#334155" stroke-width="2" fill="none"/>
-    <path d="M507 140 H549" stroke="#334155" stroke-width="2" fill="none"/>
-    <path d="M509 210 H608" stroke="#334155" stroke-width="2" fill="none"/>
-    <circle cx="518" cy="70" r="4" fill="#94a3b8"/>
-    <circle cx="516" cy="70" r="4" fill="#22c55e"/>
-    <circle cx="507" cy="140" r="4" fill="#94a3b8"/>
-    <circle cx="549" cy="140" r="4" fill="#22c55e"/>
-    <circle cx="509" cy="210" r="4" fill="#94a3b8"/>
-    <circle cx="608" cy="210" r="4" fill="#22c55e"/>
-    <path d="M200 260 H640" stroke="#334155" fill="none"/>
-    <g font-size="9" fill="#94a3b8" text-anchor="middle">
+    <path d="M516 70 H518" stroke-width="2" fill="none" class="stroke-border"/>
+    <path d="M507 140 H549" stroke-width="2" fill="none" class="stroke-border"/>
+    <path d="M509 210 H608" stroke-width="2" fill="none" class="stroke-border"/>
+    <circle cx="518" cy="70" r="4" class="fill-muted"/>
+    <circle cx="516" cy="70" r="4" class="fill-accent"/>
+    <circle cx="507" cy="140" r="4" class="fill-muted"/>
+    <circle cx="549" cy="140" r="4" class="fill-accent"/>
+    <circle cx="509" cy="210" r="4" class="fill-muted"/>
+    <circle cx="608" cy="210" r="4" class="fill-accent"/>
+    <path d="M200 260 H640" fill="none" class="stroke-border"/>
+    <g font-size="9" text-anchor="middle" class="fill-muted">
       <text x="200" y="276">0 ms</text>
       <text x="400" y="276">500 ms</text>
       <text x="600" y="276">1,000 ms</text>

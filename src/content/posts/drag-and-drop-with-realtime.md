@@ -160,44 +160,44 @@ The stale draft can therefore produce two kinds of changes:
   <title id="fig-stale-draft">A frozen draft omits activity D, which a remote client added, so diffing the draft against shared state produces a move and an unintended deletion. An ID-based move names activity A, its destination and anchor, and preserves D when applied to the latest state.</title>
   <defs>
     <marker id="fig-stale-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
     <marker id="fig-stale-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
     </marker>
   </defs>
-  <g font-family="monospace">
-    <rect x="4" y="4" width="652" height="160" rx="6" fill="none" stroke="#f59e0b" stroke-dasharray="4 4"/>
-    <text x="16" y="26" fill="#f59e0b" font-size="10.5">January: commit the frozen draft</text>
+  <g class="font-body">
+    <rect x="4" y="4" width="652" height="160" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-warning"/>
+    <text x="16" y="26" font-size="10.5" class="fill-warning">January: commit the frozen draft</text>
     <g font-size="9.5">
-      <text x="16" y="56" fill="#94a3b8">Shared</text>
-      <text x="120" y="56" fill="#e2e8f0">A · B · C · D</text>
-      <text x="16" y="84" fill="#94a3b8">Draft</text>
-      <text x="120" y="84" fill="#e2e8f0">B · A · C</text>
+      <text x="16" y="56" class="fill-muted">Shared</text>
+      <text x="120" y="56" class="fill-foreground">A · B · C · D</text>
+      <text x="16" y="84" class="fill-muted">Draft</text>
+      <text x="120" y="84" class="fill-foreground">B · A · C</text>
     </g>
-    <path d="M300 70 H340" fill="none" stroke="#64748b" marker-end="url(#fig-stale-arrow)"/>
-    <rect x="344" y="52" width="120" height="36" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="404" y="74" fill="#e2e8f0" font-size="9.5" text-anchor="middle">diff</text>
-    <path d="M464 70 H484" fill="none" stroke="#64748b" marker-end="url(#fig-stale-arrow)"/>
-    <rect x="488" y="52" width="156" height="36" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="566" y="74" fill="#e2e8f0" font-size="9.5" text-anchor="middle">move A <tspan fill="#f59e0b">+ delete D</tspan></text>
-    <text x="16" y="136" fill="#94a3b8" font-size="9">D was added remotely. The draft never saw it.</text>
+    <path d="M300 70 H340" fill="none" marker-end="url(#fig-stale-arrow)" class="stroke-faint"/>
+    <rect x="344" y="52" width="120" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="404" y="74" font-size="9.5" text-anchor="middle" class="fill-foreground">diff</text>
+    <path d="M464 70 H484" fill="none" marker-end="url(#fig-stale-arrow)" class="stroke-faint"/>
+    <rect x="488" y="52" width="156" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="566" y="74" font-size="9.5" text-anchor="middle" class="fill-foreground">move A <tspan class="fill-warning">+ delete D</tspan></text>
+    <text x="16" y="136" font-size="9" class="fill-muted">D was added remotely. The draft never saw it.</text>
 
-    <rect x="4" y="180" width="652" height="146" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
-    <text x="16" y="202" fill="#22c55e" font-size="10.5">September: publish the move</text>
+    <rect x="4" y="180" width="652" height="146" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="16" y="202" font-size="10.5" class="fill-accent">September: publish the move</text>
     <g font-size="9.5">
-      <text x="16" y="232" fill="#94a3b8">Shared</text>
-      <text x="120" y="232" fill="#e2e8f0">A · B · C · D</text>
-      <text x="16" y="260" fill="#94a3b8">Intent</text>
-      <text x="120" y="260" fill="#e2e8f0">move A before C</text>
+      <text x="16" y="232" class="fill-muted">Shared</text>
+      <text x="120" y="232" class="fill-foreground">A · B · C · D</text>
+      <text x="16" y="260" class="fill-muted">Intent</text>
+      <text x="120" y="260" class="fill-foreground">move A before C</text>
     </g>
-    <path d="M300 246 H340" fill="none" stroke="#22c55e" marker-end="url(#fig-stale-arrow-accent)"/>
-    <rect x="344" y="228" width="120" height="36" rx="4" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
-    <text x="404" y="250" fill="#22c55e" font-size="9.5" text-anchor="middle">apply to latest</text>
-    <path d="M464 246 H484" fill="none" stroke="#22c55e" marker-end="url(#fig-stale-arrow-accent)"/>
-    <rect x="488" y="228" width="156" height="36" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="566" y="250" fill="#e2e8f0" font-size="9.5" text-anchor="middle">B · A · C · D</text>
-    <text x="16" y="302" fill="#94a3b8" font-size="9">Unrelated remote changes survive.</text>
+    <path d="M300 246 H340" fill="none" marker-end="url(#fig-stale-arrow-accent)" class="stroke-accent"/>
+    <rect x="344" y="228" width="120" height="36" rx="4" class="fill-accent/7 stroke-accent"/>
+    <text x="404" y="250" font-size="9.5" text-anchor="middle" class="fill-accent">apply to latest</text>
+    <path d="M464 246 H484" fill="none" marker-end="url(#fig-stale-arrow-accent)" class="stroke-accent"/>
+    <rect x="488" y="228" width="156" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="566" y="250" font-size="9.5" text-anchor="middle" class="fill-foreground">B · A · C · D</text>
+    <text x="16" y="302" font-size="9" class="fill-muted">Unrelated remote changes survive.</text>
   </g>
 </svg>
 :::

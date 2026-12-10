@@ -71,26 +71,26 @@ The one-hour interval is a minimum eligibility interval, not a scheduled executi
 :::figure{label="FIG. 02" meta="TURISTAR / RESET WINDOW" caption="The previous reset starts a one-hour window. An entry inside it skips restoration. An entry after it restores the baseline. Without an entry, nothing runs."}
 <svg viewBox="0 0 360 240" role="img" aria-labelledby="fig-reset-window">
   <title id="fig-reset-window">Timeline from 10:00 to 11:10. The reset at 10:00 starts a one-hour window. An entry at 10:30 skips restoration. An entry at 11:05 is eligible and restores the baseline. Without a later entry, no restoration runs.</title>
-  <g font-family="monospace">
-    <text x="24" y="28" fill="#e2e8f0" font-size="10.5">Previous reset at 10:00</text>
-    <rect x="24" y="116" width="267" height="28" rx="3" fill="#f59e0b" fill-opacity=".07" stroke="#f59e0b" stroke-dasharray="4 3"/>
-    <text x="157" y="150" fill="#f59e0b" font-size="9.5" text-anchor="middle">Within the hour</text>
-    <rect x="291" y="116" width="45" height="28" rx="3" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
-    <path d="M24 130 H336" fill="none" stroke="#334155"/>
-    <g fill="#94a3b8" font-size="9" text-anchor="middle">
+  <g class="font-body">
+    <text x="24" y="28" font-size="10.5" class="fill-foreground">Previous reset at 10:00</text>
+    <rect x="24" y="116" width="267" height="28" rx="3" stroke-dasharray="4 3" class="fill-warning/7 stroke-warning"/>
+    <text x="157" y="150" font-size="9.5" text-anchor="middle" class="fill-warning">Within the hour</text>
+    <rect x="291" y="116" width="45" height="28" rx="3" class="fill-accent/7 stroke-accent"/>
+    <path d="M24 130 H336" fill="none" class="stroke-border"/>
+    <g font-size="9" text-anchor="middle" class="fill-muted">
       <text x="24" y="160">10:00</text>
       <text x="291" y="160">11:00</text>
       <text x="336" y="176">11:10</text>
     </g>
-    <circle cx="24" cy="130" r="4" fill="#22c55e"/>
-    <circle cx="158" cy="130" r="4" fill="#94a3b8"/>
-    <circle cx="314" cy="130" r="4" fill="#22c55e"/>
+    <circle cx="24" cy="130" r="4" class="fill-accent"/>
+    <circle cx="158" cy="130" r="4" class="fill-muted"/>
+    <circle cx="314" cy="130" r="4" class="fill-accent"/>
     <g font-size="9.5" text-anchor="middle">
-      <text x="158" y="104" fill="#94a3b8">10:30 · skip</text>
-      <text x="314" y="104" fill="#22c55e">11:05 · restore</text>
+      <text x="158" y="104" class="fill-muted">10:30 · skip</text>
+      <text x="314" y="104" class="fill-accent">11:05 · restore</text>
     </g>
-    <text x="16" y="208" fill="#94a3b8" font-size="9">The one-hour interval is a minimum, not a schedule.</text>
-    <text x="16" y="224" fill="#94a3b8" font-size="9">No entry after 11:00 means no restoration.</text>
+    <text x="16" y="208" font-size="9" class="fill-muted">The one-hour interval is a minimum, not a schedule.</text>
+    <text x="16" y="224" font-size="9" class="fill-muted">No entry after 11:00 means no restoration.</text>
   </g>
 </svg>
 :::
@@ -137,37 +137,37 @@ For example, when two visitors enter after the reset interval has expired:
 :::figure{label="FIG. 01" meta="TURISTAR / RESET LOCK" caption="Request B waits on the bookkeeping row until Request A commits. It then reads the new timestamp and skips restoration." width="full"}
 <svg viewBox="0 0 660 320" role="img" aria-labelledby="fig-reset-lock">
   <title id="fig-reset-lock">Request A acquires the row lock, checks the reset interval, restores the examples, updates the reset timestamp and commits. Request B waits for the lock, acquires it after the commit, reads the updated timestamp and skips restoration.</title>
-  <g font-family="monospace">
-    <text x="16" y="52" fill="#e2e8f0" font-size="10.5">Request A</text>
-    <text x="350" y="52" fill="#e2e8f0" font-size="10.5">Request B</text>
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body">
+    <text x="16" y="52" font-size="10.5" class="fill-foreground">Request A</text>
+    <text x="350" y="52" font-size="10.5" class="fill-foreground">Request B</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="66" width="294" height="28" rx="3"/>
       <rect x="16" y="100" width="294" height="28" rx="3"/>
       <rect x="16" y="134" width="294" height="28" rx="3"/>
       <rect x="16" y="168" width="294" height="28" rx="3"/>
-      <rect x="16" y="202" width="294" height="28" rx="3" stroke="#22c55e"/>
-      <rect x="350" y="66" width="294" height="28" rx="3" stroke="#f59e0b" stroke-dasharray="4 3"/>
-      <rect x="350" y="100" width="294" height="28" rx="3" stroke="#334155" stroke-dasharray="4 3"/>
-      <rect x="350" y="134" width="294" height="28" rx="3" stroke="#334155" stroke-dasharray="4 3"/>
-      <rect x="350" y="168" width="294" height="28" rx="3" stroke="#334155" stroke-dasharray="4 3"/>
-      <rect x="350" y="202" width="294" height="28" rx="3" stroke="#22c55e"/>
-      <rect x="350" y="236" width="294" height="28" rx="3" stroke="#22c55e"/>
+      <rect x="16" y="202" width="294" height="28" rx="3" class="stroke-accent"/>
+      <rect x="350" y="66" width="294" height="28" rx="3" stroke-dasharray="4 3" class="stroke-warning"/>
+      <rect x="350" y="100" width="294" height="28" rx="3" stroke-dasharray="4 3" class="stroke-border"/>
+      <rect x="350" y="134" width="294" height="28" rx="3" stroke-dasharray="4 3" class="stroke-border"/>
+      <rect x="350" y="168" width="294" height="28" rx="3" stroke-dasharray="4 3" class="stroke-border"/>
+      <rect x="350" y="202" width="294" height="28" rx="3" class="stroke-accent"/>
+      <rect x="350" y="236" width="294" height="28" rx="3" class="stroke-accent"/>
     </g>
-    <g fill="#e2e8f0" font-size="10">
+    <g font-size="10" class="fill-foreground">
       <text x="32" y="84">Acquire row lock</text>
       <text x="32" y="118">Check reset interval</text>
       <text x="32" y="152">Restore examples</text>
       <text x="32" y="186">Update reset timestamp</text>
-      <text x="32" y="220" fill="#22c55e">Commit</text>
-      <text x="366" y="84" fill="#f59e0b">Wait for row lock</text>
-      <text x="366" y="118" fill="#94a3b8">Waiting</text>
-      <text x="366" y="152" fill="#94a3b8">Waiting</text>
-      <text x="366" y="186" fill="#94a3b8">Waiting</text>
-      <text x="366" y="220" fill="#22c55e">Acquire row lock after commit</text>
-      <text x="366" y="254" fill="#22c55e">Read updated timestamp, skip restoration</text>
+      <text x="32" y="220" class="fill-accent">Commit</text>
+      <text x="366" y="84" class="fill-warning">Wait for row lock</text>
+      <text x="366" y="118" class="fill-muted">Waiting</text>
+      <text x="366" y="152" class="fill-muted">Waiting</text>
+      <text x="366" y="186" class="fill-muted">Waiting</text>
+      <text x="366" y="220" class="fill-accent">Acquire row lock after commit</text>
+      <text x="366" y="254" class="fill-accent">Read updated timestamp, skip restoration</text>
     </g>
-    <path d="M310 216 H350" fill="none" stroke="#22c55e" stroke-dasharray="3 3"/>
-    <text x="330" y="306" fill="#94a3b8" font-size="9" text-anchor="middle">The timestamp is read after the lock. Request B cannot decide from the old value.</text>
+    <path d="M310 216 H350" fill="none" stroke-dasharray="3 3" class="stroke-accent"/>
+    <text x="330" y="306" font-size="9" text-anchor="middle" class="fill-muted">The timestamp is read after the lock. Request B cannot decide from the old value.</text>
   </g>
 </svg>
 :::

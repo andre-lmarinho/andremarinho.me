@@ -59,23 +59,23 @@ With a page size of two, the first page ends at ID `104`, with a timestamp of `1
 :::figure{label="FIG. 01" meta="LAWFLOW / CURSOR BOUNDARY" caption="A timestamp-only cursor resumes after 14:01:00 and skips the two records that share that timestamp but were not yet displayed."}
 <svg viewBox="0 0 360 250" role="img" aria-labelledby="fig-cursor-boundary">
   <title id="fig-cursor-boundary">Five notifications ordered by timestamp, then ID. Page 1 shows IDs 105 and 104. A timestamp-only cursor after 14:01:00 skips IDs 103 and 102, which share that timestamp and were never displayed.</title>
-  <g font-family="monospace">
-    <text x="16" y="24" fill="#94a3b8" font-size="9.5">Ordered by sent_at, then id</text>
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body">
+    <text x="16" y="24" font-size="9.5" class="fill-muted">Ordered by sent_at, then id</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="40" width="328" height="28" rx="3"/>
       <rect x="16" y="72" width="328" height="28" rx="3"/>
-      <rect x="16" y="104" width="328" height="28" rx="3" stroke="#f59e0b"/>
-      <rect x="16" y="136" width="328" height="28" rx="3" stroke="#f59e0b"/>
+      <rect x="16" y="104" width="328" height="28" rx="3" class="stroke-warning"/>
+      <rect x="16" y="136" width="328" height="28" rx="3" class="stroke-warning"/>
       <rect x="16" y="168" width="328" height="28" rx="3"/>
     </g>
-    <g fill="#e2e8f0" font-size="10">
+    <g font-size="10" class="fill-foreground">
       <text x="32" y="58">105</text>
       <text x="32" y="90">104</text>
       <text x="32" y="122">103</text>
       <text x="32" y="154">102</text>
       <text x="32" y="186">101</text>
     </g>
-    <g fill="#94a3b8" font-size="10">
+    <g font-size="10" class="fill-muted">
       <text x="110" y="58">14:02:00</text>
       <text x="110" y="90">14:01:00</text>
       <text x="110" y="122">14:01:00</text>
@@ -87,9 +87,9 @@ With a page size of two, the first page ends at ID `104`, with a timestamp of `1
       <text x="300" y="154" text-anchor="end">page 2</text>
       <text x="300" y="186" text-anchor="end">page 3</text>
     </g>
-    <path d="M16 102 H344" fill="none" stroke="#22c55e" stroke-dasharray="4 3"/>
-    <text x="16" y="222" fill="#f59e0b" font-size="9.5">Skipped by the timestamp-only query: 103 and 102</text>
-    <text x="16" y="240" fill="#22c55e" font-size="9">Dashed line: composite cursor after id 104.</text>
+    <path d="M16 102 H344" fill="none" stroke-dasharray="4 3" class="stroke-accent"/>
+    <text x="16" y="222" font-size="9.5" class="fill-warning">Skipped by the timestamp-only query: 103 and 102</text>
+    <text x="16" y="240" font-size="9" class="fill-accent">Dashed line: composite cursor after id 104.</text>
   </g>
 </svg>
 :::

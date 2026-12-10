@@ -56,38 +56,38 @@ The event history and snapshot version can agree numerically while their content
   <title id="fig-snapshot-version">Events create a day, add activity A, add activity B, then delete activity A. The stored snapshot says version 4 but still contains A. The expected state at version 4 is B, and no later events are available to correct it.</title>
   <defs>
     <marker id="fig-snapshot-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <text x="16" y="20" fill="#94a3b8" font-size="9.5" text-anchor="start">Event stream</text>
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <text x="16" y="20" font-size="9.5" text-anchor="start" class="fill-muted">Event stream</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="30" width="72" height="28" rx="4"/>
       <rect x="96" y="30" width="72" height="28" rx="4"/>
       <rect x="176" y="30" width="72" height="28" rx="4"/>
       <rect x="256" y="30" width="72" height="28" rx="4"/>
     </g>
-    <g fill="#e2e8f0" font-size="9.5">
+    <g font-size="9.5" class="fill-foreground">
       <text x="52" y="49">v1 day</text>
       <text x="132" y="49">v2 +A</text>
       <text x="212" y="49">v3 +B</text>
       <text x="292" y="49">v4 −A</text>
     </g>
-    <path d="M88 44 H96 M168 44 H176 M248 44 H256" fill="none" stroke="#64748b" marker-end="url(#fig-snapshot-arrow)"/>
-    <rect x="16" y="88" width="150" height="76" rx="5" fill="#111827" stroke="#334155"/>
-    <text x="28" y="106" fill="#94a3b8" font-size="9" text-anchor="start">stored snapshot</text>
-    <text x="28" y="128" fill="#22c55e" font-size="11" text-anchor="start">version 4</text>
-    <text x="28" y="150" fill="#f59e0b" font-size="11" text-anchor="start">state: A</text>
-    <text x="180" y="132" fill="#f59e0b" font-size="14">≠</text>
-    <rect x="194" y="88" width="150" height="76" rx="5" fill="#111827" stroke="#334155"/>
-    <text x="206" y="106" fill="#94a3b8" font-size="9" text-anchor="start">expected state</text>
-    <text x="206" y="128" fill="#22c55e" font-size="11" text-anchor="start">version 4</text>
-    <text x="206" y="150" fill="#e2e8f0" font-size="11" text-anchor="start">state: B</text>
-    <text x="16" y="190" fill="#94a3b8" font-size="9.5" text-anchor="start">Client requests events after version 4</text>
-    <path d="M180 196 V212" fill="none" stroke="#64748b" marker-end="url(#fig-snapshot-arrow)"/>
-    <rect x="100" y="214" width="160" height="26" rx="4" fill="#111827" stroke="#334155"/>
-    <text x="180" y="231" fill="#e2e8f0" font-size="9.5">No events returned</text>
-    <text x="180" y="272" fill="#94a3b8" font-size="9">Nothing repairs the stale state.</text>
+    <path d="M88 44 H96 M168 44 H176 M248 44 H256" fill="none" marker-end="url(#fig-snapshot-arrow)" class="stroke-faint"/>
+    <rect x="16" y="88" width="150" height="76" rx="5" class="fill-surface-2 stroke-border"/>
+    <text x="28" y="106" font-size="9" text-anchor="start" class="fill-muted">stored snapshot</text>
+    <text x="28" y="128" font-size="11" text-anchor="start" class="fill-accent">version 4</text>
+    <text x="28" y="150" font-size="11" text-anchor="start" class="fill-warning">state: A</text>
+    <text x="180" y="132" font-size="14" class="fill-warning">≠</text>
+    <rect x="194" y="88" width="150" height="76" rx="5" class="fill-surface-2 stroke-border"/>
+    <text x="206" y="106" font-size="9" text-anchor="start" class="fill-muted">expected state</text>
+    <text x="206" y="128" font-size="11" text-anchor="start" class="fill-accent">version 4</text>
+    <text x="206" y="150" font-size="11" text-anchor="start" class="fill-foreground">state: B</text>
+    <text x="16" y="190" font-size="9.5" text-anchor="start" class="fill-muted">Client requests events after version 4</text>
+    <path d="M180 196 V212" fill="none" marker-end="url(#fig-snapshot-arrow)" class="stroke-faint"/>
+    <rect x="100" y="214" width="160" height="26" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="180" y="231" font-size="9.5" class="fill-foreground">No events returned</text>
+    <text x="180" y="272" font-size="9" class="fill-muted">Nothing repairs the stale state.</text>
   </g>
 </svg>
 :::

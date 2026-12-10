@@ -59,25 +59,25 @@ Snapshots keep replay bounded, and a gap in the version sequence triggers a refe
   <title id="fig-event-flow">A board change becomes an immutable versioned event. The originating client applies it optimistically. Supabase Realtime delivers the event to other clients, which apply it when its version is the next one. A version gap triggers a snapshot refetch.</title>
   <defs>
     <marker id="fig-event-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
       <rect x="60" y="28" width="240" height="36" rx="4"/>
-      <rect x="60" y="88" width="240" height="36" rx="4" stroke="#22c55e"/>
+      <rect x="60" y="88" width="240" height="36" rx="4" class="stroke-accent"/>
       <rect x="60" y="148" width="240" height="36" rx="4"/>
       <rect x="20" y="210" width="150" height="36" rx="4"/>
-      <rect x="190" y="210" width="150" height="36" rx="4" stroke="#f59e0b" stroke-dasharray="4 3"/>
+      <rect x="190" y="210" width="150" height="36" rx="4" stroke-dasharray="4 3" class="stroke-warning"/>
     </g>
-    <g font-size="10" fill="#e2e8f0">
+    <g font-size="10" class="fill-foreground">
       <text x="180" y="50">Client applies optimistically</text>
-      <text x="180" y="110" fill="#22c55e">Append immutable event</text>
+      <text x="180" y="110" class="fill-accent">Append immutable event</text>
       <text x="180" y="170">Realtime delivers to other clients</text>
       <text x="95" y="232">Apply if next version</text>
-      <text x="265" y="232" fill="#f59e0b">Gap: refetch snapshot</text>
+      <text x="265" y="232" class="fill-warning">Gap: refetch snapshot</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-event-arrow)">
+    <g fill="none" marker-end="url(#fig-event-arrow)" class="stroke-faint">
       <path d="M180 64 V88"/>
       <path d="M180 124 V148"/>
       <path d="M180 184 V196 H95 V210"/>

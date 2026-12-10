@@ -14,30 +14,30 @@ In July 2023, software development became my main occupation. A lot of the work 
 :::figure{label="FIG. 01" meta="CAREER / 2014–2023" caption="The roles described here, and the work that carried into software development."}
 <svg viewBox="0 0 360 250" role="img" aria-labelledby="fig-career-timeline">
   <title id="fig-career-timeline">Career timeline from finance in 2014 to logistics in 2015, Duonorth in 2017, web development in 2020, and independent software engineering in July 2023.</title>
-  <g font-family="monospace">
-    <path d="M64 24 V226" fill="none" stroke="#334155"/>
-    <g text-anchor="end" fill="#94a3b8" font-size="10.5">
+  <g class="font-body">
+    <path d="M64 24 V226" fill="none" class="stroke-border"/>
+    <g text-anchor="end" font-size="10.5" class="fill-muted">
       <text x="52" y="41">2014</text>
       <text x="52" y="81">2015</text>
       <text x="52" y="121">2017</text>
       <text x="52" y="161">2020</text>
       <text x="52" y="201">2023</text>
     </g>
-    <g fill="#22c55e">
+    <g class="fill-accent">
       <circle cx="64" cy="38" r="3.5"/>
       <circle cx="64" cy="78" r="3.5"/>
       <circle cx="64" cy="118" r="3.5"/>
       <circle cx="64" cy="158" r="3.5"/>
       <circle cx="64" cy="198" r="3.5"/>
     </g>
-    <g fill="#e2e8f0" font-size="11">
+    <g font-size="11" class="fill-foreground">
       <text x="78" y="41">Finance</text>
       <text x="78" y="81">Logistics</text>
       <text x="78" y="121">Duonorth</text>
       <text x="78" y="161">Web development</text>
       <text x="78" y="201">Independent</text>
     </g>
-    <g fill="#94a3b8" font-size="9.5">
+    <g font-size="9.5" class="fill-muted">
       <text x="78" y="55">Excel connected to the system's SQL database</text>
       <text x="78" y="95">Inventory model and Power BI dashboard</text>
       <text x="78" y="135">Business intelligence and solutions consulting</text>

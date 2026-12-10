@@ -31,16 +31,16 @@ The difference is the path that produces the repaint:
   <title id="fig-optimistic-path">The original Kanban path runs drop, mutation, response, refetch, response, cache update and repaint in sequence, taking about 350 to 700 milliseconds. The optimistic path runs drop, cancel, snapshot, cache update and repaint in under 16 milliseconds, while mutation and reconciliation continue separately.</title>
   <defs>
     <marker id="fig-optimistic-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
     <marker id="fig-optimistic-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <rect x="4" y="4" width="652" height="150" rx="6" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
-    <text x="16" y="24" fill="#94a3b8" font-size="10" text-anchor="start">Waits for the server · ~350–700 ms</text>
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <rect x="4" y="4" width="652" height="150" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-border"/>
+    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted">Waits for the server · ~350–700 ms</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="40" width="76" height="30" rx="3"/>
       <rect x="108" y="40" width="76" height="30" rx="3"/>
       <rect x="200" y="40" width="76" height="30" rx="3"/>
@@ -49,7 +49,7 @@ The difference is the path that produces the repaint:
       <rect x="476" y="40" width="76" height="30" rx="3"/>
       <rect x="568" y="40" width="76" height="30" rx="3"/>
     </g>
-    <g fill="#e2e8f0" font-size="9.5">
+    <g font-size="9.5" class="fill-foreground">
       <text x="54" y="59">Drop</text>
       <text x="146" y="59">Mutation</text>
       <text x="238" y="59">Response</text>
@@ -58,7 +58,7 @@ The difference is the path that produces the repaint:
       <text x="514" y="59">Cache</text>
       <text x="606" y="59">Repaint</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-optimistic-arrow)">
+    <g fill="none" marker-end="url(#fig-optimistic-arrow)" class="stroke-faint">
       <path d="M92 55 H108"/>
       <path d="M184 55 H200"/>
       <path d="M276 55 H292"/>
@@ -66,30 +66,30 @@ The difference is the path that produces the repaint:
       <path d="M460 55 H476"/>
       <path d="M552 55 H568"/>
     </g>
-    <path d="M16 100 H644" fill="none" stroke="#334155"/>
-    <text x="330" y="118" fill="#94a3b8" font-size="9">~350–700 ms</text>
+    <path d="M16 100 H644" fill="none" class="stroke-border"/>
+    <text x="330" y="118" font-size="9" class="fill-muted">~350–700 ms</text>
 
-    <rect x="4" y="172" width="652" height="154" rx="6" fill="none" stroke="#22c55e" stroke-dasharray="4 4"/>
-    <text x="16" y="192" fill="#22c55e" font-size="10" text-anchor="start">Optimistic update · &lt;16 ms</text>
-    <g fill="#111827" stroke="#334155">
+    <rect x="4" y="172" width="652" height="154" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="16" y="192" font-size="10" text-anchor="start" class="fill-accent">Optimistic update · &lt;16 ms</text>
+    <g class="fill-surface-2 stroke-border">
       <rect x="16" y="208" width="100" height="30" rx="3"/>
       <rect x="176" y="208" width="200" height="30" rx="3"/>
       <rect x="544" y="208" width="100" height="30" rx="3"/>
     </g>
-    <g fill="#e2e8f0" font-size="9.5">
+    <g font-size="9.5" class="fill-foreground">
       <text x="66" y="227">Drop</text>
       <text x="276" y="227">Cache update</text>
       <text x="594" y="227">Repaint</text>
     </g>
-    <g fill="none" stroke="#22c55e" marker-end="url(#fig-optimistic-arrow-accent)">
+    <g fill="none" marker-end="url(#fig-optimistic-arrow-accent)" class="stroke-accent">
       <path d="M116 223 H176"/>
       <path d="M376 223 H544"/>
     </g>
-    <path d="M16 252 H644" fill="none" stroke="#334155"/>
-    <text x="330" y="268" fill="#22c55e" font-size="9">&lt;16 ms</text>
-    <rect x="16" y="280" width="628" height="40" rx="4" fill="#111827" stroke="#334155" stroke-dasharray="3 4"/>
-    <text x="330" y="297" fill="#e2e8f0" font-size="9.5">Mutation → response → rollback or refetch</text>
-    <text x="330" y="312" fill="#94a3b8" font-size="9">Reconciliation continues after repaint</text>
+    <path d="M16 252 H644" fill="none" class="stroke-border"/>
+    <text x="330" y="268" font-size="9" class="fill-accent">&lt;16 ms</text>
+    <rect x="16" y="280" width="628" height="40" rx="4" stroke-dasharray="3 4" class="fill-surface-2 stroke-border"/>
+    <text x="330" y="297" font-size="9.5" class="fill-foreground">Mutation → response → rollback or refetch</text>
+    <text x="330" y="312" font-size="9" class="fill-muted">Reconciliation continues after repaint</text>
   </g>
 </svg>
 :::

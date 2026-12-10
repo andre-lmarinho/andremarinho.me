@@ -33,28 +33,28 @@ A correction or cancellation creates a new movement revision instead of overwrit
   <title id="fig-revision-chain">A movement starts as revision one, the original entry. A correction adds revision two with its reason and time, and a cancellation adds revision three. Each earlier revision remains in the history.</title>
   <defs>
     <marker id="fig-revision-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
       <rect x="60" y="30" width="240" height="50" rx="4"/>
       <rect x="60" y="112" width="240" height="50" rx="4"/>
-      <rect x="60" y="194" width="240" height="50" rx="4" stroke="#22c55e"/>
+      <rect x="60" y="194" width="240" height="50" rx="4" class="stroke-accent"/>
     </g>
-    <g fill="#e2e8f0" font-size="10">
+    <g font-size="10" class="fill-foreground">
       <text x="180" y="50">Revision 1</text>
-      <text x="180" y="66" fill="#94a3b8" font-size="9">original entry</text>
+      <text x="180" y="66" font-size="9" class="fill-muted">original entry</text>
       <text x="180" y="132">Revision 2</text>
-      <text x="180" y="148" fill="#94a3b8" font-size="9">correction · reason · time</text>
-      <text x="180" y="214" fill="#22c55e">Revision 3</text>
-      <text x="180" y="230" fill="#94a3b8" font-size="9">cancellation · reason · time</text>
+      <text x="180" y="148" font-size="9" class="fill-muted">correction · reason · time</text>
+      <text x="180" y="214" class="fill-accent">Revision 3</text>
+      <text x="180" y="230" font-size="9" class="fill-muted">cancellation · reason · time</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-revision-arrow)">
+    <g fill="none" marker-end="url(#fig-revision-arrow)" class="stroke-faint">
       <path d="M180 80 V112"/>
       <path d="M180 162 V194"/>
     </g>
-    <text x="180" y="272" fill="#94a3b8" font-size="9">The balance is updated in the same transaction.</text>
+    <text x="180" y="272" font-size="9" class="fill-muted">The balance is updated in the same transaction.</text>
   </g>
 </svg>
 :::

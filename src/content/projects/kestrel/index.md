@@ -49,29 +49,29 @@ The product gave the agent a defined set of tools instead of a Microsoft Graph t
   <title id="fig-kestrel-boundary">The agent calls defined MCP tools. Each tool applies its policy: Auto runs the call, Ask waits for the person, and Off blocks it. Sensitive actions such as sends, scheduling and deletions require recorded approval before reaching Microsoft Graph.</title>
   <defs>
     <marker id="fig-kestrel-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
     </marker>
   </defs>
-  <g font-family="monospace" text-anchor="middle">
-    <g fill="#111827" stroke="#334155">
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
       <rect x="60" y="26" width="240" height="34" rx="4"/>
       <rect x="60" y="82" width="240" height="34" rx="4"/>
-      <rect x="60" y="138" width="240" height="34" rx="4" stroke="#f59e0b"/>
-      <rect x="60" y="194" width="240" height="34" rx="4" stroke="#22c55e"/>
+      <rect x="60" y="138" width="240" height="34" rx="4" class="stroke-warning"/>
+      <rect x="60" y="194" width="240" height="34" rx="4" class="stroke-accent"/>
     </g>
-    <g font-size="10" fill="#e2e8f0">
+    <g font-size="10" class="fill-foreground">
       <text x="180" y="47">Agent</text>
       <text x="180" y="103">MCP tool · policy Auto, Ask or Off</text>
-      <text x="180" y="152" fill="#f59e0b">Human approval</text><text x="180" y="165" fill="#94a3b8" font-size="8.5">sends · scheduling · deletions</text>
-      <text x="180" y="215" fill="#22c55e">Microsoft Graph</text>
+      <text x="180" y="152" class="fill-warning">Human approval</text><text x="180" y="165" font-size="8.5" class="fill-muted">sends · scheduling · deletions</text>
+      <text x="180" y="215" class="fill-accent">Microsoft Graph</text>
     </g>
-    <g fill="none" stroke="#64748b" marker-end="url(#fig-kestrel-arrow)">
+    <g fill="none" marker-end="url(#fig-kestrel-arrow)" class="stroke-faint">
       <path d="M180 60 V82"/>
       <path d="M180 116 V138"/>
       <path d="M180 172 V194"/>
     </g>
-    <text x="180" y="258" fill="#94a3b8" font-size="8.5">Approval decisions are recorded in the activity timeline.</text>
-    <text x="180" y="276" fill="#94a3b8" font-size="8.5">Auto runs · Ask waits · Off blocks</text>
+    <text x="180" y="258" font-size="8.5" class="fill-muted">Approval decisions are recorded in the activity timeline.</text>
+    <text x="180" y="276" font-size="8.5" class="fill-muted">Auto runs · Ask waits · Off blocks</text>
   </g>
 </svg>
 :::
