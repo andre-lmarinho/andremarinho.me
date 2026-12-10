@@ -74,7 +74,11 @@ describe("Markdown", () => {
 A \`catch\` handler clears the cached **promise**.
 :::
 
-:::figure{label="FIG. 01" meta="EXAMPLE / FLOW" caption="One lookup."}
+:::figure{label="FIG. 01" meta="EXAMPLE / FLOW" caption="One lookup." width="full"}
+<svg viewBox="0 0 10 10"><rect width="10" height="10"></rect></svg>
+:::
+
+:::figure{label="FIG. 02" caption="Default width."}
 <svg viewBox="0 0 10 10"><rect width="10" height="10"></rect></svg>
 :::
 
@@ -102,6 +106,14 @@ A \`catch\` handler clears the cached **promise**.
     expect(page.querySelector("figcaption")?.textContent).toContain(
       "One lookup.",
     );
+    expect(
+      page.querySelector("figure.article-figure")?.getAttribute("data-width"),
+    ).toBe("full");
+    expect(
+      page
+        .querySelectorAll("figure.article-figure")[1]
+        ?.hasAttribute("data-width"),
+    ).toBe(false);
 
     const source = page.querySelector(".article-source");
     expect(source?.getAttribute("href")).toBe(
@@ -150,6 +162,32 @@ A \`catch\` handler clears the cached **promise**.
     expect(
       page.querySelector(".article-benchmark-detail tbody td")?.textContent,
     ).toBe("LCP");
+  });
+
+  it("renders an SVG figure that contains blank lines", async () => {
+    const page = await render(`
+:::figure{label="FIG. 01" caption="Blank lines."}
+<svg viewBox="0 0 10 10" role="img">
+  <title>Blank lines</title>
+
+  <rect width="10" height="10"></rect>
+    
+  <circle cx="5" cy="5" r="2"></circle>
+</svg>
+:::
+`);
+
+    const svg = page.querySelector("figure.article-figure svg");
+    expect(svg?.querySelectorAll("rect, circle")).toHaveLength(2);
+    expect(page.querySelector("figure.article-figure pre")).toBeNull();
+  });
+
+  it("keeps blank lines in code blocks that show SVG", async () => {
+    const page = await render("```html\n<svg>\n\n<rect></rect>\n</svg>\n```");
+
+    expect(page.querySelector("pre code")?.textContent).toBe(
+      "<svg>\n\n<rect></rect>\n</svg>",
+    );
   });
 
   it("keeps the content of unknown directives", async () => {

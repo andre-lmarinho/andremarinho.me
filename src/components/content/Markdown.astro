@@ -1,6 +1,9 @@
 ---
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
-import { articleElements } from "@/lib/markdown/article-elements";
+import {
+  articleElements,
+  prepareFigureMarkup,
+} from "@/lib/markdown/article-elements";
 import { siteUrl } from "@/lib/site";
 
 interface Props {
@@ -54,7 +57,9 @@ const processor = await createSatteriMarkdownProcessor({
     },
   ],
 });
-const { code } = await processor.render(Astro.props.content);
+const { code } = await processor.render(
+  prepareFigureMarkup(Astro.props.content),
+);
 ---
 
 <div class="prose" set:html={code} />

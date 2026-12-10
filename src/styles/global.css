@@ -510,15 +510,26 @@ button:active {
   }
 
   .article-figure-canvas {
-    display: flex;
-    justify-content: center;
+    overflow-x: auto;
     padding: 1.25rem;
   }
 
+  .article-figure-canvas:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /* SVGs draw at their viewBox width. They shrink to fit, except `full`
+     figures, which keep their drawing scale and scroll on narrow screens. */
   .article-figure-canvas > svg {
-    width: 100%;
-    max-width: 22rem;
+    display: block;
     height: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  :where(.article-figure[data-width="full"]) .article-figure-canvas > svg {
+    max-width: none;
   }
 
   .article-figure-caption {

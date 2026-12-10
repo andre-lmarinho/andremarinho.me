@@ -23,7 +23,7 @@ import { siteUrl } from "@/lib/site";
  *   :::comparison{left-title="Cached value" left="..." right-title="Cached promise" right="..."}
  *   :::
  *
- *   :::figure{label="FIG. 01" meta="LAWFLOW / REQUEST" caption="..."}
+ *   :::figure{label="FIG. 01" meta="LAWFLOW / REQUEST" caption="..." width="full"}
  *   <svg>…</svg>
  *   :::
  *
@@ -121,9 +121,11 @@ function figure(attributes: Attributes) {
   const label = read(attributes, "label", "Figure");
   const meta = read(attributes, "meta");
   const caption = read(attributes, "caption");
+  const width =
+    read(attributes, "width") === "full" ? ' data-width="full"' : "";
 
   return {
-    open: `<figure class="article-figure"><div class="article-figure-bar"><span>${escapeHtml(label)}</span>${meta ? `<span>${escapeHtml(meta)}</span>` : ""}</div><div class="article-figure-canvas">`,
+    open: `<figure class="article-figure"${width}><div class="article-figure-bar"><span>${escapeHtml(label)}</span>${meta ? `<span>${escapeHtml(meta)}</span>` : ""}</div><div class="article-figure-canvas" tabindex="0" role="region" aria-label="${escapeHtml(label)}">`,
     close: `</div>${caption ? `<figcaption class="article-figure-caption"><span>${escapeHtml(caption)}</span><span>${escapeHtml(new URL(siteUrl).host)}</span></figcaption>` : ""}</figure>`,
   };
 }
@@ -153,6 +155,27 @@ const attributePattern = /([\w-]+)="([^"]*)"/g;
 function parseAttributes(source: string) {
   return Object.fromEntries(
     [...source.matchAll(attributePattern)].map((match) => [match[1], match[2]]),
+  );
+}
+
+const figureBlockPattern = /^:::figure[^\n]*\n[\s\S]*?^:::[ \t]*$/gm;
+const svgOpeningTag = /<svg\b[^>]*>/g;
+
+/** Gives an SVG its drawing width, so 1 unit of the viewBox renders as 1 px. */
+function sizeSvg(tag: string) {
+  if (/\swidth=/.test(tag)) return tag;
+  const viewBox = tag.match(/\sviewBox="[\d.]+\s+[\d.]+\s+([\d.]+)/);
+  return viewBox ? tag.replace("<svg", `<svg width="${viewBox[1]}"`) : tag;
+}
+
+/**
+ * Prepares figure markup before Markdown parsing. A blank line ends a Markdown
+ * HTML block, so the rest of an SVG would render as a code block; blank lines
+ * are removed and each SVG takes its width from its viewBox.
+ */
+export function prepareFigureMarkup(body: string) {
+  return body.replace(figureBlockPattern, (block) =>
+    block.replace(/\n[ \t]*(?=\n)/g, "").replace(svgOpeningTag, sizeSvg),
   );
 }
 
