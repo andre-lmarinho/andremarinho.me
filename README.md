@@ -89,6 +89,13 @@ Tags accept either a comma-separated string (`"postgres, supabase"`) or an array
 The slug array in `src/pages/index.astro` sets the home project order.
 Production omits missing or unpublished projects.
 
+### Article elements
+
+Posts stay plain Markdown. Decorative blocks (benchmark, decision, comparison,
+figure, source) use `:::` container directives, rendered at build time by
+`src/lib/markdown/article-elements.ts`, which lists each directive and its
+attributes. They add no client JavaScript.
+
 ## Structure
 
 - `src/components/` — content, layout, motion, seo and ui components

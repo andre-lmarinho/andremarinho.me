@@ -44,6 +44,38 @@ A prose response is not enough when an agent can affect another system. Argument
 
 The product gave the agent a defined set of tools instead of a Microsoft Graph token. That kept account access and scopes behind a boundary the permission interface could describe.
 
+:::figure{label="FIG. 01" meta="KESTREL / CAPABILITY BOUNDARY" caption="The agent calls defined tools. Each tool's policy decides whether a call runs, waits for approval or is off. Sensitive actions also pass through a recorded approval."}
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-kestrel-boundary">
+  <title id="fig-kestrel-boundary">The agent calls defined MCP tools. Each tool applies its policy: Auto runs the call, Ask waits for the person, and Off blocks it. Sensitive actions such as sends, scheduling and deletions require recorded approval before reaching Microsoft Graph.</title>
+  <defs>
+    <marker id="fig-kestrel-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+    </marker>
+  </defs>
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
+      <rect x="60" y="26" width="240" height="34" rx="4"/>
+      <rect x="60" y="82" width="240" height="34" rx="4"/>
+      <rect x="60" y="138" width="240" height="34" rx="4" class="stroke-warning"/>
+      <rect x="60" y="194" width="240" height="34" rx="4" class="stroke-accent"/>
+    </g>
+    <g font-size="10" class="fill-foreground">
+      <text x="180" y="47">Agent</text>
+      <text x="180" y="103">MCP tool · policy Auto, Ask or Off</text>
+      <text x="180" y="152" class="fill-warning">Human approval</text><text x="180" y="165" font-size="8.5" class="fill-muted">sends · scheduling · deletions</text>
+      <text x="180" y="215" class="fill-accent">Microsoft Graph</text>
+    </g>
+    <g fill="none" marker-end="url(#fig-kestrel-arrow)" class="stroke-faint">
+      <path d="M180 60 V82"/>
+      <path d="M180 116 V138"/>
+      <path d="M180 172 V194"/>
+    </g>
+    <text x="180" y="258" font-size="8.5" class="fill-muted">Approval decisions are recorded in the activity timeline.</text>
+    <text x="180" y="276" font-size="8.5" class="fill-muted">Auto runs · Ask waits · Off blocks</text>
+  </g>
+</svg>
+:::
+
 ## Disclosure
 
 The client asked not to be named. "Kestrel," its identity, accounts, messages, dates, activity, and interface were created or altered for this portfolio reconstruction. The image shows an email search as a tool-call card beside calendar and inbox context.

@@ -35,6 +35,9 @@ The test suite includes Vitest unit and integration checks and Playwright journe
 
 I also measured the collaboration payload with the production diff code. For a modeled seven-day itinerary with four enriched activities per day, one edit serialized to 740 bytes as an event instead of resending a 15,940-byte snapshot. That is a code-level payload measurement, not user telemetry.
 
+:::benchmark{label="Measurement / Turistar · collaboration" before="15,940 B" after="740 B" before-label="Snapshot" after-label="Event" note="Modeled seven-day itinerary · four enriched activities per day · one edit · production diff code · code-level payload, not user telemetry"}
+:::
+
 ## Decisions
 
 ### Keep the gesture local
@@ -51,11 +54,47 @@ Each itinerary-board change becomes an immutable event such as `activity.moved` 
 
 Snapshots keep replay bounded, and a gap in the version sequence triggers a refetch rather than allowing silent divergence. The [collaboration tests cover version gaps and snapshot recovery](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/events/hooks/usePlanCollaboration.test.ts). Fractional positions make concurrent reordering deterministic. This event log uses last-write-wins for concurrent edits to the same field. It does not provide CRDT conflict resolution.
 
+:::figure{label="FIG. 01" meta="TURISTAR / EVENT FLOW" caption="The originating client applies a change first. Other clients apply events in version order, and a gap sends them to a snapshot refetch."}
+<svg viewBox="0 0 360 250" role="img" aria-labelledby="fig-event-flow">
+  <title id="fig-event-flow">A board change becomes an immutable versioned event. The originating client applies it optimistically. Supabase Realtime delivers the event to other clients, which apply it when its version is the next one. A version gap triggers a snapshot refetch.</title>
+  <defs>
+    <marker id="fig-event-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+    </marker>
+  </defs>
+  <g class="font-body" text-anchor="middle">
+    <g class="fill-surface-2 stroke-border">
+      <rect x="60" y="28" width="240" height="36" rx="4"/>
+      <rect x="60" y="88" width="240" height="36" rx="4" class="stroke-accent"/>
+      <rect x="60" y="148" width="240" height="36" rx="4"/>
+      <rect x="20" y="210" width="150" height="36" rx="4"/>
+      <rect x="190" y="210" width="150" height="36" rx="4" stroke-dasharray="4 3" class="stroke-warning"/>
+    </g>
+    <g font-size="10" class="fill-foreground">
+      <text x="180" y="50">Client applies optimistically</text>
+      <text x="180" y="110" class="fill-accent">Append immutable event</text>
+      <text x="180" y="170">Realtime delivers to other clients</text>
+      <text x="95" y="232">Apply if next version</text>
+      <text x="265" y="232" class="fill-warning">Gap: refetch snapshot</text>
+    </g>
+    <g fill="none" marker-end="url(#fig-event-arrow)" class="stroke-faint">
+      <path d="M180 64 V88"/>
+      <path d="M180 124 V148"/>
+      <path d="M180 184 V196 H95 V210"/>
+      <path d="M180 196 H265 V210"/>
+    </g>
+  </g>
+</svg>
+:::
+
 I also corrected a write path that could advance a snapshot's version while retaining old content. [The event-version investigation](/posts/event-version-and-stale-snapshot) follows the missing RPC argument, server-side state construction, and the limits of replay recovery.
 
 ### Load the dashboard's summaries
 
 The dashboard uses one PostgreSQL summary query for trip cards and map destinations, counting activities without transferring each itinerary snapshot. A controlled benchmark with 50 plans, 40 activities per plan, and 30 ms added database API latency reduced median data-loading time from 129.10 ms to 39.03 ms. Those are HTTP-to-parsed-JSON timings, not full-page rendering. [The dashboard note](/posts/dashboard-summaries-instead-of-snapshots) explains the query, access rules, and why the 50-card limit must not truncate the map.
+
+:::benchmark{label="Benchmark / Turistar · dashboard" before="129.10 ms" after="39.03 ms" before-label="Snapshot requests" after-label="Summary RPC" note="Median data loading · 50 plans × 40 activities · 30 ms added API latency · HTTP request to parsed JSON"}
+:::
 
 ### Let visitors use the real product
 

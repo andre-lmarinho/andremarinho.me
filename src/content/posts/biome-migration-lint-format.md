@@ -190,13 +190,15 @@ On August 11, 2026, I compared the configurations using worktrees from before an
 
 I ran five iterations, cleared caches between rounds, and recorded the best time for each operation.
 
-| Check         | Before |  After | Speedup |
-| ------------- | -----: | -----: | ------: |
-| Lint          | 2.21 s | 0.19 s |   11.4× |
-| Format check  | 4.28 s | 0.16 s |   27.0× |
-| Combined gate | 6.50 s | 0.99 s |    6.6× |
+:::benchmark{label="Benchmark / Turistar" before="6.50 s" after="0.99 s" before-label="ESLint + Prettier" after-label="Biome" note="Combined lint and format gate · best of five runs · August 11, 2026 · file scopes close but not identical · 416–425 files"}
+| Check        | Before |  After | Speedup |
+| ------------ | -----: | -----: | ------: |
+| Lint         | 2.21 s | 0.19 s |   11.4× |
+| Format check | 4.28 s | 0.16 s |   27.0× |
 
-The file scopes were close but not identical.
+:::
+
+The combined gate was 6.6 times faster. The file scopes were close but not identical.
 
 | Tool     | Files checked |
 | -------- | ------------: |

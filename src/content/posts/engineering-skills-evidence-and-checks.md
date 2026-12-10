@@ -1,6 +1,6 @@
 ---
 title: Designing agent skills around evidence and checks
-description: How I split engineering reviews into four agent skills, kept source authority explicit, and separated packaging tests from checks of agent behavior.
+description: How I organize engineering reviews into three agent skills, keep source authority explicit, and separate packaging tests from checks of agent behavior.
 date: 2026-10-16
 tags: AI agents, Developer tooling, Python, GitHub Actions, Testing
 project: skills
@@ -8,7 +8,7 @@ project: skills
 
 A skill can contain correct advice and still produce an unhelpful review. An agent might apply a rule to the wrong surface, mistake a checklist for a standard, or report a passing result after inspecting only the source.
 
-I built [Engineering Skills](/projects/skills) around those failure modes. The collection covers documentation, technical SEO, search-facing content and web accessibility. The design problem was deciding which evidence each task needs and when the agent has enough of it to make a finding.
+I built [Engineering Skills](/projects/skills) around those failure modes. The current collection covers technical SEO, search-facing content, and web accessibility. The design problem was deciding which evidence each task needs and when the agent has enough of it to make a finding.
 
 ## Split the work where the evidence changes
 
@@ -16,9 +16,43 @@ Technical SEO and content review share a goal, but their checks differ. A clear,
 
 I separated these into `technical-seo` and `search-content-review`. The first follows a page from source through its response and rendered output. The second examines what the text asserts, the evidence supporting it, and the qualifications that must survive an excerpt. Neither skill claims to predict a search engine's private ranking system.
 
-Documentation and accessibility get their own workflows for the same reason. Documentation needs comparison with the implementation: an omitted value and an explicit zero can have different behavior. Accessibility needs interaction evidence: a control with the expected name can still be impossible to operate by keyboard.
+Web accessibility has its own workflow for the same reason. A control with the expected accessible name can still be impossible to operate by keyboard. Evaluating accessibility requires evidence from rendered markup and user interactions, not only source inspection.
 
-Each skill can be installed independently. Its main instructions and references stay inside its directory, so using the documentation skill does not depend on another skill being present.
+:::figure{label="FIG. 01" meta="ENGINEERING SKILLS / EVIDENCE" caption="Each of the three skills follows the evidence its task requires. The split is by review surface, not by topic."}
+<svg viewBox="0 0 360 300" role="img" aria-labelledby="fig-skill-evidence">
+  <title id="fig-skill-evidence">Three skills and the evidence each requires: technical SEO follows source, response and rendered output; content review follows claims, sources and qualifications; accessibility follows rendered markup and interaction.</title>
+  <g class="font-body">
+    <rect x="8" y="8" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
+    <text x="20" y="29" font-size="10" class="fill-accent">technical-seo</text>
+    <text x="20" y="48" font-size="9" class="fill-muted">Evidence</text>
+    <text x="20" y="64" font-size="9.5" class="fill-foreground">Source, response,</text>
+    <text x="20" y="77" font-size="9.5" class="fill-foreground">rendered output</text>
+    <text x="188" y="48" font-size="9" class="fill-muted">Prevents</text>
+    <text x="188" y="64" font-size="9.5" class="fill-foreground">Judging a page</text>
+    <text x="188" y="77" font-size="9.5" class="fill-foreground">from source alone</text>
+    <rect x="8" y="106" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
+    <text x="20" y="127" font-size="10" class="fill-accent">search-content-review</text>
+    <text x="20" y="146" font-size="9" class="fill-muted">Evidence</text>
+    <text x="20" y="162" font-size="9.5" class="fill-foreground">Claims, sources,</text>
+    <text x="20" y="175" font-size="9.5" class="fill-foreground">qualifications</text>
+    <text x="188" y="146" font-size="9" class="fill-muted">Prevents</text>
+    <text x="188" y="162" font-size="9.5" class="fill-foreground">Unsupported claims</text>
+    <text x="188" y="175" font-size="9.5" class="fill-foreground">surviving an excerpt</text>
+    <rect x="8" y="204" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
+    <text x="20" y="225" font-size="10" class="fill-accent">web-accessibility</text>
+    <text x="20" y="244" font-size="9" class="fill-muted">Evidence</text>
+    <text x="20" y="260" font-size="9.5" class="fill-foreground">Rendered markup</text>
+    <text x="20" y="273" font-size="9.5" class="fill-foreground">and interaction</text>
+    <text x="188" y="244" font-size="9" class="fill-muted">Prevents</text>
+    <text x="188" y="260" font-size="9.5" class="fill-foreground">Controls inaccessible</text>
+    <text x="188" y="273" font-size="9.5" class="fill-foreground">to keyboard users</text>
+  </g>
+</svg>
+:::
+
+Each skill can be installed independently. Its main instructions and references stay inside its directory, so it does not depend on another skill being present.
+
+The [current repository](https://github.com/andre-lmarinho/skills) contains these three skills. The implementation references below preserve the October 2026 revision from which this article's examples were drawn. That earlier revision also included a documentation skill that is no longer part of the collection.
 
 ## Put decisions in the entry point
 
@@ -75,7 +109,7 @@ The build and these tests use Python's standard library. Schema and skill valida
 
 ### Behavioral review
 
-The [contribution instructions](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/AGENTS.md) require an independent agent to check a realistic task when a skill's decisions or dispatch description change. Evaluation artifacts stay in temporary workspaces. There is currently no committed behavioral suite to rerun across the four skills.
+The [contribution instructions](https://github.com/andre-lmarinho/skills/blob/main/AGENTS.md) require an independent agent to check a realistic task when a skill's decisions or dispatch description change. Evaluation artifacts stay in temporary workspaces. This task-specific procedure is separate from the automated format and packaging checks. At the October revision, there was no committed behavioral suite to rerun across the collection.
 
 Applying the accessibility skill to this portfolio produced a useful example of why runtime checks matter. My animated headings wrap each word in an `inline-block` span with its own view-transition name. In Orca 46.1 with Chromium 149, line reading announced the title word by word, and a long title repeated part of its second line. A DOM inspection alone had not exposed that reading behavior.
 
@@ -110,4 +144,4 @@ The [release workflow](https://github.com/andre-lmarinho/skills/blob/289a6e5a73c
 
 That atomic push keeps the branch and tag update together. Creating the GitHub Release is a later API operation and can fail separately. The release guide explains how to rebuild from the existing tag and finish that step without bumping the version again.
 
-The first [release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0), published on October 15, predates the October 16 revisions described here. Directory submissions remain separate from the GitHub workflow, and a successful release says nothing about an official listing. The remaining maintenance work includes rechecking changed sources and exercising affected decisions when the instructions change.
+The latest [release ZIP](https://github.com/andre-lmarinho/skills/releases/latest) is available on GitHub. Directory submissions remain separate from the release workflow, and a successful release does not establish an official listing. Ongoing maintenance includes reviewing updated sources and evaluating affected decisions whenever the skill instructions change.

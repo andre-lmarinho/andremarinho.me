@@ -51,6 +51,11 @@ geometry. Links inside sentences remain inline so text wraps naturally.
   content and About's experience list. Section spacing stays local; `.prose`
   supplies its own contextual heading margins.
 
+## Article elements
+
+`.article-*` styles the Markdown cards and figures from
+`src/lib/markdown/article-elements.ts`. They are static.
+
 ## Cards and motion
 
 Each `.content-list` is an independent hover group. Hovering a `.content-row`

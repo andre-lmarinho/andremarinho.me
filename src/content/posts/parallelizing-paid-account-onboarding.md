@@ -14,34 +14,93 @@ The optimization required more than changing the order of the asynchronous opera
 
 ## Identify independent operations before introducing concurrency
 
-The original onboarding flow executed six operations in sequence:
+The original onboarding flow executed six operations in sequence.
 
-```text
-User
-  → Workspace
-    → Membership
-      → Payment customer
-        → Billing account
-          → Subscription
-```
-
-However, creating a payment customer required only the billing information supplied during signup. It did not depend on the local user, workspace, or membership records.
+Creating a payment customer required only the billing information supplied during signup. It did not depend on the local user, workspace, or membership records.
 
 The billing account was the first operation that required both the workspace and the external customer ID.
 
-This allowed two branches to run concurrently:
+That single fact determines where the flow can split:
 
-```text
-User → Workspace → Membership ─┐
-                               ├→ Billing account → Subscription
-Payment customer ──────────────┘
-```
+:::figure{label="FIG. 01" meta="LAWFLOW / ONBOARDING" caption="The sequence waits for every operation in turn. Because customer creation needs only billing data, it can run beside local setup, and both branches meet at the billing account." width="full"}
+<svg viewBox="0 0 660 340" role="img" aria-labelledby="fig-onboarding-dependencies">
+  <title id="fig-onboarding-dependencies">Before, six operations run in sequence from user to subscription. After, user, workspace and membership run beside payment customer creation, and both branches converge at the billing account and subscription.</title>
+  <defs>
+    <marker id="fig-onboarding-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+    </marker>
+    <marker id="fig-onboarding-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
+    </marker>
+  </defs>
+  <g class="font-body" text-anchor="middle">
+    <rect x="4" y="4" width="652" height="116" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-border"/>
+    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted">Sequential: each step waits for the previous one</text>
+    <g class="fill-surface-2 stroke-border">
+      <rect x="16" y="40" width="92" height="40" rx="3"/>
+      <rect x="122" y="40" width="92" height="40" rx="3"/>
+      <rect x="228" y="40" width="92" height="40" rx="3"/>
+      <rect x="334" y="40" width="92" height="40" rx="3"/>
+      <rect x="440" y="40" width="92" height="40" rx="3"/>
+      <rect x="546" y="40" width="92" height="40" rx="3"/>
+    </g>
+    <g font-size="9.5" class="fill-foreground">
+      <text x="62" y="64">User</text>
+      <text x="168" y="64">Workspace</text>
+      <text x="274" y="64">Membership</text>
+      <text x="380" y="57">Payment</text>
+      <text x="380" y="70">customer</text>
+      <text x="486" y="57">Billing</text>
+      <text x="486" y="70">account</text>
+      <text x="592" y="64">Subscription</text>
+    </g>
+    <g fill="none" marker-end="url(#fig-onboarding-arrow)" class="stroke-faint">
+      <path d="M108 60 H122"/>
+      <path d="M214 60 H228"/>
+      <path d="M320 60 H334"/>
+      <path d="M426 60 H440"/>
+      <path d="M532 60 H546"/>
+    </g>
+
+    <rect x="4" y="132" width="652" height="200" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="16" y="152" font-size="10" text-anchor="start" class="fill-accent">Concurrent: independent work starts early</text>
+    <g class="fill-surface-2 stroke-border">
+      <rect x="16" y="168" width="120" height="40" rx="3"/>
+      <rect x="176" y="168" width="120" height="40" rx="3"/>
+      <rect x="336" y="168" width="120" height="40" rx="3"/>
+      <rect x="16" y="240" width="120" height="40" rx="3"/>
+      <rect x="496" y="168" width="148" height="40" rx="3"/>
+      <rect x="496" y="240" width="148" height="40" rx="3"/>
+    </g>
+    <g font-size="9.5" class="fill-foreground">
+      <text x="76" y="192">User</text>
+      <text x="236" y="192">Workspace</text>
+      <text x="396" y="192">Membership</text>
+      <text x="76" y="257">Payment customer</text>
+      <text x="570" y="192">Billing account</text>
+      <text x="570" y="264" class="fill-accent">Subscription</text>
+    </g>
+    <g fill="none" marker-end="url(#fig-onboarding-arrow)" class="stroke-faint">
+      <path d="M136 188 H176"/>
+      <path d="M296 188 H336"/>
+      <path d="M456 188 H496"/>
+      <path d="M136 260 H476 V200 H496"/>
+    </g>
+    <path d="M570 208 V240" fill="none" marker-end="url(#fig-onboarding-arrow-accent)" class="stroke-accent"/>
+    <text x="330" y="318" font-size="9" class="fill-muted">No operation removed · dependency intact · join on customer ID</text>
+  </g>
+</svg>
+:::
 
 I separated the billing service into two operations: one that creates the customer through the payment provider and another that persists the billing account locally. The existing composed operation remained available to callers that did not require concurrent execution.
 
 The onboarding flow could then start the external request, complete the local account setup, and wait for the customer ID before persisting the billing account.
 
 The dependency remained intact. The network request simply started earlier.
+
+:::decision{title="Overlap the request, keep the dependency."}
+The external customer request starts before local setup, and the flow still waits for its ID before writing the billing account. Earlier start is not a weaker guarantee.
+:::
 
 ## Why Promise.all is not enough for rollback
 
@@ -183,6 +242,9 @@ The optimization reduced the successful onboarding path by overlapping independe
 | Absolute reduction           |               1.0 s |
 | Relative reduction           |               18.5% |
 | Subscription creation        | Approximately 2.2 s |
+
+:::benchmark{label="Benchmark / LawFlow" before="5.4 s" after="4.4 s" before-label="Sequential" after-label="Concurrent" note="Median onboarding · payment-provider sandbox · 18.5% reduction · recorded runs 4.2–5.0 s with one 9 s outlier · subscription creation ~2.2 s remains on the path"}
+:::
 
 The recorded runs ranged from 4.2 to 5.0 seconds, with a 9-second outlier.
 

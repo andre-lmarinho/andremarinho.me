@@ -1,4 +1,5 @@
 import overview from "@/content/llms.md?raw";
+import { exportMarkdown } from "@/lib/markdown/article-elements";
 import { getPosts } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import { email, siteDescription, siteName, siteUrl, socials } from "@/lib/site";
@@ -12,7 +13,7 @@ export async function GET() {
   ).flatMap(([section, entries]) =>
     entries.map(
       (entry) =>
-        `# ${entry.title}\n\n> ${entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${entry.body.trim()}`,
+        `# ${entry.title}\n\n> ${entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${exportMarkdown(entry.body.trim())}`,
     ),
   );
 

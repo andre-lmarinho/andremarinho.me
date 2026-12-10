@@ -34,18 +34,7 @@ The `acceptance_data` field contained JSONB documents, including the timestamp u
 
 The application extracted those timestamps, filtered the records, calculated revenue totals, and traversed the proposal history to build a six-month series.
 
-The processing path was approximately:
-
-```text
-PostgreSQL
-  → Read accepted proposals
-  → Serialize values and JSONB documents
-  → Transfer records to Node.js
-  → Parse response
-  → Extract acceptance timestamps
-  → Calculate revenue totals and monthly series
-  → Return dashboard summary
-```
+The original processing path is shown in the figure below.
 
 The six-month calculation traversed the proposal history for each reporting month.
 
@@ -53,16 +42,67 @@ For a fixed six-month window, that processing still grows linearly with the numb
 
 The interface did not need the underlying acceptance documents. It needed the revenue totals derived from them.
 
-Moving the aggregation into PostgreSQL changed the data boundary:
+Moving the aggregation into PostgreSQL changed the data boundary.
 
-```text
-PostgreSQL
-  → Read matching proposals
-  → Resolve acceptance periods
-  → Calculate revenue aggregates
-  → Transfer summary to Node.js
-  → Return dashboard response
-```
+:::figure{label="FIG. 01" meta="LAWFLOW / DATA BOUNDARY" caption="The application-side path moves every accepted proposal across the network. The PostgreSQL path moves only the summary, while the database still reads the same records." width="full"}
+<svg viewBox="0 0 660 300" role="img" aria-labelledby="fig-revenue-boundary">
+  <title id="fig-revenue-boundary">Before, PostgreSQL reads accepted proposals, transfers the records to Node.js, which parses them, extracts acceptance dates and calculates totals. After, PostgreSQL reads the same records and calculates the aggregates, so only a summary under one kilobyte crosses to Node.js.</title>
+  <defs>
+    <marker id="fig-revenue-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+    </marker>
+    <marker id="fig-revenue-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
+    </marker>
+  </defs>
+  <g class="font-body" text-anchor="middle">
+    <rect x="4" y="4" width="652" height="132" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-border"/>
+    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted">Application-side aggregation · ~1–3 MB cross the network</text>
+    <g class="fill-surface-2 stroke-border">
+      <rect x="16" y="50" width="112" height="46" rx="4"/>
+      <rect x="164" y="50" width="136" height="46" rx="4"/>
+      <rect x="336" y="50" width="136" height="46" rx="4"/>
+      <rect x="508" y="50" width="136" height="46" rx="4"/>
+    </g>
+    <g font-size="9.5" class="fill-foreground">
+      <text x="72" y="77">PostgreSQL</text>
+      <text x="72" y="89" font-size="8.5" class="fill-muted">reads records</text>
+      <text x="232" y="77">Transfer records</text>
+      <text x="232" y="89" font-size="8.5" class="fill-muted">to Node.js</text>
+      <text x="404" y="77">Parse JSONB</text>
+      <text x="404" y="89" font-size="8.5" class="fill-muted">extract dates</text>
+      <text x="576" y="77">Sum in JS</text>
+      <text x="576" y="89" font-size="8.5" class="fill-muted">per period</text>
+    </g>
+    <g fill="none" marker-end="url(#fig-revenue-arrow)" class="stroke-faint">
+      <path d="M128 73 H164"/>
+      <path d="M300 73 H336"/>
+      <path d="M472 73 H508"/>
+    </g>
+
+    <rect x="4" y="152" width="652" height="144" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="16" y="172" font-size="10" text-anchor="start" class="fill-accent">PostgreSQL aggregation · under 1 KB crosses the network</text>
+    <g class="fill-surface-2 stroke-border">
+      <rect x="16" y="196" width="200" height="46" rx="4"/>
+      <rect x="236" y="196" width="188" height="46" rx="4" class="fill-accent/7 stroke-accent"/>
+      <rect x="444" y="196" width="200" height="46" rx="4"/>
+    </g>
+    <g font-size="9.5" class="fill-foreground">
+      <text x="116" y="223">PostgreSQL reads and</text>
+      <text x="116" y="235">aggregates in place</text>
+      <text x="330" y="223" class="fill-accent">Summary values</text>
+      <text x="330" y="235" font-size="8.5" class="fill-muted">revenue_year, revenue_month</text>
+      <text x="544" y="223">Response</text>
+      <text x="544" y="235" font-size="8.5" class="fill-muted">to the dashboard</text>
+    </g>
+    <g fill="none" marker-end="url(#fig-revenue-arrow-accent)" class="stroke-accent">
+      <path d="M216 219 H236"/>
+      <path d="M424 219 H444"/>
+    </g>
+    <text x="330" y="270" font-size="9" class="fill-muted">The same records are read. Only the aggregates leave the database.</text>
+  </g>
+</svg>
+:::
 
 PostgreSQL still reads the relevant proposal records. The optimization removes the need to transfer those records to Node.js for aggregation.
 
@@ -195,6 +235,9 @@ In São Paulo, that instant corresponds to:
 A report based on UTC assigns the proposal to July. A report based on `America/Sao_Paulo` assigns it to June.
 
 Neither interpretation is inherently incorrect. The reporting requirement determines which one is appropriate.
+
+:::comparison{label="Same instant, two calendars" left-title="UTC report" left="2026-07-01 01:30 UTC falls in July." right-title="São Paulo report" right="The same instant is 2026-06-30 22:30 locally, so it falls in June."}
+:::
 
 The LawFlow revenue function converts acceptance timestamps to `America/Sao_Paulo` before calculating the calendar periods.
 
@@ -349,11 +392,11 @@ The original measurement did not establish a need for that additional infrastruc
 
 I compared the two implementations in June 2026 using an isolated environment with approximately 1,000 seeded accepted proposals.
 
-| Measurement                            |        Before |     After |
-| -------------------------------------- | ------------: | --------: |
-| Payload between PostgreSQL and Node.js |       ~1–3 MB |     <1 KB |
-| `dashboard.get` execution time         | ~600–1,500 ms | ~50–80 ms |
-| tRPC handler length                    |     212 lines |  10 lines |
+:::benchmark{label="Benchmark / LawFlow · payload" before="~1–3 MB" after="<1 KB" before-label="Application-side" after-label="PostgreSQL" note="Payload between PostgreSQL and Node.js · ~1,000 seeded accepted proposals · June 2026 · handler 212 → 10 lines"}
+:::
+
+:::benchmark{label="Benchmark / LawFlow · execution" before="~600–1,500 ms" after="~50–80 ms" before-label="Application-side" after-label="PostgreSQL" note="dashboard.get execution · ~1,000 seeded accepted proposals · June 2026 · operation-level timing, not isolated per stage"}
+:::
 
 The recorded payload reduction was approximately three orders of magnitude or more for the tested workload.
 
@@ -382,6 +425,10 @@ Typical examples include:
 Application-side processing remains reasonable when datasets are small, the records are already needed for other purposes, or the calculation requires logic that is difficult to express and maintain in SQL.
 
 The decision should account for more than database execution time. Network payload, serialization, application CPU work, query maintainability, and authorization boundaries can all affect the outcome.
+
+:::decision{title="Aggregate in the database when the output is far smaller than the input."}
+Revenue totals and monthly series qualify. A calculation that needs most of the document, or logic that SQL cannot express clearly, stays in the application.
+:::
 
 I used a related approach in Turistar, where [dashboard summaries replaced full itinerary snapshots](/posts/dashboard-summaries-instead-of-snapshots). That change reduced database API calls and avoided transferring itinerary documents merely to count activities.
 

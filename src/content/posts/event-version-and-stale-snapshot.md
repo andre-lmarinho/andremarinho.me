@@ -51,6 +51,47 @@ If its version is 4 but its content still contains only activity A, a client req
 
 The event history and snapshot version can agree numerically while their contents disagree.
 
+:::figure{label="FIG. 01" meta="TURISTAR / SNAPSHOT" caption="The snapshot reports version 4, but its state still reflects only activity A. A client asking for events after version 4 receives nothing that repairs it."}
+<svg viewBox="0 0 360 292" role="img" aria-labelledby="fig-snapshot-version">
+  <title id="fig-snapshot-version">Events create a day, add activity A, add activity B, then delete activity A. The stored snapshot says version 4 but still contains A. The expected state at version 4 is B, and no later events are available to correct it.</title>
+  <defs>
+    <marker id="fig-snapshot-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+    </marker>
+  </defs>
+  <g class="font-body" text-anchor="middle">
+    <text x="16" y="20" font-size="9.5" text-anchor="start" class="fill-muted">Event stream</text>
+    <g class="fill-surface-2 stroke-border">
+      <rect x="16" y="30" width="72" height="28" rx="4"/>
+      <rect x="96" y="30" width="72" height="28" rx="4"/>
+      <rect x="176" y="30" width="72" height="28" rx="4"/>
+      <rect x="256" y="30" width="72" height="28" rx="4"/>
+    </g>
+    <g font-size="9.5" class="fill-foreground">
+      <text x="52" y="49">v1 day</text>
+      <text x="132" y="49">v2 +A</text>
+      <text x="212" y="49">v3 +B</text>
+      <text x="292" y="49">v4 −A</text>
+    </g>
+    <path d="M88 44 H96 M168 44 H176 M248 44 H256" fill="none" marker-end="url(#fig-snapshot-arrow)" class="stroke-faint"/>
+    <rect x="16" y="88" width="150" height="76" rx="5" class="fill-surface-2 stroke-border"/>
+    <text x="28" y="106" font-size="9" text-anchor="start" class="fill-muted">stored snapshot</text>
+    <text x="28" y="128" font-size="11" text-anchor="start" class="fill-accent">version 4</text>
+    <text x="28" y="150" font-size="11" text-anchor="start" class="fill-warning">state: A</text>
+    <text x="180" y="132" font-size="14" class="fill-warning">≠</text>
+    <rect x="194" y="88" width="150" height="76" rx="5" class="fill-surface-2 stroke-border"/>
+    <text x="206" y="106" font-size="9" text-anchor="start" class="fill-muted">expected state</text>
+    <text x="206" y="128" font-size="11" text-anchor="start" class="fill-accent">version 4</text>
+    <text x="206" y="150" font-size="11" text-anchor="start" class="fill-foreground">state: B</text>
+    <text x="16" y="190" font-size="9.5" text-anchor="start" class="fill-muted">Client requests events after version 4</text>
+    <path d="M180 196 V212" fill="none" marker-end="url(#fig-snapshot-arrow)" class="stroke-faint"/>
+    <rect x="100" y="214" width="160" height="26" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="180" y="231" font-size="9.5" class="fill-foreground">No events returned</text>
+    <text x="180" y="272" font-size="9" class="fill-muted">Nothing repairs the stale state.</text>
+  </g>
+</svg>
+:::
+
 A correct version number is not evidence that the corresponding events were applied.
 
 ## How an optional RPC argument created inconsistent snapshots

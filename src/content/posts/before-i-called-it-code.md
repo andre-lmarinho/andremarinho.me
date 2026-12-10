@@ -11,6 +11,43 @@ I asked her if I could try to automate it. That became my first technical projec
 
 In July 2023, software development became my main occupation. A lot of the work that led me there happened in finance, logistics and business consulting.
 
+:::figure{label="FIG. 01" meta="CAREER / 2014–2023" caption="The roles described here, and the work that carried into software development."}
+<svg viewBox="0 0 360 250" role="img" aria-labelledby="fig-career-timeline">
+  <title id="fig-career-timeline">Career timeline from finance in 2014 to logistics in 2015, Duonorth in 2017, web development in 2020, and independent software engineering in July 2023.</title>
+  <g class="font-body">
+    <path d="M64 24 V226" fill="none" class="stroke-border"/>
+    <g text-anchor="end" font-size="10.5" class="fill-muted">
+      <text x="52" y="41">2014</text>
+      <text x="52" y="81">2015</text>
+      <text x="52" y="121">2017</text>
+      <text x="52" y="161">2020</text>
+      <text x="52" y="201">2023</text>
+    </g>
+    <g class="fill-accent">
+      <circle cx="64" cy="38" r="3.5"/>
+      <circle cx="64" cy="78" r="3.5"/>
+      <circle cx="64" cy="118" r="3.5"/>
+      <circle cx="64" cy="158" r="3.5"/>
+      <circle cx="64" cy="198" r="3.5"/>
+    </g>
+    <g font-size="11" class="fill-foreground">
+      <text x="78" y="41">Finance</text>
+      <text x="78" y="81">Logistics</text>
+      <text x="78" y="121">Duonorth</text>
+      <text x="78" y="161">Web development</text>
+      <text x="78" y="201">Independent</text>
+    </g>
+    <g font-size="9.5" class="fill-muted">
+      <text x="78" y="55">Excel connected to the system's SQL database</text>
+      <text x="78" y="95">Inventory model and Power BI dashboard</text>
+      <text x="78" y="135">Business intelligence and solutions consulting</text>
+      <text x="78" y="175">WordPress, themes, plugins and integrations</text>
+      <text x="78" y="215">Software engineer from July</text>
+    </g>
+  </g>
+</svg>
+:::
+
 ## Connecting the spreadsheet to its source
 
 The spreadsheet already existed. The task was to let it read from the system instead of depending on someone to copy the figures across.
@@ -18,6 +55,9 @@ The spreadsheet already existed. The task was to let it read from the system ins
 That changed what a discrepancy meant. If a value was wrong in the spreadsheet, we could trace it back to the source instead of wondering whether it had been mistyped during the update.
 
 It did not remove the need to check the numbers. Errors in the system still needed someone to investigate them. What it removed was the repeated work of extracting and transferring the information.
+
+:::comparison{label="The spreadsheet's source" left-title="Before" left="Copy the figures by hand from a printed report, almost every day." right-title="After" right="Read directly from the system's SQL database, so a discrepancy traces back to its source."}
+:::
 
 I was learning about databases by working with one that people already depended on.
 

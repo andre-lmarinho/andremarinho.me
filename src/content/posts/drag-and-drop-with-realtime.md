@@ -78,6 +78,9 @@ The simulation counted seven effective reorder steps.
 
 That represents approximately 86% fewer persistence calls for this particular modeled interaction.
 
+:::benchmark{label="Simulation / Turistar" before="7" after="1" before-label="Publish every reorder" after-label="Final commit" note="Persistence calls for the modeled gesture · 4 days × 4 activities · ~86% fewer calls · code-level simulation, not a browser benchmark"}
+:::
+
 The comparison does not count every pointer event. It counts intermediate steps that actually changed the order.
 
 It also does not establish a reduction of seven database statements to one. A persistence call can produce several events or database operations.
@@ -152,13 +155,52 @@ The historical [diffEvents implementation](https://github.com/andre-lmarinho/tur
 
 The stale draft can therefore produce two kinds of changes:
 
-```text
-Intended change:
-  Move activity A
+:::figure{label="FIG. 01" meta="TURISTAR / STALE DRAFT" caption="A whole-draft commit can describe an unrelated remote addition as a deletion. An ID-based move applies the user's intent to the latest itinerary." width="full"}
+<svg viewBox="0 0 660 332" role="img" aria-labelledby="fig-stale-draft">
+  <title id="fig-stale-draft">A frozen draft omits activity D, which a remote client added, so diffing the draft against shared state produces a move and an unintended deletion. An ID-based move names activity A, its destination and anchor, and preserves D when applied to the latest state.</title>
+  <defs>
+    <marker id="fig-stale-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+    </marker>
+    <marker id="fig-stale-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
+    </marker>
+  </defs>
+  <g class="font-body">
+    <rect x="4" y="4" width="652" height="160" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-warning"/>
+    <text x="16" y="26" font-size="10.5" class="fill-warning">January: commit the frozen draft</text>
+    <g font-size="9.5">
+      <text x="16" y="56" class="fill-muted">Shared</text>
+      <text x="120" y="56" class="fill-foreground">A · B · C · D</text>
+      <text x="16" y="84" class="fill-muted">Draft</text>
+      <text x="120" y="84" class="fill-foreground">B · A · C</text>
+    </g>
+    <path d="M300 70 H340" fill="none" marker-end="url(#fig-stale-arrow)" class="stroke-faint"/>
+    <rect x="344" y="52" width="120" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="404" y="74" font-size="9.5" text-anchor="middle" class="fill-foreground">diff</text>
+    <path d="M464 70 H484" fill="none" marker-end="url(#fig-stale-arrow)" class="stroke-faint"/>
+    <rect x="488" y="52" width="156" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="566" y="74" font-size="9.5" text-anchor="middle" class="fill-foreground">move A <tspan class="fill-warning">+ delete D</tspan></text>
+    <text x="16" y="136" font-size="9" class="fill-muted">D was added remotely. The draft never saw it.</text>
 
-Unintended change:
-  Delete activity D
-```
+    <rect x="4" y="180" width="652" height="146" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
+    <text x="16" y="202" font-size="10.5" class="fill-accent">September: publish the move</text>
+    <g font-size="9.5">
+      <text x="16" y="232" class="fill-muted">Shared</text>
+      <text x="120" y="232" class="fill-foreground">A · B · C · D</text>
+      <text x="16" y="260" class="fill-muted">Intent</text>
+      <text x="120" y="260" class="fill-foreground">move A before C</text>
+    </g>
+    <path d="M300 246 H340" fill="none" marker-end="url(#fig-stale-arrow-accent)" class="stroke-accent"/>
+    <rect x="344" y="228" width="120" height="36" rx="4" class="fill-accent/7 stroke-accent"/>
+    <text x="404" y="250" font-size="9.5" text-anchor="middle" class="fill-accent">apply to latest</text>
+    <path d="M464 246 H484" fill="none" marker-end="url(#fig-stale-arrow-accent)" class="stroke-accent"/>
+    <rect x="488" y="228" width="156" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <text x="566" y="250" font-size="9.5" text-anchor="middle" class="fill-foreground">B · A · C · D</text>
+    <text x="16" y="302" font-size="9" class="fill-muted">Unrelated remote changes survive.</text>
+  </g>
+</svg>
+:::
 
 The same problem applies to concurrent edits. If another client changes an activity's title, the frozen draft may still contain the old title. The historical diff can interpret that difference as an intentional update.
 
@@ -207,6 +249,10 @@ Move activity A
 The operation does not include unrelated activities, their titles, descriptions, or other fields.
 
 As a result, the drag cannot describe an unrelated remote addition as a deletion merely because that addition was absent from a local preview.
+
+:::decision{title="Publish the move, not the document."}
+A whole-draft commit can describe changes the user never made. Naming the activity, destination and anchor lets the operation apply to the latest itinerary.
+:::
 
 ### Why use IDs instead of array indexes?
 
