@@ -25,8 +25,17 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
     <ClientRouter fallback="swap" />
     <title>{metadata.title}</title>
     <meta name="description" content={metadata.description}>
-    <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#070a11">
+    <meta name="color-scheme" content="light dark">
+    <meta
+      name="theme-color"
+      content="#f8fafc"
+      media="(prefers-color-scheme: light)"
+    >
+    <meta
+      name="theme-color"
+      content="#070a11"
+      media="(prefers-color-scheme: dark)"
+    >
     {metadata.noindex && <meta name="robots" content="noindex" />}
     {metadata.canonical && (
       <link rel="canonical" href={absoluteUrl(metadata.canonical)} />
@@ -107,7 +116,6 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
       sizes="180x180"
       type="image/png"
     >
-    <meta name="msapplication-TileColor" content="#070a11">
     <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
     <link

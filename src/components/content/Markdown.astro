@@ -11,9 +11,12 @@ interface Props {
 }
 
 const processor = await createSatteriMarkdownProcessor({
-  syntaxHighlight: "shiki",
   shikiConfig: {
-    theme: "github-dark",
+    themes: {
+      light: "github-light",
+      dark: "github-dark",
+    },
+    defaultColor: "light-dark()",
     wrap: false,
   },
   features: { smartPunctuation: false, directive: true },
