@@ -61,4 +61,63 @@ describe("Markdown", () => {
     expect(page.querySelector("pre code span[style*='color:']")).not.toBeNull();
     expect(page.querySelector("pre")?.getAttribute("tabindex")).toBe("0");
   });
+
+  it("renders article elements from container directives", async () => {
+    const page = await render(`
+:::benchmark{label="Benchmark / Example" before-label="Previous" before="~4–6" after-label="Memoized" after="1" note="Isolated run"}
+:::
+
+:::comparison{label="Cache granularity" left-title="Value" left="Sequential only." right-title="Promise" right="Concurrent too."}
+:::
+
+:::decision{title="Cache the promise."}
+A \`catch\` handler clears the cached **promise**.
+:::
+
+:::figure{label="FIG. 01" meta="EXAMPLE / FLOW" caption="One lookup."}
+<svg viewBox="0 0 10 10"><rect width="10" height="10"></rect></svg>
+:::
+
+:::source{title="tRPC — Context" href="https://trpc.io/docs/server/context" meta="trpc.io · docs"}
+:::
+`);
+
+    expect(
+      page.querySelector(".article-benchmark .article-eyebrow")?.textContent,
+    ).toBe("Benchmark / Example");
+    expect(
+      page.querySelectorAll(".article-benchmark-value")[0]?.textContent,
+    ).toBe("~4–6");
+    expect(page.querySelectorAll(".article-bar > span")).toHaveLength(2);
+    expect(page.querySelector(".article-comparison")?.textContent).toContain(
+      "Sequential only.",
+    );
+    expect(
+      page.querySelector(".article-decision-body strong")?.textContent,
+    ).toBe("promise");
+    expect(page.querySelector(".article-decision-body code")?.textContent).toBe(
+      "catch",
+    );
+    expect(page.querySelector("figure.article-figure svg")).not.toBeNull();
+    expect(page.querySelector("figcaption")?.textContent).toContain(
+      "One lookup.",
+    );
+
+    const source = page.querySelector(".article-source");
+    expect(source?.getAttribute("href")).toBe(
+      "https://trpc.io/docs/server/context",
+    );
+    expect(source?.getAttribute("target")).toBe("_blank");
+    expect(source?.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(page.body.textContent).not.toContain(":::");
+  });
+
+  it("keeps the content of unknown directives", async () => {
+    const page = await render(":::unknown\nVisible **content**.\n:::");
+
+    expect(page.querySelector(".prose")?.textContent).toContain(
+      "Visible content.",
+    );
+    expect(page.querySelector(".prose strong")?.textContent).toBe("content");
+  });
 });

@@ -1,5 +1,6 @@
 ---
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
+import { articleElements } from "@/lib/markdown/article-elements";
 import { siteUrl } from "@/lib/site";
 
 interface Props {
@@ -12,7 +13,8 @@ const processor = await createSatteriMarkdownProcessor({
     theme: "github-dark",
     wrap: false,
   },
-  features: { smartPunctuation: false },
+  features: { smartPunctuation: false, directive: true },
+  mdastPlugins: [articleElements],
   hastPlugins: [
     {
       name: "content-markup",

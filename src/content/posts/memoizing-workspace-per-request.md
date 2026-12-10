@@ -18,6 +18,9 @@ The procedures were already concurrent, so the measurement did not establish a l
 
 The tRPC HTTP batch link allows multiple procedures to share one HTTP request. Those procedures also share the request context, but each can execute its own database operations.
 
+:::source{title="tRPC — HTTP Batch Link" href="https://trpc.io/docs/client/links/httpBatchLink" meta="trpc.io · client links" action="Read the batching docs"}
+:::
+
 Consider a dashboard that requests three protected resources:
 
 ```text
@@ -63,15 +66,48 @@ Query C resolves
 
 All three procedures observe an empty cache while the first query is still pending.
 
+:::comparison{label="Cache granularity" left-title="Cached value" left="Sequential calls reuse the value. Concurrent calls can still observe an empty cache and start duplicate queries." right-title="Cached promise" right="The first caller stores the pending operation immediately, so concurrent callers await the same result."}
+:::
+
 Caching the promise instead of the resolved value closes that window. The first caller starts the lookup and stores its promise immediately. Subsequent callers await the same operation.
 
-```text
-Procedure A ─┐
-Procedure B ─┼→ Shared promise → Membership query
-Procedure C ─┘
-```
+:::figure{label="FIG. 01" meta="LAWFLOW / REQUESTS" caption="Concurrent procedures await one shared promise, so the batch performs a single membership query."}
+<svg viewBox="0 0 360 320" role="img" aria-labelledby="fig-shared-promise">
+  <title id="fig-shared-promise">Procedures A, B and C await one shared workspace promise, which performs one membership query, and all three receive that result.</title>
+  <defs>
+    <marker id="fig-shared-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#64748b" stroke-width="1.5"/>
+    </marker>
+    <marker id="fig-shared-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#22c55e" stroke-width="1.5"/>
+    </marker>
+  </defs>
+  <g font-family="monospace" font-size="13" text-anchor="middle">
+    <rect x="85" y="14" width="160" height="38" rx="5" fill="#111827" stroke="#334155"/>
+    <text x="165" y="38" fill="#e2e8f0">Procedure A</text>
+    <rect x="85" y="62" width="160" height="38" rx="5" fill="#111827" stroke="#334155"/>
+    <text x="165" y="86" fill="#e2e8f0">Procedure B</text>
+    <rect x="85" y="110" width="160" height="38" rx="5" fill="#111827" stroke="#334155"/>
+    <text x="165" y="134" fill="#e2e8f0">Procedure C</text>
+    <path d="M245 33 H320 M245 81 H320 M245 129 H320 M320 33 V195 H307" fill="none" stroke="#64748b" marker-end="url(#fig-shared-arrow)"/>
+    <text x="326" y="150" fill="#94a3b8" font-size="10" text-anchor="start" transform="rotate(90 326 150)">await</text>
+    <rect x="50" y="170" width="256" height="50" rx="5" fill="#22c55e" fill-opacity=".07" stroke="#22c55e"/>
+    <text x="178" y="192" fill="#22c55e">Shared promise</text>
+    <text x="178" y="208" fill="#94a3b8" font-size="10.5">pending or fulfilled</text>
+    <path d="M178 220 V250" fill="none" stroke="#22c55e" marker-end="url(#fig-shared-arrow-accent)"/>
+    <text x="194" y="240" fill="#22c55e" font-size="10" text-anchor="start">×1</text>
+    <rect x="73" y="252" width="210" height="50" rx="5" fill="#111827" stroke="#334155"/>
+    <text x="178" y="274" fill="#e2e8f0">Membership query</text>
+    <text x="178" y="290" fill="#94a3b8" font-size="10.5">workspace_members</text>
+    <path d="M73 277 H30 V33 H84" fill="none" stroke="#64748b" stroke-dasharray="3 4" marker-end="url(#fig-shared-arrow)"/>
+    <text x="24" y="170" fill="#94a3b8" font-size="10" transform="rotate(-90 24 170)">shared result</text>
+  </g>
+</svg>
+:::
 
-The promise represents both the pending operation and its eventual result.
+:::decision{title="Memoize the promise, not the resolved value."}
+The promise represents both the pending operation and its eventual result, so concurrent callers never observe an empty cache.
+:::
 
 ## Implement request-scoped promise memoization
 
@@ -292,12 +328,8 @@ That distinction matters. Testing the context factory alone does not establish t
 
 I measured the original change in June 2026 in an isolated environment, counting queries against the `workspace_members` table for batched HTTP requests.
 
-| Metric                                         | Before |   After |
-| ---------------------------------------------- | -----: | ------: |
-| Membership queries per tested successful batch |   ~4–6 |       1 |
-| Duplicate membership lookups                   |   ~3–5 |       0 |
-| Membership query reduction                     |      — | ~75–83% |
-| Cache shared across HTTP requests              |     No |      No |
+:::benchmark{label="Benchmark / LawFlow" before="~4–6" after="1" note="Membership queries per tested batch · ~75–83% fewer queries · duplicate lookups ~3–5 → 0 · no cache shared across HTTP requests · isolated environment, June 2026"}
+:::
 
 The improvement depends on the number of procedures that require workspace resolution.
 
