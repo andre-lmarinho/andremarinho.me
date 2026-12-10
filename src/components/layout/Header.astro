@@ -1,77 +1,121 @@
 ---
 type Props = { pathname: string };
+
 const { pathname } = Astro.props;
 const path = pathname.replace(/\/$/, "") || "/";
+
 const routes = [
-  { label: "home", href: "/" },
-  { label: "about", href: "/about" },
-  { label: "projects", href: "/projects" },
-  { label: "posts", href: "/posts" },
+  {
+    label: "Home",
+    href: "/",
+    icon: "M3 10l9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 21V12h6v9",
+  },
+  {
+    label: "About",
+    href: "/about",
+    icon: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+  },
+  {
+    label: "Projects",
+    href: "/projects",
+    icon: "M3 7V5a2 2 0 0 1 2-2h4l3 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z",
+  },
+  {
+    label: "Posts",
+    href: "/posts",
+    icon: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8",
+  },
 ];
 ---
 
 <header
-  class="site-header sticky top-0 z-40 bg-bg/82 backdrop-blur-lg backdrop-saturate-140 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-bg after:to-transparent after:content-[''] print:static print:bg-transparent print:backdrop-filter-none print:after:hidden"
+  class="sticky top-0 z-40 flex justify-center bg-bg py-4 lg:fixed lg:top-38 lg:left-10 lg:bg-transparent lg:p-0 print:hidden"
 >
-  <div
-    class="mx-auto flex min-h-16 w-full max-w-3xl items-center justify-between px-6 lg:px-8"
+  <nav
+    aria-label="Site"
+    class="rounded-md transition-colors hover:bg-surface has-focus-visible:bg-surface"
   >
-    <nav aria-label="Site">
-      <ul class="flex flex-wrap gap-x-5 text-sm">
-        {routes.map(({ label, href }) => {
-          const active =
-            href === "/"
-              ? path === "/"
-              : path === href || path.startsWith(`${href}/`);
-          return (
-            <li>
-              <a
-                href={href}
-                data-astro-prefetch="load"
-                aria-current={
-                  active ? (path === href ? "page" : "true") : undefined
-                }
-                class={`action-link transition-colors hover:text-accent ${active ? "text-foreground underline decoration-accent underline-offset-8" : "text-muted"}`}
+    <ul
+      class="flex items-stretch lg:flex-col"
+      style="view-transition-name:site-nav-links"
+    >
+      {routes.map(({ label, href, icon }) => {
+        const active =
+          href === "/"
+            ? path === "/"
+            : path === href || path.startsWith(`${href}/`);
+
+        return (
+          <li class="relative">
+            {active && (
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-1 rounded-sm bg-surface-2"
+                style="view-transition-name:site-nav-active"
+              />
+            )}
+
+            <a
+              href={href}
+              aria-current={
+                active ? (path === href ? "page" : "true") : undefined
+              }
+              data-astro-prefetch="load"
+              class:list={[
+                "group relative z-10 flex items-center justify-center px-5 py-4 transition-colors sm:p-3.5",
+                active ? "text-accent" : "text-muted hover:text-foreground",
+              ]}
+            >
+              <span class="sr-only">{label}</span>
+
+              <svg
+                class="pointer-events-none size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d={icon} />
+              </svg>
+
+              <span
+                aria-hidden="true"
+                class="pointer-events-none invisible absolute top-full mt-2 whitespace-nowrap text-xs font-medium text-muted opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-visible:visible group-focus-visible:opacity-100 lg:top-1/2 lg:left-full lg:mt-0 lg:ml-3 lg:-translate-y-1/2"
               >
                 {label}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  </div>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
 </header>
 
-<style>
-@keyframes header-material-in {
-  from {
-    background-color: transparent;
-    backdrop-filter: blur(0);
-  }
+<style is:global>
+::view-transition-group(site-nav-active) {
+  z-index: 1;
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes header-edge-in {
-  from {
-    opacity: 0;
-  }
+::view-transition-old(site-nav-active),
+::view-transition-old(site-nav-links) {
+  display: none;
 }
 
-@media screen and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .site-header {
-      /* Prevent minification into an unsupported animation shorthand. */
-      --header-scroll: scroll(root block);
-      animation: header-material-in linear both;
-      animation-range: 0 50px;
-      animation-timeline: var(--header-scroll);
-    }
+::view-transition-new(site-nav-active),
+::view-transition-new(site-nav-links) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
-    .site-header::after {
-      animation: header-edge-in linear both;
-      animation-range: 0 50px;
-      animation-timeline: var(--header-scroll);
-    }
-  }
+::view-transition-group(site-nav-links) {
+  z-index: 2;
+  animation: none;
 }
 </style>
