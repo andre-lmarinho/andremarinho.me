@@ -1,65 +1,3 @@
-const postViews: Record<string, number> = Object.create(null);
-let readingViews: Promise<void> | undefined;
-let readAgainAt = 0;
-
-const renderPostViews = (root: ParentNode) => {
-  for (const element of root.querySelectorAll<HTMLElement>(
-    "[data-post-counter]",
-  )) {
-    const count = postViews[element.dataset.postCounter ?? ""];
-    if (!Number.isSafeInteger(count) || count < 0) continue;
-    element.textContent = `${count.toLocaleString("en-US")} views`;
-  }
-};
-
-async function loadPostViews(slug?: string) {
-  const response = await fetch(
-    slug ? `/api/views/${encodeURIComponent(slug)}` : "/api/views",
-    { method: slug ? "POST" : "GET", cache: "no-store", keepalive: !!slug },
-  );
-  if (!response.ok) throw new Error("Views unavailable");
-  const { views } = await response.json();
-  if (
-    !views ||
-    typeof views !== "object" ||
-    Array.isArray(views) ||
-    Object.values(views).some(
-      (count) =>
-        typeof count !== "number" || !Number.isSafeInteger(count) || count < 0,
-    )
-  )
-    throw new Error("Invalid view counts");
-  for (const [key, count] of Object.entries<number>(views)) {
-    // A response can arrive after a newer increment.
-    postViews[key] = Math.max(postViews[key] ?? 0, count);
-  }
-  renderPostViews(document);
-}
-
-const refreshPostViews = () => {
-  if (!document.querySelector("[data-post-counter]")) return;
-  if (!readingViews && Date.now() >= readAgainAt)
-    readingViews = loadPostViews()
-      .then(() => {
-        readAgainAt = Date.now() + 2000;
-      })
-      .catch(() => {})
-      .finally(() => {
-        readingViews = undefined;
-      });
-  return readingViews;
-};
-
-export function initPostViews() {
-  renderPostViews(document);
-  const post = document.querySelector<HTMLElement>(
-    "[data-post-counter][data-increment='true']",
-  );
-  return post
-    ? loadPostViews(post.dataset.postCounter).catch(() => {})
-    : refreshPostViews();
-}
-
 export function initNotFound() {
   const element = document.querySelector<HTMLElement>("[data-not-found]");
   if (
@@ -112,7 +50,6 @@ export function initBrowser() {
   const initPage = () => {
     cleanup();
     stopNotFound = initNotFound();
-    initPostViews();
   };
   document.addEventListener("astro:page-load", initPage, options);
   document.addEventListener(
@@ -126,27 +63,11 @@ export function initBrowser() {
     },
     options,
   );
-  document.addEventListener(
-    "astro:before-swap",
-    (event) => {
-      cleanup();
-      if (event.newDocument) renderPostViews(event.newDocument);
-    },
-    options,
-  );
+  document.addEventListener("astro:before-swap", cleanup, options);
   window.addEventListener(
     "pageshow",
     (event) => {
       if (event.persisted) initPage();
-    },
-    options,
-  );
-  window.addEventListener("focus", refreshPostViews, options);
-  window.addEventListener("online", refreshPostViews, options);
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      if (!document.hidden) void refreshPostViews();
     },
     options,
   );

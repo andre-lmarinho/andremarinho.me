@@ -26,11 +26,6 @@ const { posts, titleAs = "h3" } = Astro.props;
         >
           {post.date ? formatShortDate(post.date) : "Draft"}
         </time>
-        <span
-          title="Post views"
-          class="ml-auto shrink-0 font-mono text-xs text-faint tabular-nums"
-          data-post-counter={post.slug}
-        ></span>
       </a>
     </li>
   ))}

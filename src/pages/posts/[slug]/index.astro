@@ -47,12 +47,6 @@ const project = post.project ? await getProject(post.project) : null;
             {post.date ? formatDate(post.date) : "Draft"}
           </time>
           <span class="tabular-nums">{post.minutes} min read</span>
-          <span
-            title="Post views"
-            class="font-mono tabular-nums"
-            data-post-counter={slug}
-            data-increment="true"
-          ></span>
         </p>
         {post.tags.length > 0 && (
           <p class="font-mono text-xs leading-relaxed text-faint">

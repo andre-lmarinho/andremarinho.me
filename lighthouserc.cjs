@@ -19,10 +19,7 @@ module.exports = {
         chromeFlags: "--no-sandbox",
         emulatedUserAgent:
           "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36 Chrome-Lighthouse",
-        blockedUrlPatterns: [
-          "https://gateway.umami.is/*",
-          "http://localhost:*/api/views*",
-        ],
+        blockedUrlPatterns: ["https://gateway.umami.is/*"],
       },
     },
     assert: {

@@ -24,9 +24,6 @@ importers:
       '@astrojs/vercel':
         specifier: ^11.0.17
         version: 11.0.17(astro@7.4.4(@types/node@26.6.6)(@upstash/redis@1.40.0)(@vercel/functions@3.10.5(ws@8.21.3))(jiti@2.7.0)(yaml@2.9.1))(ws@8.21.3)
-      '@upstash/redis':
-        specifier: ^1.40.0
-        version: 1.40.0
       astro:
         specifier: 7.4.4
         version: 7.4.4(@types/node@26.6.6)(@upstash/redis@1.40.0)(@vercel/functions@3.10.5(ws@8.21.3))(jiti@2.7.0)(yaml@2.9.1)
@@ -4441,6 +4438,7 @@ snapshots:
   '@upstash/redis@1.40.0':
     dependencies:
       uncrypto: 0.1.3
+    optional: true
 
   '@vercel/analytics@2.0.1': {}
 
