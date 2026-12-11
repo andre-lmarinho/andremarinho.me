@@ -5,40 +5,41 @@ import Image from "@/components/ui/ResponsiveImage.astro";
 import Base from "@/layouts/Base.astro";
 import { aboutMetadata } from "@/lib/metadata";
 import { profileJsonLd } from "@/lib/seo";
+
+const experience = [
+  {
+    role: "Full Stack Engineer",
+    company: "Independent Contractor",
+    years: "2023 – now",
+  },
+  {
+    role: "Web Developer",
+    company: "Duonorth Studio",
+    years: "2020 – 2023",
+  },
+  {
+    role: "Business Consultant",
+    company: "Duonorth Studio",
+    years: "2017 – 2020",
+  },
+  {
+    role: "Logistics Supervisor",
+    company: "Grupo Hemocat",
+    years: "2015 – 2017",
+  },
+];
 ---
 
 <Base metadata={aboutMetadata}>
   <JsonLd data={profileJsonLd} />
 
-  <section class="page-container">
-    <h1 class="page-heading">About</h1>
-
-    <div class="mt-3 flex items-start gap-6">
-      <div class="flex flex-col gap-4">
-        <p>
+  <section class="page-container" aria-labelledby="about">
+    <div class="flex items-start gap-6">
+      <div>
+        <h1 class="page-heading" id="about">About</h1>
+        <p class="page-description mt-4">
           I'm André, a full-stack engineer with a background in business
           operations and data.
-        </p>
-
-        <p>
-          My first technical project came about when I noticed my manager
-          spending two hours a day copying numbers into Excel. I learned how to
-          connect the spreadsheet directly to the company's database and
-          automated the process. I wrote more about that experience in
-          {" "}<a href="/posts/before-i-called-it-code"
-            >I Was Building Software Before I Called It Code</a
-          >.
-        </p>
-
-        <p>
-          Alongside client work, I maintain {" "}
-          <a href="/projects/turistar">Turistar</a>, an open-source
-          collaborative trip planner.
-        </p>
-
-        <p>
-          Outside work, I spend time at the beach, read, run, lift weights, and
-          play classical guitar. I'm also learning to juggle.
         </p>
       </div>
       <Image
@@ -49,59 +50,41 @@ import { profileJsonLd } from "@/lib/seo";
         priority
       />
     </div>
+    <div class="mt-6 flex flex-col gap-4">
+      <p>
+        My first technical project came about when I noticed my manager spending
+        two hours a day copying numbers into Excel. I learned how to connect the
+        spreadsheet directly to the company's database and automated the
+        process. I wrote more about that experience in{" "}
+        <a href="/posts/before-i-called-it-code" class="text-link"
+          >I Was Building Software Before I Called It Code</a
+        >.
+      </p>
+      <p>
+        Alongside client work, I maintain{" "}
+        <a href="/projects/turistar" class="text-link">Turistar</a>, an
+        open-source collaborative trip planner.
+      </p>
+      <p>
+        Outside work, I spend time at the beach, read, run, lift weights, and
+        play classical guitar. I'm also learning to juggle.
+      </p>
+    </div>
   </section>
 
   <section aria-labelledby="experience" class="page-container mt-10 sm:mt-12">
     <h2 class="section-heading" id="experience">Experience</h2>
-    <ol class="mt-4 flex flex-col">
-      <li
-        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
-      >
-        <h3 class="text-base font-medium leading-6 sm:col-start-2">
-          Full Stack Engineer · Independent Contractor
-        </h3>
-        <p
-          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-        >
-          2023 – now
-        </p>
-      </li>
-      <li
-        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
-      >
-        <h3 class="text-base font-medium leading-6 sm:col-start-2">
-          Web Developer · Duonorth Studio
-        </h3>
-        <p
-          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-        >
-          2020 – 2023
-        </p>
-      </li>
-      <li
-        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
-      >
-        <h3 class="text-base font-medium leading-6 sm:col-start-2">
-          Business Consultant · Duonorth Studio
-        </h3>
-        <p
-          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-        >
-          2017 – 2020
-        </p>
-      </li>
-      <li
-        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
-      >
-        <h3 class="text-base font-medium leading-6 sm:col-start-2">
-          Logistics Supervisor · Grupo Hemocat
-        </h3>
-        <p
-          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-        >
-          2015 – 2017
-        </p>
-      </li>
+    <ol class="mt-5 ms-[0.3rem] border-s border-border">
+      {experience.map(({ role, company, years }) => (
+        <li class="relative py-[0.85rem] ps-5 before:absolute before:inset-s-[-0.3rem] before:top-[1.3rem] before:size-[0.55rem] before:rounded-full before:border-2 before:border-accent before:bg-bg sm:flex sm:justify-between sm:gap-4">
+          <h3 class="font-semibold leading-[1.35]">
+            {role} <span class="font-normal text-muted">· {company}</span>
+          </h3>
+          <p class="mt-[0.35rem] font-mono text-xs leading-[1.4] whitespace-nowrap text-muted">
+            {years}
+          </p>
+        </li>
+      ))}
     </ol>
   </section>
 </Base>
