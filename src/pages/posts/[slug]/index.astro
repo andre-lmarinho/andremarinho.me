@@ -1,12 +1,12 @@
 ---
-import Markdown from "@/components/content/Markdown.astro";
+import { getEntry, render } from "astro:content";
 import ProjectList from "@/components/content/ProjectList.astro";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import Base from "@/layouts/Base.astro";
-import { formatDate } from "@/lib/content";
+import { formatDate, isPublished } from "@/lib/content";
 import { getPostMetadata } from "@/lib/metadata";
-import { getPost, getPosts } from "@/lib/posts";
+import { getPosts, toPost } from "@/lib/posts";
 import { getProject } from "@/lib/projects";
 import { breadcrumbJsonLd, postJsonLd } from "@/lib/seo";
 
@@ -15,8 +15,11 @@ export async function getStaticPaths() {
 }
 const { slug } = Astro.params;
 if (!slug) throw new Error("Missing route slug");
-const post = await getPost(slug);
-if (!post) throw new Error(`Unknown post: ${slug}`);
+const entry = await getEntry("posts", slug);
+if (!entry || !isPublished(entry.data.date ?? ""))
+  throw new Error(`Unknown post: ${slug}`);
+const post = toPost(entry);
+const { Content } = await render(entry);
 const metadata = getPostMetadata(post);
 const project = post.project ? await getProject(post.project) : null;
 ---
@@ -53,7 +56,7 @@ const project = post.project ? await getProject(post.project) : null;
       </div>
     </header>
 
-    <Markdown content={post.body} />
+    <div class="prose"><Content /></div>
     {project ? (
       <aside
         aria-labelledby="related-project"

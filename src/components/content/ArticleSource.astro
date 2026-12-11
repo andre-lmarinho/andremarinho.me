@@ -1,0 +1,33 @@
+---
+type Props = { href: string; title?: string; meta?: string; action?: string };
+const { href, title = href, meta, action = "View source" }: Props = Astro.props;
+const external = /^https?:/i.test(href);
+---
+
+<a
+  class="article-card article-source"
+  href={href}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+>
+  <span class="article-eyebrow"
+    ><span aria-hidden="true">↳ </span>Source reference</span
+  >
+  <span class="article-source-title">{title}</span>
+  {meta && <span class="article-source-meta">{meta}</span>}
+  <span class="article-source-action">
+    {action}
+    <svg
+      viewBox="0 0 12 12"
+      width="12"
+      height="12"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    >
+      <path d="M3 9 9 3M4 3h5v5" />
+    </svg>
+  </span>
+</a>

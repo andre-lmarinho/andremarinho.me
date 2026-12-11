@@ -41,9 +41,9 @@ integration remains experimental. `pnpm typecheck` runs `astro sync` before
 
 ## Adding content
 
-Posts and projects are Markdown files in `src/content/`, validated by the schemas in `src/content.config.ts`.
+Posts and projects are MDX files in `src/content/`, validated by the schemas in `src/content.config.ts`.
 
-Posts — `src/content/posts/*.md`:
+Posts — `src/content/posts/*.mdx`:
 
 | Field         | Type                              | Required |
 | ------------- | --------------------------------- | -------- |
@@ -53,7 +53,7 @@ Posts — `src/content/posts/*.md`:
 | `tags`        | string (`"a, b"`) or string array | no       |
 | `project`     | string (project slug)             | no       |
 
-Projects — `src/content/projects/<slug>/index.md`:
+Projects — `src/content/projects/<slug>/index.mdx`:
 
 | Field            | Type                                                      | Required |
 | ---------------- | --------------------------------------------------------- | -------- |
@@ -70,11 +70,11 @@ Keep each project's Markdown and cover together. Name the image `cover.webp`:
 
 ```text
 src/content/projects/example/
-  index.md
+  index.mdx
   cover.webp
 ```
 
-The folder name is the project slug. Describe the cover in `index.md`:
+The folder name is the project slug. Describe the cover in `index.mdx`:
 
 ```yaml
 alt: A description of the project cover
@@ -84,11 +84,18 @@ Every project needs a 16:9 cover with an `alt` value. The site uses the cover
 for case study cards and social previews. Run `node scripts/project-covers.mjs`
 from the repository root to regenerate the illustrated covers.
 
-For responsive product screenshots, keep the source next to `index.md` and
-reference it with a relative Markdown image:
+For responsive project screenshots, keep the source next to `index.mdx` and
+use the shared image component:
 
-```markdown
-![A description of the screen](./demo.webp)
+```mdx
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import demo from "./demo.webp";
+
+<ResponsiveImage
+  src={demo}
+  alt="A description of the screen"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+/>
 
 _What this screen shows._
 ```
@@ -100,10 +107,11 @@ Production omits missing or unpublished projects.
 
 ### Article elements
 
-Posts stay plain Markdown. Decorative blocks (benchmark, decision, comparison,
-figure, source) use `:::` container directives, rendered at build time by
-`src/lib/markdown/article-elements.ts`, which lists each directive and its
-attributes. They add no client JavaScript.
+Use Markdown for prose and the `Article*` components in `src/components/content/`
+for benchmarks, decisions, comparisons, figures, and sources. Astro renders
+them at build time without client JavaScript. If you add an article component,
+give it a plain Markdown representation in `src/lib/markdown/export-mdx.ts`
+for the `.md` exports, RSS, and `llms-full.txt`.
 
 ## Structure
 

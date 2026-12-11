@@ -6,10 +6,3 @@ export const formatDate = (date: string) =>
     dateStyle: "long",
     timeZone: "UTC",
   });
-
-export const formatShortDate = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "2-digit",
-    timeZone: "UTC",
-  });

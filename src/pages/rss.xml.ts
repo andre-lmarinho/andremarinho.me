@@ -1,7 +1,7 @@
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { exportMarkdown } from "@/lib/markdown/article-elements";
+import { exportMdx } from "@/lib/markdown/export-mdx";
 import { postsMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
 import { siteName, siteUrl } from "@/lib/site";
@@ -47,7 +47,7 @@ export async function GET({ site }: APIContext) {
         link,
         pubDate: new Date(`${post.date}T00:00:00Z`),
         categories: post.tags,
-        content: await renderFeedContent(exportMarkdown(post.body), link),
+        content: await renderFeedContent(await exportMdx(post), link),
       };
     }),
   );

@@ -1,13 +1,13 @@
 ---
-import Markdown from "@/components/content/Markdown.astro";
+import { getEntry, render } from "astro:content";
 import PostList from "@/components/content/PostList.astro";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import Base from "@/layouts/Base.astro";
-import { formatDate } from "@/lib/content";
+import { formatDate, isPublished } from "@/lib/content";
 import { getProjectMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
-import { getProject, getProjectImages, getProjects } from "@/lib/projects";
+import { getProjects, toProject } from "@/lib/projects";
 import { breadcrumbJsonLd, projectJsonLd } from "@/lib/seo";
 
 export async function getStaticPaths() {
@@ -17,11 +17,13 @@ export async function getStaticPaths() {
 }
 const { slug } = Astro.params;
 if (!slug) throw new Error("Missing route slug");
-const project = await getProject(slug);
-if (!project) throw new Error(`Unknown project: ${slug}`);
+const entry = await getEntry("projects", slug);
+if (!entry || !isPublished(entry.data.date ?? ""))
+  throw new Error(`Unknown project: ${slug}`);
+const project = toProject(entry);
+const { Content } = await render(entry);
 const metadata = getProjectMetadata(project);
 const posts = (await getPosts()).filter((post) => post.project === slug);
-const images = await getProjectImages(slug);
 ---
 
 <Base metadata={metadata}>
@@ -69,7 +71,7 @@ const images = await getProjectImages(slug);
       </div>
     </header>
 
-    <Markdown content={project.body} images={images} />
+    <div class="prose"><Content /></div>
     {posts.length > 0 ? (
       <aside
         aria-labelledby="related-notes"

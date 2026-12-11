@@ -1,0 +1,27 @@
+---
+import { siteUrl } from "@/lib/site";
+
+type Props = {
+  label?: string;
+  meta?: string;
+  caption?: string;
+  width?: "full";
+};
+const { label = "Figure", meta, caption, width }: Props = Astro.props;
+---
+
+<figure class="article-figure" data-width={width}>
+  <div class="article-figure-bar">
+    <span>{label}</span>
+    {meta && <span>{meta}</span>}
+  </div>
+  <section class="article-figure-canvas" aria-label={label} tabindex={0}>
+    <slot />
+  </section>
+  {caption && (
+    <figcaption class="article-figure-caption">
+      <span>{caption}</span>
+      <span>{new URL(siteUrl).host}</span>
+    </figcaption>
+  )}
+</figure>

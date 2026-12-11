@@ -43,3 +43,14 @@ it("loads priority images eagerly with a high fetch priority", async () => {
   expect(image?.getAttribute("decoding")).toBe("sync");
   expect(image?.getAttribute("fetchpriority")).toBe("high");
 });
+
+it("offers smaller AVIF and WebP variants when widths are supplied", async () => {
+  const html = await container.renderToString(ResponsiveImage, {
+    props: { ...props, widths: [160, 320] },
+  });
+  const document = new JSDOM(html).window.document;
+
+  for (const image of document.querySelectorAll("picture [srcset]")) {
+    expect(image.getAttribute("srcset")).toMatch(/160w.*320w/);
+  }
+});

@@ -19,7 +19,7 @@ const tags = z
   );
 
 const posts = defineCollection({
-  loader: glob({ pattern: "**/*.md", base: "./src/content/posts" }),
+  loader: glob({ pattern: "**/*.mdx", base: "./src/content/posts" }),
   schema: z.object({
     title: z.string().trim().min(1),
     description: z.string(),
@@ -31,7 +31,7 @@ const posts = defineCollection({
 
 const projects = defineCollection({
   loader: glob({
-    pattern: "*/index.md",
+    pattern: "*/index.mdx",
     base: "./src/content/projects",
     generateId: ({ entry }) => entry.split("/")[0],
   }),

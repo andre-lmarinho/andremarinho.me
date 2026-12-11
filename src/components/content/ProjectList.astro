@@ -10,8 +10,9 @@ const twoColumns =
   projects.length > 1 &&
   projects.every((project) => project.category === "case-study");
 const imageSizes = twoColumns
-  ? "(min-width: 64rem) 18.875rem, (min-width: 48rem) 19.375rem, (min-width: 40rem) calc(50vw - 4.625rem), calc(100vw - 5.625rem)"
-  : "(min-width: 64rem) 41.375rem, (min-width: 48rem) 42.375rem, calc(100vw - 5.625rem)";
+  ? "(min-width: 64rem) 19.75rem, (min-width: 48rem) 20.25rem, (min-width: 40rem) calc(50vw - 3.75rem), calc(100vw - 4.75rem)"
+  : "(min-width: 64rem) 42.25rem, (min-width: 48rem) 43.25rem, calc(100vw - 4.75rem)";
+const coverWidths = [320, 360, 480, 640, 720, 960, 1440];
 ---
 
 <ol
@@ -33,6 +34,7 @@ const imageSizes = twoColumns
                 src={project.image.src}
                 alt=""
                 sizes={imageSizes}
+                widths={coverWidths}
                 class="aspect-video w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
               />
             </div>

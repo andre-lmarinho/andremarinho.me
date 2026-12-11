@@ -38,7 +38,7 @@ it("keeps every published post footer inside the card", () => {
     /^---\r?\n[\s\S]*?\ndate:/.test(readFileSync(join(posts, name), "utf8")),
   );
   const widest = published
-    .map((name) => `andremarinho.me/posts/${name.slice(0, -".md".length)}`)
+    .map((name) => `andremarinho.me/posts/${name.slice(0, -".mdx".length)}`)
     .sort((a, b) => b.length - a.length)[0];
   expect(widest.length * 13.2, `"${widest}" overflows`).toBeLessThan(1056);
 });
