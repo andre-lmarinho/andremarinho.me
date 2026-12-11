@@ -16,7 +16,7 @@ In July 2023, software development became my main occupation. A lot of the work 
   <title id="fig-career-timeline">Career timeline from finance in 2014 to logistics in 2015, Duonorth in 2017, web development in 2020, and independent software engineering in July 2023.</title>
   <g class="font-body">
     <path d="M64 24 V226" fill="none" class="stroke-border"/>
-    <g text-anchor="end" font-size="10.5" class="fill-muted">
+    <g text-anchor="end" font-size="10.5" class="font-mono fill-muted">
       <text x="52" y="41">2014</text>
       <text x="52" y="81">2015</text>
       <text x="52" y="121">2017</text>

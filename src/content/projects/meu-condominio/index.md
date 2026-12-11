@@ -43,11 +43,11 @@ A correction or cancellation creates a new movement revision instead of overwrit
       <rect x="60" y="194" width="240" height="50" rx="4" class="stroke-accent"/>
     </g>
     <g font-size="10" class="fill-foreground">
-      <text x="180" y="50">Revision 1</text>
+      <text x="180" y="50" class="font-mono">Revision 1</text>
       <text x="180" y="66" font-size="9" class="fill-muted">original entry</text>
-      <text x="180" y="132">Revision 2</text>
+      <text x="180" y="132" class="font-mono">Revision 2</text>
       <text x="180" y="148" font-size="9" class="fill-muted">correction · reason · time</text>
-      <text x="180" y="214" class="fill-accent">Revision 3</text>
+      <text x="180" y="214" class="font-mono fill-accent">Revision 3</text>
       <text x="180" y="230" font-size="9" class="fill-muted">cancellation · reason · time</text>
     </g>
     <g fill="none" marker-end="url(#fig-revision-arrow)" class="stroke-faint">

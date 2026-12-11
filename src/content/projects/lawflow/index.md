@@ -72,7 +72,7 @@ Every domain record carries a `workspace_id`. A protected tRPC procedure resolve
       <text x="180" y="60">resolves caller and workspace</text>
       <text x="180" y="122">applies the business rule</text>
       <text x="180" y="184">scoped query, explicit columns</text>
-      <text x="180" y="246">rows filtered by workspace_id</text>
+      <text x="180" y="246">rows filtered by <tspan class="font-mono">workspace_id</tspan></text>
     </g>
     <g fill="none" marker-end="url(#fig-boundary-arrow)" class="stroke-faint">
       <path d="M180 70 V92"/>

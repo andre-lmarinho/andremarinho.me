@@ -77,7 +77,7 @@ The one-hour interval is a minimum eligibility interval, not a scheduled executi
     <text x="157" y="150" font-size="9.5" text-anchor="middle" class="fill-warning">Within the hour</text>
     <rect x="291" y="116" width="45" height="28" rx="3" class="fill-accent/7 stroke-accent"/>
     <path d="M24 130 H336" fill="none" class="stroke-border"/>
-    <g font-size="9" text-anchor="middle" class="fill-muted">
+    <g font-size="9" text-anchor="middle" class="font-mono fill-muted">
       <text x="24" y="160">10:00</text>
       <text x="291" y="160">11:00</text>
       <text x="336" y="176">11:10</text>
@@ -85,7 +85,7 @@ The one-hour interval is a minimum eligibility interval, not a scheduled executi
     <circle cx="24" cy="130" r="4" class="fill-accent"/>
     <circle cx="158" cy="130" r="4" class="fill-muted"/>
     <circle cx="314" cy="130" r="4" class="fill-accent"/>
-    <g font-size="9.5" text-anchor="middle">
+    <g font-size="9.5" text-anchor="middle" class="font-mono">
       <text x="158" y="104" class="fill-muted">10:30 · skip</text>
       <text x="314" y="104" class="fill-accent">11:05 · restore</text>
     </g>
