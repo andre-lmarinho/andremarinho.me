@@ -43,16 +43,18 @@ it("keeps every published post footer inside the card", () => {
   expect(widest.length * 13.2, `"${widest}" overflows`).toBeLessThan(1056);
 });
 
-// OG cards cannot import the stylesheet; check their rendered palette for drift.
+// OG cards use the site's dark palette regardless of the browser preference.
 it("uses the site color tokens in the rendered PNG", async () => {
   const css = await readFile(
     join(process.cwd(), "src/styles/global.css"),
     "utf8",
   );
   const declared = new Map(
-    [...css.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map(
-      ([, name, value]) => [name, value.trim().toLowerCase()],
-    ),
+    [
+      ...css.matchAll(
+        /--color-([a-z0-9-]+):\s*light-dark\(\s*#[a-f0-9]{6}\s*,\s*(#[a-f0-9]{6})\s*\)\s*;/gi,
+      ),
+    ].map(([, name, dark]) => [name, dark.toLowerCase()]),
   );
   const response = await createOpenGraphImage({
     title: "Title",
