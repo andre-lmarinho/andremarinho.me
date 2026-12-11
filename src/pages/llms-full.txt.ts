@@ -1,7 +1,7 @@
 import overview from "@/content/llms.md?raw";
-import { exportMarkdown } from "@/lib/markdown/article-elements";
+import { exportMdx } from "@/lib/markdown/export-mdx";
 import { getPosts } from "@/lib/posts";
-import { getProjectMarkdown, getProjects } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
 import { email, siteDescription, siteName, siteUrl, socials } from "@/lib/site";
 
 export async function GET() {
@@ -14,10 +14,8 @@ export async function GET() {
     ).flatMap(([section, entries]) =>
       entries.map(async (entry) => {
         const isProject = "seoDescription" in entry;
-        const body = isProject
-          ? await getProjectMarkdown(entry)
-          : entry.body.trim();
-        return `# ${entry.title}\n\n> ${isProject ? entry.seoDescription : entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${exportMarkdown(body)}`;
+        const body = await exportMdx(entry);
+        return `# ${entry.title}\n\n> ${isProject ? entry.seoDescription : entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${body}`;
       }),
     ),
   );

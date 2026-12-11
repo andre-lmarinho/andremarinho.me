@@ -9,11 +9,15 @@ const directory = (section: string) =>
 const markdownFiles = (section: string) => {
   const names = readdirSync(directory(section));
   return section === "projects"
-    ? names.map((name) => join(name, "index.md"))
-    : names.filter((name) => name.endsWith(".md"));
+    ? names.flatMap((name) =>
+        readdirSync(join(directory(section), name))
+          .filter((file) => file === "index.mdx")
+          .map((file) => join(name, file)),
+      )
+    : names.filter((name) => name.endsWith(".mdx"));
 };
 
-const slugOf = (name: string) => name.replace(/(?:\/index)?\.md$/, "");
+const slugOf = (name: string) => name.replace(/(?:\/index)?\.mdx$/, "");
 
 describe("content", () => {
   it("finds posts and projects to check", () => {

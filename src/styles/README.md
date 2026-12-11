@@ -54,8 +54,8 @@ geometry. Links inside sentences remain inline so text wraps naturally.
 
 ## Article elements
 
-`.article-*` styles the Markdown cards and figures from
-`src/lib/markdown/article-elements.ts`. They are static.
+`.article-*` styles the `Article*` components in
+`src/components/content/`. They are static.
 
 ## Cards and motion
 

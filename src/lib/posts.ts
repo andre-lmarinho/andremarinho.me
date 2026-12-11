@@ -9,6 +9,7 @@ export type Post = {
   tags: string[];
   project?: string;
   body: string;
+  filePath?: string;
   minutes: number;
 };
 
@@ -18,7 +19,12 @@ function readingTime(body: string) {
   return Math.max(1, Math.round(words / 200));
 }
 
-function toPost({ id, data, body }: CollectionEntry<"posts">): Post {
+export function toPost({
+  id,
+  data,
+  body,
+  filePath,
+}: CollectionEntry<"posts">): Post {
   const content = body ?? "";
   return {
     slug: id,
@@ -28,6 +34,7 @@ function toPost({ id, data, body }: CollectionEntry<"posts">): Post {
     tags: data.tags,
     project: data.project,
     body: content,
+    filePath,
     minutes: readingTime(content),
   };
 }

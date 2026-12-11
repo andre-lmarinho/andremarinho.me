@@ -1,0 +1,59 @@
+// @vitest-environment node
+import mdxRenderer from "@astrojs/mdx/server.js";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { JSDOM } from "jsdom";
+import { expect, it } from "vitest";
+import Article from "./article.mdx";
+
+const container = await AstroContainer.create();
+container.addServerRenderer({ name: "astro:jsx", renderer: mdxRenderer });
+const document = new JSDOM(await container.renderToString(Article)).window
+  .document;
+
+it("preserves Markdown syntax and link behavior when rendering MDX", () => {
+  expect(document.querySelector("h2")?.id).toBe("context");
+  expect(document.querySelector("p")?.textContent).toBe(
+    '"Quotes" -- no substitutions...',
+  );
+  const external = document.querySelector('a[title="Evidence"]');
+  expect(external?.querySelector("strong")?.textContent).toBe("External");
+  expect(external?.getAttribute("target")).toBe("_blank");
+  expect(external?.getAttribute("rel")).toBe("noopener noreferrer");
+  expect(
+    document.querySelector('a[href="/about"]')?.hasAttribute("target"),
+  ).toBe(false);
+  const code = document.querySelector("pre code");
+  expect(code?.textContent?.trimEnd()).toBe("<svg>\n\n<rect></rect>\n</svg>");
+  expect(code?.querySelector("span[style*='color:']")).not.toBeNull();
+  expect(code?.closest("pre")?.getAttribute("tabindex")).toBe("0");
+});
+
+it("renders static article components and their Markdown children", () => {
+  const cards = document.querySelectorAll(".article-benchmark");
+  expect(cards[0]?.querySelectorAll(".article-bar")).toHaveLength(2);
+  expect(cards[1]?.querySelectorAll(".article-bar")).toHaveLength(0);
+  expect(
+    cards[0]?.querySelector(".article-benchmark-detail tbody td")?.textContent,
+  ).toBe("LCP");
+  expect(document.querySelector(".article-comparison")?.textContent).toContain(
+    "Sequential.",
+  );
+  expect(
+    document.querySelector(".article-decision-body strong")?.textContent,
+  ).toBe("promise");
+  expect(document.querySelector("figure")?.getAttribute("data-width")).toBe(
+    "full",
+  );
+  expect(
+    document
+      .querySelector("figure .article-figure-canvas")
+      ?.getAttribute("tabindex"),
+  ).toBe("0");
+  expect(
+    document.querySelectorAll("figure svg rect, figure svg circle"),
+  ).toHaveLength(2);
+  expect(document.querySelector(".article-source")?.getAttribute("rel")).toBe(
+    "noopener noreferrer",
+  );
+  expect(document.querySelector("astro-island")).toBeNull();
+});

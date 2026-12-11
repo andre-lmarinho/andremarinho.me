@@ -1,0 +1,10 @@
+---
+type Props = { label?: string; title: string };
+const { label = "Engineering decision", title }: Props = Astro.props;
+---
+
+<aside class="article-card article-decision">
+  <p class="article-eyebrow">{label}</p>
+  <p class="article-decision-title">{title}</p>
+  <div class="article-decision-body"><slot /></div>
+</aside>

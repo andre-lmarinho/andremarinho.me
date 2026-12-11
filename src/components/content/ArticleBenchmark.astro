@@ -1,0 +1,51 @@
+---
+import { benchmarkBars } from "@/lib/markdown/benchmark";
+
+type Props = {
+  label?: string;
+  before?: string;
+  after?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  note?: string;
+};
+
+const {
+  label = "Benchmark",
+  before = "",
+  after = "",
+  beforeLabel = "Before",
+  afterLabel = "After",
+  note,
+}: Props = Astro.props;
+const [beforeBar, afterBar] = benchmarkBars(before, after);
+const columns = [
+  { tone: "before", label: beforeLabel, value: before, bar: beforeBar },
+  { tone: "after", label: afterLabel, value: after, bar: afterBar },
+];
+---
+
+<aside class="article-card article-benchmark">
+  <p class="article-eyebrow">{label}</p>
+  {(before || after) && (
+    <div class="article-benchmark-grid">
+      {columns.map((column) => (
+        <div class="article-benchmark-column" data-tone={column.tone}>
+          <p class="article-benchmark-label">{column.label}</p>
+          <p class="article-benchmark-value">{column.value}</p>
+          {column.bar > 0 && (
+            <span class="article-bar" aria-hidden="true">
+              <span style={`width:${column.bar}%`}></span>
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  )}
+  {Astro.slots.has("default") && (
+    <div class="article-benchmark-detail">
+      <slot />
+    </div>
+  )}
+  {note && <p class="article-note">{note}</p>}
+</aside>

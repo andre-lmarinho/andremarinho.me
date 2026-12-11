@@ -1,0 +1,31 @@
+---
+type Props = {
+  label?: string;
+  leftTitle?: string;
+  left: string;
+  rightTitle?: string;
+  right: string;
+};
+
+const {
+  label = "Comparison",
+  leftTitle = "Before",
+  left,
+  rightTitle = "After",
+  right,
+}: Props = Astro.props;
+---
+
+<aside class="article-card article-comparison">
+  <p class="article-eyebrow">{label}</p>
+  <div class="article-comparison-grid">
+    <div class="article-comparison-column" data-tone="before">
+      <p class="article-comparison-label">{leftTitle}</p>
+      <p class="article-comparison-body">{left}</p>
+    </div>
+    <div class="article-comparison-column" data-tone="after">
+      <p class="article-comparison-label">{rightTitle}</p>
+      <p class="article-comparison-body">{right}</p>
+    </div>
+  </div>
+</aside>
