@@ -1,6 +1,6 @@
 ---
 title: Engineering Skills
-description: Three open-source agent skills for technical SEO, search content, and web accessibility, built around evidence and repeatable checks.
+description: Open-source agent skills that check how search engines can access a site, whether its content supports its claims, and how people use its interface.
 date: 2026-10-16
 tags: AI agents, Developer tooling, Python, GitHub Actions, Accessibility, SEO
 link: https://github.com/andre-lmarinho/skills
@@ -25,7 +25,7 @@ The skills turn those principles into distinct workflows:
 - `search-content-review` checks whether a passage contributes useful information, supports its claims and remains accurate when read outside its surrounding page.
 - `web-accessibility` reviews complete interactions using applicable WCAG criteria, browser behavior and assistive technology when available.
 
-Each skill includes references for the parts of a review that need more detail. The current branch removed `engineering-docs` on November 22, 2026. The earlier [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) predates that change and contains the previous four-skill collection.
+Each skill includes references for the parts of a review that need more detail. Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
 
 ## Decisions
 

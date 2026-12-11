@@ -1,6 +1,6 @@
 ---
 title: Anvil
-description: A browser IDE where an AI agent edits a project and developers inspect, run, and reverse its changes in one workspace.
+description: A browser IDE where developers can inspect and run an AI agent's code changes, then undo a step if needed.
 date: 2026-05-22
 tags: TypeScript, WebSockets, Git, xterm.js
 alt: Anvil anonymised workspace and reconstructed homepage
@@ -12,7 +12,7 @@ The client needed a browser workspace where a developer could ask an agent to ch
 
 ## My role
 
-I led technical delivery on a three-person team, defined the architecture and stack, and reviewed the other developers' pull requests. I built the three-panel workspace and contributed to the sandbox infrastructure that connected the agent, project files, and running processes.
+I built the three-panel workspace and worked on the sandbox infrastructure that connected the agent, project files, and running processes. On the three-person team, I chose the architecture and stack and reviewed pull requests.
 
 ## Scope
 
