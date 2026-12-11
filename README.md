@@ -65,6 +65,7 @@ Projects — `src/content/projects/<slug>/index.md`:
 | `tags`           | string (`"a, b"`) or string array                         | no       |
 | `link`           | string                                                    | no       |
 | `alt`            | string                                                    | yes      |
+| `demo`           | object with `alt` and `caption` for the project figure   | no       |
 
 Keep each project's Markdown and cover together. Name the image `cover.webp`:
 
@@ -72,6 +73,7 @@ Keep each project's Markdown and cover together. Name the image `cover.webp`:
 src/content/projects/example/
   index.md
   cover.webp
+  demo.webp     # when index.md declares demo
 ```
 
 The folder name is the project slug. Describe the cover in `index.md`:
@@ -80,8 +82,12 @@ The folder name is the project slug. Describe the cover in `index.md`:
 alt: A description of the project cover
 ```
 
-Every project needs one cover image with an `alt` value. The site uses it on the
-project page and as the SEO image. Covers use a 1280:769 aspect ratio.
+Every project needs a 16:9 cover with an `alt` value. The site uses the cover
+for case study cards and social previews. Run `node scripts/project-covers.mjs`
+from the repository root to regenerate the illustrated covers.
+
+Use `demo.webp` for a separate project-page figure, such as a product screen
+or a close-up of one workflow. Set `demo.alt` and `demo.caption` in `index.md`.
 
 Tags accept either a comma-separated string (`"postgres, supabase"`) or an array.
 

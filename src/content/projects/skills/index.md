@@ -6,7 +6,7 @@ seoDescription: Open-source agent skills that check how search engines can acces
 date: 2026-10-16
 tags: AI agents, Developer tooling, Python, GitHub Actions, Accessibility, SEO
 link: https://github.com/andre-lmarinho/skills
-alt: Terminal card with the installation command and names of the three current skills
+alt: Engineering Skills cover diagram connecting an agent to SEO, content, and usability checks
 ---
 
 ## Context

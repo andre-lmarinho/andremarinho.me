@@ -25,13 +25,15 @@ const imageSizes = twoColumns
           class="content-row group flex h-full flex-col gap-4 rounded-md border border-border p-3"
         >
           {project.category === "case-study" && (
-            <div class="overflow-hidden rounded-md border border-border">
+            <div
+              class="overflow-hidden rounded-md border border-border"
+              style={`view-transition-name:project-cover-${project.slug}`}
+            >
               <Image
                 src={project.image.src}
                 alt=""
                 sizes={imageSizes}
-                style={`view-transition-name:project-image-${project.slug}`}
-                class="aspect-1280/769 w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
+                class="aspect-video w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
               />
             </div>
           )}

@@ -36,7 +36,10 @@ const content = vi.hoisted(() => {
       entry("other", { date: published, project: "other" }),
     ],
     projects: [
-      entry("turistar", { date: published }),
+      entry("turistar", {
+        date: published,
+        demo: { alt: "Demo image", caption: "Demo caption" },
+      }),
       entry("other", { date: published }),
       entry("skills", { date: published }),
       entry("draft", {}),
@@ -112,17 +115,18 @@ describe("project links", () => {
     );
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("/posts/related");
-    const cover = page.querySelector("main > article > section[aria-label]");
-    const image = cover?.querySelector("figure img");
-    expect(cover?.querySelectorAll("figure")).toHaveLength(1);
-    expect(page.querySelector("[data-carousel]")).toBeNull();
-    expect(image?.getAttribute("style")).toContain(
-      "view-transition-name:project-image-turistar",
+    const demo = page.querySelector("main > article > section[aria-label]");
+    const image = demo?.querySelector("figure img");
+    expect(demo?.querySelectorAll("figure")).toHaveLength(1);
+    expect(image?.getAttribute("alt")).toBe("Demo image");
+    expect(demo?.querySelector("figcaption")?.textContent?.trim()).toBe(
+      "Demo caption",
     );
+    expect(page.querySelector("[data-carousel]")).toBeNull();
     expect(page.querySelector("#product-presentation")).toBeNull();
   });
 
-  it("omits an empty related-notes section", async () => {
+  it("omits related notes and a demo when neither is provided", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(projectPage, {
       params: { slug: "skills" },
@@ -131,7 +135,7 @@ describe("project links", () => {
     expect(page.querySelector("#related-notes")).toBeNull();
     expect(
       page.querySelectorAll("main > article > section[aria-label] figure"),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(page.querySelector("[data-carousel]")).toBeNull();
   });
 });

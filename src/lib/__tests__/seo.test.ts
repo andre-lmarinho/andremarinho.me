@@ -102,6 +102,7 @@ it("uses the project cover for metadata and structured data", () => {
   const { image } = project;
   expect(projectMetadata(project).openGraph.image).toEqual({
     url: image.src.src,
+    type: "image/webp",
     width: image.src.width,
     height: image.src.height,
     alt: image.alt,

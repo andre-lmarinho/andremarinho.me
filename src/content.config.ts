@@ -44,6 +44,12 @@ const projects = defineCollection({
     link: z.string().optional(),
     category: z.enum(["case-study", "developer-tool"]).default("case-study"),
     alt: z.string().trim().min(1),
+    demo: z
+      .object({
+        alt: z.string().trim().min(1),
+        caption: z.string().trim().min(1),
+      })
+      .optional(),
   }),
 });
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vitest";
 import cover from "@/content/projects/turistar/cover.webp";
+import demo from "@/content/projects/turistar/demo.webp";
 import { getProject } from "../projects";
 
 vi.mock("astro:content", () => ({
@@ -15,6 +16,10 @@ vi.mock("astro:content", () => ({
         date: id === "draft" ? undefined : "2026-07-17",
         tags: [],
         alt: "Cover",
+        demo:
+          id === "turistar"
+            ? { alt: "Demo", caption: "Example screen" }
+            : undefined,
       },
     };
   },
@@ -36,6 +41,7 @@ it("allows draft previews during development", async () => {
 it("loads the project's cover image and both descriptions", async () => {
   expect(await getProject("turistar")).toMatchObject({
     image: { src: cover, alt: "Cover" },
+    demo: { src: demo, alt: "Demo", caption: "Example screen" },
     summary: "Example project.",
     seoDescription: "A longer description of the example project.",
   });

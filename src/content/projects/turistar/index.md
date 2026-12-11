@@ -5,7 +5,10 @@ seoDescription: An open-source trip planner I built and maintain, with shared it
 date: 2025-10-20
 tags: Next.js, Supabase, Event Sourcing, Leaflet, Playwright
 link: https://turistar.me/
-alt: Turistar application and historical marketing website
+alt: Turistar cover diagram showing a map route next to an itinerary
+demo:
+  alt: Four-day Rome itinerary alongside a map with the planned stops
+  caption: The Rome demo shows the itinerary and its stops on the same screen.
 ---
 
 ## Context

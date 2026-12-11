@@ -4,7 +4,10 @@ summary: An agent for Microsoft email and calendars with approval before changes
 seoDescription: An agent for Microsoft accounts that shows which actions it can take and asks for approval before sending email, scheduling, or deleting items.
 date: 2026-01-22
 tags: TypeScript, Node.js, MCP, Microsoft Graph, SSE
-alt: Kestrel anonymised application and reconstructed homepage
+alt: Kestrel cover diagram linking an action request to its permission and activity log
+demo:
+  alt: Kestrel permissions screen showing Auto, Ask, and Off policies
+  caption: The reconstructed permissions screen shows which Microsoft actions run automatically, require approval, or stay off.
 ---
 
 ## Context

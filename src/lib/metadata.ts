@@ -127,6 +127,7 @@ export function getProjectMetadata(project: Project): PageMetadata {
       url: `/projects/${slug}`,
       image: {
         url: project.image.src.src,
+        type: "image/webp",
         width: project.image.src.width,
         height: project.image.src.height,
         alt: project.image.alt,

@@ -3,21 +3,26 @@ import Image from "@/components/ui/ResponsiveImage.astro";
 import type { Project } from "@/lib/projects";
 
 type Props = { project: Project };
-const { project } = Astro.props;
+const { project }: Props = Astro.props;
+const { demo } = project;
 ---
 
-<section class="mt-8 sm:mt-10" aria-label={`${project.title} image`}>
-  <figure>
-    <Image
-      src={project.image.src}
-      alt={project.image.alt}
-      sizes="(min-width: 1024px) 704px, (min-width: 768px) 720px, calc(100vw - 48px)"
-      style={`view-transition-name:project-image-${project.slug}`}
-      class="block h-auto w-full rounded-md border border-border"
-      priority
-    />
-  </figure>
-</section>
+{demo && (
+  <section class="mt-8 sm:mt-10" aria-label={`${project.title} in practice`}>
+    <figure>
+      <Image
+        src={demo.src}
+        alt={demo.alt}
+        sizes="(min-width: 1024px) 704px, (min-width: 768px) 720px, calc(100vw - 48px)"
+        class="block h-auto w-full rounded-md border border-border"
+        priority
+      />
+      <figcaption class="mt-3 text-sm leading-relaxed text-muted">
+        {demo.caption}
+      </figcaption>
+    </figure>
+  </section>
+)}
 
 <style>
 figure {

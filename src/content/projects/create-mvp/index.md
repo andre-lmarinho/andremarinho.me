@@ -6,7 +6,7 @@ seoDescription: An open-source npm CLI I built to scaffold SaaS projects using t
 date: 2026-07-07
 tags: TypeScript, Turborepo, Next.js, tRPC, Prisma, Better Auth
 link: https://www.npmjs.com/package/@andre.marinho/create-mvp
-alt: create-mvp CLI showing the generated SaaS foundation
+alt: Create MVP cover diagram connecting the command line to an app, database, and authentication
 ---
 
 ```bash

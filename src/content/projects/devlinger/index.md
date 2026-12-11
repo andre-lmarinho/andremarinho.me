@@ -6,7 +6,7 @@ seoDescription: A Linux tray monitor I built in Go to find development servers a
 date: 2026-11-07
 tags: Go, Linux, Docker, D-Bus, Performance
 link: https://github.com/andre-lmarinho/dev.linger
-alt: Illustrated DevLinger cover showing local services, ports and Docker containers
+alt: Dev Linger cover diagram linking Linux tray entries to running processes
 ---
 
 ## Context

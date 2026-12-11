@@ -4,7 +4,10 @@ summary: A browser IDE for reviewing and running AI-written code.
 seoDescription: A browser IDE where developers can inspect and run an AI agent's code changes, then undo a step if needed.
 date: 2026-05-22
 tags: TypeScript, WebSockets, Git, xterm.js
-alt: Anvil anonymised workspace and reconstructed homepage
+alt: Anvil cover diagram connecting an agent, code workspace, and preview
+demo:
+  alt: Anvil workspace with the agent conversation next to a running browser preview
+  caption: "Anonymized reconstruction: the agent conversation stays in view while the developer checks the running app."
 ---
 
 ## Context
