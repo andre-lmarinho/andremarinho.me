@@ -80,8 +80,18 @@ The folder name is the project slug. Describe the cover in `index.md`:
 alt: A description of the project cover
 ```
 
-Every project needs one cover image with an `alt` value. The site uses it on the
-project page and as the SEO image. Covers use a 1280:769 aspect ratio.
+Every project needs a 16:9 cover with an `alt` value. The site uses the cover
+for case study cards and social previews. Run `node scripts/project-covers.mjs`
+from the repository root to regenerate the illustrated covers.
+
+For responsive product screenshots, keep the source next to `index.md` and
+reference it with a relative Markdown image:
+
+```markdown
+![A description of the screen](./demo.webp)
+
+_What this screen shows._
+```
 
 Tags accept either a comma-separated string (`"postgres, supabase"`) or an array.
 

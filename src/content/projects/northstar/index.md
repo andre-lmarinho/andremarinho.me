@@ -4,8 +4,12 @@ summary: A dashboard that links product usage to revenue and conversion.
 seoDescription: A product analytics dashboard that connects user behavior to revenue, conversion, and activation and shows how each result was measured.
 date: 2026-04-12
 tags: Next.js, ClickHouse, Data visualization, SVG
-alt: Northstar anonymised dashboard and reconstructed homepage
+alt: Northstar cover diagram linking a usage chart to revenue and conversion
 ---
+
+![Northstar overview with product metrics and charts](./demo.webp)
+
+_The reconstructed overview shows how Northstar presents product metrics. The numbers are demonstration data._
 
 ## Context
 

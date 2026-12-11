@@ -58,17 +58,6 @@ export function initBrowser() {
     stopPostFilters = initPostFilters();
   };
   document.addEventListener("astro:page-load", initPage, options);
-  document.addEventListener(
-    "astro:before-preparation",
-    (event) => {
-      if (
-        event.navigationType !== "traverse" &&
-        event.from.pathname !== event.to.pathname
-      )
-        window.scrollTo({ top: 0, behavior: "instant" });
-    },
-    options,
-  );
   document.addEventListener("astro:before-swap", cleanup, options);
   window.addEventListener(
     "pageshow",

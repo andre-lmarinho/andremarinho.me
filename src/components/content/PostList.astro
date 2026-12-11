@@ -34,8 +34,13 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
           )}
           <time
             datetime={post.date || undefined}
-            class="mt-2 block text-xs text-faint"
+            class="mt-2 flex items-center gap-1.5 text-xs text-faint"
           >
+            <Icon
+              name="calendar"
+              class="size-3.5 shrink-0"
+              aria-hidden="true"
+            />
             {post.date ? formatDate(post.date) : "Draft"}
           </time>
         </div>
