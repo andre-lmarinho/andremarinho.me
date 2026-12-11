@@ -1,7 +1,6 @@
 ---
 import portrait from "@/assets/images/me/andre-marinho.webp";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import PageTitle from "@/components/ui/PageTitle.astro";
 import Image from "@/components/ui/ResponsiveImage.astro";
 import Base from "@/layouts/Base.astro";
 import { aboutMetadata } from "@/lib/metadata";
@@ -11,7 +10,7 @@ import { profileJsonLd } from "@/lib/seo";
 <Base metadata={aboutMetadata}>
   <article class="page-container">
     <JsonLd data={profileJsonLd} />
-    <PageTitle>About</PageTitle>
+    <h1 class="page-heading">About</h1>
 
     <div class="mt-10 flex items-center gap-6 sm:gap-10">
       <p

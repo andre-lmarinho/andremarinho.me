@@ -6,10 +6,7 @@ type Props = { project: Project };
 const { project } = Astro.props;
 ---
 
-<section
-  class="project-images mt-8 sm:mt-10"
-  aria-label={`${project.title} image`}
->
+<section class="mt-8 sm:mt-10" aria-label={`${project.title} image`}>
   <figure>
     <Image
       src={project.image.src}
@@ -23,14 +20,6 @@ const { project } = Astro.props;
 </section>
 
 <style>
-.project-images {
-  --image-inset: max(
-    var(--page-gutter),
-    calc((100% - var(--page-width)) / 2 + var(--page-gutter))
-  );
-  padding-inline: var(--image-inset);
-}
-
 figure {
   margin: 0;
   min-width: 0;
