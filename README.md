@@ -6,7 +6,6 @@ Personal site, blog and portfolio of André Marinho.
 
 Built with Astro 7, TypeScript and Tailwind CSS 4. Astro content collections
 validate Markdown posts and project case studies. Pages use static output.
-Two API routes read and update post view counts.
 
 Selected projects: [Turistar](https://turistar.me/),
 [LawFlow](https://www.lawflowhub.com/) and
@@ -21,10 +20,8 @@ pnpm build  # generate the Vercel deployment artifact
 pnpm start  # static-only preview on :3100
 ```
 
-Use `pnpm dev` to verify the counters and local API. The static preview does not run `/api/views` endpoints.
-
 For static preview and Lighthouse, use trailing-slash routes, such as
-`/projects/turistar/`. Audits block analytics and view-counter requests.
+`/projects/turistar/`. Audits block analytics requests.
 
 `pnpm install` also sets up a pre-commit hook (husky) that runs `lint` and `typecheck`.
 

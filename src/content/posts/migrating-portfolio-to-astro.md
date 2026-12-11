@@ -28,7 +28,7 @@ That relationship drives the related-notes list at the end of each project. The 
 
 The main pages now render through Astro components and a shared layout. Posts, projects and their metadata are prepared during the build. The content pages remain prerendered, matching the public editorial surface they serve.
 
-A static page can still need a live service. View counters and telemetry have their own behavior, so I kept the distinction between delivering the article and updating information around it. The current site has a view-count API while the content pages remain prerendered. That API evolved after the migration.
+A static page can still need a live service. View counters and telemetry have their own behavior, so I kept the distinction between delivering the article and updating information around it. The site previously used a view-count API while the content pages remained prerendered. That API evolved after the migration.
 
 ## Preserve the ways a reader reaches the content
 
@@ -42,7 +42,7 @@ The [migration revision](https://github.com/andre-lmarinho/andremarinho.me/commi
 
 ## Keep the browser behavior that earns its cost
 
-I retained client navigation through Astro's `ClientRouter`. The browser also runs code for counters and page interactions. Calling the result a zero-JavaScript site would describe a different implementation.
+I retained client navigation through Astro's `ClientRouter`. The browser also runs code for page interactions. Calling the result a zero-JavaScript site would describe a different implementation.
 
 Client navigation changes how scripts need to behave. Loading another document can replace part of the page without restarting the browser environment. An interaction attached to an old element needs cleanup, and the new page needs initialization. Returning through the browser's back-forward cache adds another restoration path.
 
