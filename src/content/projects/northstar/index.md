@@ -1,6 +1,6 @@
 ---
 title: Northstar
-description: Product analytics that connects user behavior to revenue, conversion, and activation, with the comparison and context behind each result.
+description: A product analytics dashboard that connects user behavior to revenue, conversion, and activation and shows how each result was measured.
 date: 2026-04-12
 tags: Next.js, ClickHouse, Data visualization, SVG
 alt: Northstar anonymised dashboard and reconstructed homepage
@@ -16,7 +16,7 @@ The data model and dashboard had to carry the same definitions, so readers could
 
 ## My role
 
-On a three-person team, I defined the architecture and stack, led technical delivery, and reviewed pull requests. I designed and built the dashboard, and contributed to the backend and telemetry infrastructure with the other developers.
+I designed and built the dashboard and worked on the backend and telemetry ingestion with the other two developers. I also chose the architecture and stack and reviewed pull requests.
 
 ## Scope
 

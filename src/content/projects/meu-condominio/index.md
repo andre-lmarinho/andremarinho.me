@@ -1,6 +1,6 @@
 ---
 title: Meu condomínio
-description: A client project I am building to manage condominium cash and monthly fees with an auditable financial history.
+description: "In beta with more than 20 users: a client app for managing condominium finances and giving residents access to condominium information."
 date: 2026-11-07
 tags: Next.js, TypeScript, tRPC, Supabase, PostgreSQL, pgTAP
 alt: Illustrated financial ledger showing condominium transactions and their history
@@ -8,9 +8,9 @@ alt: Illustrated financial ledger showing condominium transactions and their his
 
 ## Context
 
-A condominium needs to know what came in, what went out, and which monthly fees are still outstanding. It also needs to explain a correction later, when the person looking at the balance was not the one who entered it.
+I built Meu condomínio for a client to track income, expenses, and monthly fees. It keeps a financial history so a manager can explain a correction even if someone else entered it.
 
-Meu condomínio brings cash movements, monthly fees, units, and transaction history into one application. I am building it for a client; the project is still in progress.
+The app is in beta with more than 20 users. We are testing what information residents can access, how easily they can find it, and which features they need. What we learn will guide what we build next.
 
 ## My role
 
@@ -67,6 +67,6 @@ Users only see condominiums where they are members. Row Level Security and compo
 
 I prefetched the main routes, ran their queries in parallel, and removed a repeated membership query from authenticated tRPC calls. I also waited for classifications before displaying the setup checklist, so it did not flash with incomplete data.
 
-In the recorded desktop browser comparison, the settings form became available **94% faster** on a return visit in the same session. The first visit also improved. The measurement checked when fields and the button were enabled; it did not measure the end of background revalidation. The browser's HTTP cache was not cleared.
+In a desktop browser comparison, the time until the settings form became usable fell by **94%** on a return visit in the same session. The measurement ended when the fields and button were enabled. The browser's HTTP cache was left intact.
 
-The application supports installation on mobile browsers, but installation and layout still need validation on physical devices; there is no offline support. Before real operation, recovery objectives, restore drills, and billing contention need further work. The cover is an illustration of the financial model, not a screenshot or real condominium data.
+The app supports installation from mobile browsers. Installation and layout on physical devices, recovery targets, restore drills, and billing under concurrent use remain open. The cover illustrates the financial model.

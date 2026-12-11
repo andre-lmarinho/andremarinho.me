@@ -1,6 +1,6 @@
 ---
 title: Kestrel
-description: An agent for Outlook email, calendars, files, notes, and messages, with visible permissions and approval for sensitive actions.
+description: An agent for Microsoft accounts that shows which actions it can take and asks for approval before sending email, scheduling, or deleting items.
 date: 2026-01-22
 tags: TypeScript, Node.js, MCP, Microsoft Graph, SSE
 alt: Kestrel anonymised application and reconstructed homepage
@@ -14,7 +14,7 @@ The client product brought work and personal Microsoft accounts into one convers
 
 ## My role
 
-I led technical delivery for the three-person team, chose the architecture and stack, and reviewed pull requests. I built the conversation and account-management interface, including tool-call cards, permissions, approvals, and the activity timeline. Backend and infrastructure implementation was shared with the team.
+I built the conversation and account screens, including tool calls, permissions, approvals, and the activity timeline. I chose the architecture and stack, reviewed pull requests, and worked on the backend and infrastructure with the other two developers.
 
 ## Scope
 
