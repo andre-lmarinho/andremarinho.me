@@ -122,11 +122,7 @@ html {
     width: 100%;
     max-width: var(--page-width);
     margin-inline: auto;
-    padding: 3rem var(--page-gutter);
-
-    @media (width >= 40rem) {
-      padding-block: 4rem;
-    }
+    padding-inline: var(--page-gutter);
   }
 
   .page-heading {

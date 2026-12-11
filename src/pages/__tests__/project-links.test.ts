@@ -110,8 +110,9 @@ describe("project links", () => {
     );
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("/posts/related");
-    const image = page.querySelector(".project-images img");
-    expect(page.querySelectorAll(".project-images figure")).toHaveLength(1);
+    const cover = page.querySelector("main > article > section[aria-label]");
+    const image = cover?.querySelector("figure img");
+    expect(cover?.querySelectorAll("figure")).toHaveLength(1);
     expect(page.querySelector("[data-carousel]")).toBeNull();
     expect(image?.getAttribute("style")).toContain(
       "view-transition-name:project-image-turistar",
@@ -126,7 +127,9 @@ describe("project links", () => {
     });
     const page = new JSDOM(html).window.document;
     expect(page.querySelector("#related-notes")).toBeNull();
-    expect(page.querySelectorAll(".project-images figure")).toHaveLength(1);
+    expect(
+      page.querySelectorAll("main > article > section[aria-label] figure"),
+    ).toHaveLength(1);
     expect(page.querySelector("[data-carousel]")).toBeNull();
   });
 });

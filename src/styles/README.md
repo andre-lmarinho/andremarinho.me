@@ -38,8 +38,9 @@ geometry. Links inside sentences remain inline so text wraps naturally.
 
 ## Pages and editorial content
 
-- `.page-container` supplies the shared inner-page width, gutters and vertical
-  spacing. Choose `article` or `section` from the content's semantics.
+- `Base.astro` sets vertical page padding. Use `.page-container` for content
+  width and side gutters. On detail pages, apply it once to the `article`
+  so the header, cover (when present), body and related items align.
 - `.page-heading` supplies the inner-page title typography; the home hero and
   404 display retain their distinct hierarchy.
 - `.page-description` supplies the introductory text style for home, post and
