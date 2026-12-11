@@ -6,10 +6,11 @@ date: 2026-06-15
 tags: Next.js, tRPC, Supabase, Asaas, Playwright
 link: https://www.lawflowhub.com/
 alt: LawFlow cover diagram showing leads progressing from proposals to acceptance
-demo:
-  alt: LawFlow pipeline showing contact cards at each stage of the sales process
-  caption: The sales pipeline shows where each contact stands. Contact names are masked.
 ---
+
+![LawFlow pipeline showing contact cards at each stage of the sales process](./demo.webp)
+
+_The sales pipeline shows where each contact stands. Contact names are masked._
 
 ## Context
 

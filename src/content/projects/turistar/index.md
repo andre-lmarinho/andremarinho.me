@@ -6,10 +6,11 @@ date: 2025-10-20
 tags: Next.js, Supabase, Event Sourcing, Leaflet, Playwright
 link: https://turistar.me/
 alt: Turistar cover diagram showing a map route next to an itinerary
-demo:
-  alt: Four-day Rome itinerary alongside a map with the planned stops
-  caption: The Rome demo shows the itinerary and its stops on the same screen.
 ---
+
+![Four-day Rome itinerary alongside a map with the planned stops](./demo.webp)
+
+_The Rome demo shows the itinerary and its stops on the same screen._
 
 ## Context
 

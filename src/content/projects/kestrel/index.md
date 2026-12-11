@@ -5,10 +5,11 @@ seoDescription: An agent for Microsoft accounts that shows which actions it can 
 date: 2026-01-22
 tags: TypeScript, Node.js, MCP, Microsoft Graph, SSE
 alt: Kestrel cover diagram linking an action request to its permission and activity log
-demo:
-  alt: Kestrel permissions screen showing Auto, Ask, and Off policies
-  caption: The reconstructed permissions screen shows which Microsoft actions run automatically, require approval, or stay off.
 ---
+
+![Kestrel permissions screen showing Auto, Ask, and Off policies](./demo.webp)
+
+_The reconstructed permissions screen shows which Microsoft actions run automatically, require approval, or stay off._
 
 ## Context
 

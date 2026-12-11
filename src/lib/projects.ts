@@ -1,6 +1,7 @@
 import { type CollectionEntry, getCollection, getEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
 import { isPublished } from "./content";
+import { siteUrl } from "./site";
 
 export type Project = {
   slug: string;
@@ -11,7 +12,6 @@ export type Project = {
   tags: string[];
   category: CollectionEntry<"projects">["data"]["category"];
   image: { src: ImageMetadata; alt: string };
-  demo?: { src: ImageMetadata; alt: string; caption: string };
   link: string;
   body: string;
 };
@@ -20,16 +20,42 @@ const covers = import.meta.glob<ImageMetadata>(
   "/src/content/projects/*/cover.webp",
   { eager: true, import: "default" },
 );
-const demos = import.meta.glob<ImageMetadata>(
-  "/src/content/projects/*/demo.webp",
-  { eager: true, import: "default" },
+const contentImages = import.meta.glob<ImageMetadata>(
+  [
+    "/src/content/projects/*/*.{avif,jpeg,jpg,png,webp}",
+    "!/src/content/projects/*/cover.webp",
+  ],
+  { import: "default" },
 );
 
-function toProject({ id, data, body }: CollectionEntry<"projects">): Project {
-  const demo = demos[`/src/content/projects/${id}/demo.webp`];
-  if (data.demo && !demo)
-    throw new Error(`Missing demo.webp for project: ${id}`);
+export async function getProjectImages(slug: string) {
+  const directory = `/src/content/projects/${slug}/`;
+  return Object.fromEntries(
+    await Promise.all(
+      Object.entries(contentImages)
+        .filter(([path]) => path.startsWith(directory))
+        .map(async ([path, load]) => [
+          `./${path.slice(directory.length)}`,
+          await load(),
+        ]),
+    ),
+  );
+}
 
+export async function getProjectMarkdown(project: Project) {
+  const images = await getProjectImages(project.slug);
+  return project.body
+    .trim()
+    .replace(
+      /(!\[[^\]\n]*\]\()(\.\/[^\s)]+)(\))/g,
+      (image, before: string, path: string, after: string) =>
+        images[path]
+          ? `${before}${new URL(images[path].src, siteUrl)}${after}`
+          : image,
+    );
+}
+
+function toProject({ id, data, body }: CollectionEntry<"projects">): Project {
   return {
     slug: id,
     title: data.title,
@@ -42,7 +68,6 @@ function toProject({ id, data, body }: CollectionEntry<"projects">): Project {
       src: covers[`/src/content/projects/${id}/cover.webp`],
       alt: data.alt,
     },
-    demo: data.demo ? { src: demo, ...data.demo } : undefined,
     link: data.link ?? "",
     body: body ?? "",
   };

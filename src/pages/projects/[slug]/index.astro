@@ -1,14 +1,13 @@
 ---
 import Markdown from "@/components/content/Markdown.astro";
 import PostList from "@/components/content/PostList.astro";
-import ProjectImage from "@/components/content/ProjectImage.astro";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import Base from "@/layouts/Base.astro";
 import { formatDate } from "@/lib/content";
 import { getProjectMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
-import { getProject, getProjects } from "@/lib/projects";
+import { getProject, getProjectImages, getProjects } from "@/lib/projects";
 import { breadcrumbJsonLd, projectJsonLd } from "@/lib/seo";
 
 export async function getStaticPaths() {
@@ -22,6 +21,7 @@ const project = await getProject(slug);
 if (!project) throw new Error(`Unknown project: ${slug}`);
 const metadata = getProjectMetadata(project);
 const posts = (await getPosts()).filter((post) => post.project === slug);
+const images = await getProjectImages(slug);
 ---
 
 <Base metadata={metadata}>
@@ -69,9 +69,7 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
       </div>
     </header>
 
-    <ProjectImage project={project} />
-
-    <Markdown content={project.body} />
+    <Markdown content={project.body} images={images} />
     {posts.length > 0 ? (
       <aside
         aria-labelledby="related-notes"

@@ -5,10 +5,11 @@ seoDescription: A product analytics dashboard that connects user behavior to rev
 date: 2026-04-12
 tags: Next.js, ClickHouse, Data visualization, SVG
 alt: Northstar cover diagram linking a usage chart to revenue and conversion
-demo:
-  alt: Northstar overview with product metrics and charts
-  caption: The reconstructed overview shows how Northstar presents product metrics. The numbers are demonstration data.
 ---
+
+![Northstar overview with product metrics and charts](./demo.webp)
+
+_The reconstructed overview shows how Northstar presents product metrics. The numbers are demonstration data._
 
 ## Context
 

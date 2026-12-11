@@ -36,10 +36,14 @@ const content = vi.hoisted(() => {
       entry("other", { date: published, project: "other" }),
     ],
     projects: [
-      entry("turistar", {
-        date: published,
-        demo: { alt: "Demo image", caption: "Demo caption" },
-      }),
+      {
+        ...entry("turistar", { date: published }),
+        body: [
+          "## Context",
+          "![Demo image](./demo.webp)",
+          "_Demo caption_",
+        ].join("\n\n"),
+      },
       entry("other", { date: published }),
       entry("skills", { date: published }),
       entry("draft", {}),
@@ -115,11 +119,10 @@ describe("project links", () => {
     );
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute("href")).toBe("/posts/related");
-    const demo = page.querySelector("main > article > section[aria-label]");
-    const image = demo?.querySelector("figure img");
-    expect(demo?.querySelectorAll("figure")).toHaveLength(1);
+    const image = page.querySelector("article .prose picture img");
     expect(image?.getAttribute("alt")).toBe("Demo image");
-    expect(demo?.querySelector("figcaption")?.textContent?.trim()).toBe(
+    expect(image?.getAttribute("srcset")).toContain("720w");
+    expect(page.querySelector("article .prose em")?.textContent).toBe(
       "Demo caption",
     );
     expect(page.querySelector("[data-carousel]")).toBeNull();
@@ -133,9 +136,7 @@ describe("project links", () => {
     });
     const page = new JSDOM(html).window.document;
     expect(page.querySelector("#related-notes")).toBeNull();
-    expect(
-      page.querySelectorAll("main > article > section[aria-label] figure"),
-    ).toHaveLength(0);
+    expect(page.querySelectorAll("article .prose img")).toHaveLength(0);
     expect(page.querySelector("[data-carousel]")).toBeNull();
   });
 });

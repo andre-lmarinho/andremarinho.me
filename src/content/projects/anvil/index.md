@@ -5,10 +5,11 @@ seoDescription: A browser IDE where developers can inspect and run an AI agent's
 date: 2026-05-22
 tags: TypeScript, WebSockets, Git, xterm.js
 alt: Anvil cover diagram connecting an agent, code workspace, and preview
-demo:
-  alt: Anvil workspace with the agent conversation next to a running browser preview
-  caption: "Anonymized reconstruction: the agent conversation stays in view while the developer checks the running app."
 ---
+
+![Anvil workspace with the agent conversation next to a running browser preview](./demo.webp)
+
+_Anonymized reconstruction: the agent conversation stays in view while the developer checks the running app._
 
 ## Context
 

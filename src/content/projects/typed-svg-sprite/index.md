@@ -7,10 +7,11 @@ date: 2026-08-18
 tags: TypeScript, React, SVG, Code generation, Vite, Performance
 link: https://github.com/andre-lmarinho/typed-svg-sprite
 alt: Typed SVG Sprite cover diagram connecting SVG sources to typed React icons
-demo:
-  alt: Typed SVG Sprite showcase with an icon grid and display controls
-  caption: The showcase renders the generated icons and lets developers check their appearance.
 ---
+
+![Typed SVG Sprite showcase with an icon grid and display controls](./demo.webp)
+
+_The showcase renders the generated icons and lets developers check their appearance._
 
 ## Context
 
