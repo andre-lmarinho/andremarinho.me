@@ -22,13 +22,13 @@ const { posts, titleAs = "h3" } = Astro.props;
         />
         <time
           datetime={post.date || undefined}
-          class="text-xs leading-5 text-muted sm:-order-1 sm:mr-2 sm:w-14 sm:shrink-0 sm:self-start sm:leading-6"
+          class="font-mono text-xs leading-5 text-muted sm:-order-1 sm:mr-2 sm:w-14 sm:shrink-0 sm:self-start sm:leading-6"
         >
           {post.date ? formatShortDate(post.date) : "Draft"}
         </time>
         <span
           title="Post views"
-          class="ml-auto shrink-0 text-xs text-faint tabular-nums"
+          class="ml-auto shrink-0 font-mono text-xs text-faint tabular-nums"
           data-post-counter={post.slug}
         ></span>
       </a>

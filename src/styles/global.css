@@ -11,16 +11,16 @@
   --color-foreground: light-dark(#0f172a, #e2e8f0);
   --color-accent: light-dark(#166534, #22c55e);
   --color-warning: light-dark(#b45309, #f59e0b);
-  --font-body: var(--font-jetbrains-mono), ui-monospace, monospace;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-mono:
+    "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
 }
 
 :root {
   color-scheme: light dark;
   --page-width: 48rem;
   --page-gutter: 1.5rem;
-  --font-archivo: "Archivo", "Archivo Fallback";
-  --font-jetbrains-mono: "JetBrains Mono", "JetBrains Mono Fallback";
 }
 
 @media (width >= 64rem) {
@@ -256,7 +256,7 @@ html {
     border-radius: 0.25rem;
     background: var(--color-surface-2);
     padding: 0.15em 0.4em;
-    font-family: var(--font-body);
+    font-family: var(--font-mono);
     font-size: 0.875em;
   }
 
@@ -311,6 +311,14 @@ html {
     margin-top: 2rem;
   }
 
+  .article-eyebrow,
+  .article-benchmark-value,
+  .article-figure-bar,
+  .article-figure-caption > span:last-child,
+  .article-source-meta {
+    font-family: var(--font-mono);
+  }
+
   .article-eyebrow {
     display: block;
     color: var(--color-muted);
@@ -341,7 +349,6 @@ html {
 
   .article-benchmark-value {
     margin-top: 0.25rem;
-    font-family: var(--font-display);
     font-size: 1.75rem;
     font-weight: 600;
     letter-spacing: -0.02em;

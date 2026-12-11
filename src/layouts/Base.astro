@@ -1,7 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
-import archivo from "@/assets/fonts/Archivo-latin.woff2?url";
-import jetBrainsMono from "@/assets/fonts/JetBrainsMono-latin.woff2?url";
+import instrumentSans from "@/assets/fonts/InstrumentSans-latin.woff2?url";
 import Analytics from "@/components/layout/Analytics.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
@@ -117,10 +116,9 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
       type="image/png"
     >
     <meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
-    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
     <link
       rel="preload"
-      href={jetBrainsMono}
+      href={instrumentSans}
       as="font"
       type="font/woff2"
       crossorigin

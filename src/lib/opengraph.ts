@@ -15,11 +15,12 @@ export async function createOpenGraphImage({
   description?: string;
   path?: string;
 }) {
-  const [archivo, archivoSemiBold, jetBrainsMono] = await Promise.all([
-    readFile(join(fontDir, "Archivo-Regular.ttf")),
-    readFile(join(fontDir, "Archivo-SemiBold.ttf")),
-    readFile(join(fontDir, "JetBrainsMono-Regular.ttf")),
-  ]);
+  const [instrumentSans, instrumentSansSemiBold, jetBrainsMono] =
+    await Promise.all([
+      readFile(join(fontDir, "InstrumentSans-Regular.ttf")),
+      readFile(join(fontDir, "InstrumentSans-SemiBold.ttf")),
+      readFile(join(fontDir, "JetBrainsMono-Regular.ttf")),
+    ]);
 
   const card = {
     type: "div",
@@ -32,7 +33,7 @@ export async function createOpenGraphImage({
         flexDirection: "column",
         justifyContent: "flex-end",
         backgroundColor: "#070a11",
-        fontFamily: "Archivo",
+        fontFamily: "Instrument Sans",
         padding: 72,
       },
       children: [
@@ -112,10 +113,15 @@ export async function createOpenGraphImage({
   const svg = await satori(card as Parameters<typeof satori>[0], {
     ...size,
     fonts: [
-      { name: "Archivo", data: archivo, style: "normal", weight: 400 },
       {
-        name: "Archivo",
-        data: archivoSemiBold,
+        name: "Instrument Sans",
+        data: instrumentSans,
+        style: "normal",
+        weight: 400,
+      },
+      {
+        name: "Instrument Sans",
+        data: instrumentSansSemiBold,
         style: "normal",
         weight: 600,
       },
