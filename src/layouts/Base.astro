@@ -10,14 +10,18 @@ import { absoluteUrl, siteName } from "@/lib/site";
 import "@/styles/global.css";
 
 type Props = { metadata: PageMetadata };
-const { metadata } = Astro.props;
+const { metadata }: Props = Astro.props;
 const social = metadata.openGraph;
 const image = absoluteUrl(social.image.url);
 const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
-<html lang="en" class="h-full antialiased" transition:animate="none">
+<html
+  lang="en"
+  class="h-full scroll-pb-15 antialiased"
+  transition:animate="none"
+>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -144,6 +148,10 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
       <slot />
     </main>
     <Footer />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-15 mask-[linear-gradient(to_top,black_50%,transparent)] bg-linear-to-t from-bg to-transparent backdrop-blur-[5px]"
+    ></div>
     <script>
     import { initBrowser } from "@/scripts/browser";
 
