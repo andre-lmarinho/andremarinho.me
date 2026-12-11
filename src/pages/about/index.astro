@@ -8,17 +8,39 @@ import { profileJsonLd } from "@/lib/seo";
 ---
 
 <Base metadata={aboutMetadata}>
-  <article class="page-container">
-    <JsonLd data={profileJsonLd} />
+  <JsonLd data={profileJsonLd} />
+
+  <section class="page-container">
     <h1 class="page-heading">About</h1>
 
-    <div class="mt-10 flex items-center gap-6 sm:gap-10">
-      <p
-        class="min-w-0 flex-1 font-display text-xl font-medium leading-snug tracking-tight text-pretty sm:text-3xl"
-      >
-        I’m André, a full-stack engineer with a background in business
-        operations and data.
-      </p>
+    <div class="mt-3 flex items-start gap-6">
+      <div class="flex flex-col gap-4">
+        <p>
+          I'm André, a full-stack engineer with a background in business
+          operations and data.
+        </p>
+
+        <p>
+          My first technical project came about when I noticed my manager
+          spending two hours a day copying numbers into Excel. I learned how to
+          connect the spreadsheet directly to the company's database and
+          automated the process. I wrote more about that experience in
+          {" "}<a href="/posts/before-i-called-it-code"
+            >I Was Building Software Before I Called It Code</a
+          >.
+        </p>
+
+        <p>
+          Alongside client work, I maintain {" "}
+          <a href="/projects/turistar">Turistar</a>, an open-source
+          collaborative trip planner.
+        </p>
+
+        <p>
+          Outside work, I spend time at the beach, read, run, lift weights, and
+          play classical guitar. I'm also learning to juggle.
+        </p>
+      </div>
       <Image
         src={portrait}
         alt="André Marinho smiling"
@@ -27,133 +49,59 @@ import { profileJsonLd } from "@/lib/seo";
         priority
       />
     </div>
+  </section>
 
-    <section aria-labelledby="context" class="prose">
-      <h2 id="context">A little context</h2>
-      <p>
-        I live in Salvador, Brazil, and have been building websites and web
-        applications professionally since 2020. Before that, I worked in
-        business operations, data, and consulting.
-      </p>
-      <p>
-        I work with TypeScript, React, Next.js, Node.js, and PostgreSQL, from
-        interfaces and APIs to data models, tests, and deployment. I draw on my
-        experience in operations and consulting to understand what a client
-        needs, what a solution should achieve, and which technical work is worth
-        doing.
-      </p>
-      <p>
-        Alongside client work, I build and maintain open-source projects like{" "}
-        <a href="/projects/turistar">Turistar</a>, a collaborative trip planner.
-        This site is where I keep my{" "}
-        <a href="/projects">projects</a>{" "}and{" "}
-        <a href="/posts">write about what I’m learning</a>.
-      </p>
-    </section>
-
-    <section aria-labelledby="experience" class="mt-10 sm:mt-12">
-      <h2 class="section-heading" id="experience">What I’ve been working on</h2>
-      <ol class="mt-4 flex flex-col">
-        <li
-          class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+  <section aria-labelledby="experience" class="page-container mt-10 sm:mt-12">
+    <h2 class="section-heading" id="experience">Experience</h2>
+    <ol class="mt-4 flex flex-col">
+      <li
+        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      >
+        <h3 class="text-base font-medium leading-6 sm:col-start-2">
+          Full Stack Engineer · Independent Contractor
+        </h3>
+        <p
+          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
         >
-          <h3 class="text-base font-medium leading-6 sm:col-start-2">
-            Full Stack Engineer · Freelance
-          </h3>
-          <p
-            class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-          >
-            2023 – now
-          </p>
-          <p class="text-sm leading-relaxed text-muted sm:col-start-2">
-            Building full-stack products for clients, from architecture to
-            deployment, independently and with teams.
-          </p>
-        </li>
-        <li
-          class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+          2023 – now
+        </p>
+      </li>
+      <li
+        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      >
+        <h3 class="text-base font-medium leading-6 sm:col-start-2">
+          Web Developer · Duonorth Studio
+        </h3>
+        <p
+          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
         >
-          <h3 class="text-base font-medium leading-6 sm:col-start-2">
-            Web Developer · Duonorth Studio
-          </h3>
-          <p
-            class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-          >
-            2020 – 2023
-          </p>
-          <p class="text-sm leading-relaxed text-muted sm:col-start-2">
-            Built websites, ecommerce stores, and custom integrations, working
-            directly with clients from brief to launch.
-          </p>
-        </li>
-        <li
-          class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+          2020 – 2023
+        </p>
+      </li>
+      <li
+        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      >
+        <h3 class="text-base font-medium leading-6 sm:col-start-2">
+          Business Consultant · Duonorth Studio
+        </h3>
+        <p
+          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
         >
-          <h3 class="text-base font-medium leading-6 sm:col-start-2">
-            Business Consultant · Duonorth Studio
-          </h3>
-          <p
-            class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-          >
-            2017 – 2020
-          </p>
-          <p class="text-sm leading-relaxed text-muted sm:col-start-2">
-            Founded a business, marketing, and BI consultancy, building
-            dashboards and automations.
-          </p>
-        </li>
-        <li
-          class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+          2017 – 2020
+        </p>
+      </li>
+      <li
+        class="grid items-start gap-x-6 gap-y-1 py-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
+      >
+        <h3 class="text-base font-medium leading-6 sm:col-start-2">
+          Logistics Supervisor · Grupo Hemocat
+        </h3>
+        <p
+          class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
         >
-          <h3 class="text-base font-medium leading-6 sm:col-start-2">
-            Logistics Supervisor · Grupo Hemocat
-          </h3>
-          <p
-            class="text-xs leading-5 text-muted sm:col-start-1 sm:row-start-1 sm:leading-6"
-          >
-            2015 – 2017
-          </p>
-          <p class="text-sm leading-relaxed text-muted sm:col-start-2">
-            Led 16 people across three logistics bases and built Power BI
-            dashboards for stock and purchasing decisions.
-          </p>
-        </li>
-      </ol>
-    </section>
-
-    <section aria-labelledby="history" class="prose">
-      <h2 id="history">How I got here</h2>
-      <p>
-        At Hemocat, my manager spent about two hours a day copying numbers from
-        the company’s system into a financial planning spreadsheet. I asked if I
-        could try automating it. That became my first technical project:
-        learning how the database worked and connecting it directly to Excel so
-        she no longer had to copy the numbers by hand.
-      </p>
-      <p>
-        In logistics, I worked on stock availability and the data behind the
-        dashboards. Later, consulting brought me into websites and integrations
-        with clients’ existing tools. From 2020, Duonorth combined that work
-        with marketing and business consulting. I implemented technical
-        solutions and worked with specialists where needed. In July 2023,
-        software product development became my main occupation.
-      </p>
-      <p>
-        I still spend time understanding how people work before deciding how the
-        software should work. I wrote more about that path in{" "}
-        <a href="/posts/before-i-called-it-code"
-          >I Was Building Software Before I Called It Code</a
-        >.
-      </p>
-    </section>
-
-    <section aria-labelledby="off-screen" class="prose">
-      <h2 id="off-screen">Away from the screen</h2>
-      <p>
-        I go to the beach regularly, read a lot, run, lift weights, and play
-        classical guitar. I’m also learning to juggle, though I’m still a
-        beginner.
-      </p>
-    </section>
-  </article>
+          2015 – 2017
+        </p>
+      </li>
+    </ol>
+  </section>
 </Base>

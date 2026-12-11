@@ -64,7 +64,7 @@ export const homeMetadata = pageMetadata(
 );
 export const aboutMetadata = pageMetadata(
   `About - ${siteName}`,
-  "Software engineer in Salvador, Brazil. My path from business operations and data to full-stack development, current work, and life outside code.",
+  "About André Marinho, a software engineer in Salvador, Brazil, with a background in business operations, data, and consulting.",
   "/about",
   "About André Marinho",
   "profile",
