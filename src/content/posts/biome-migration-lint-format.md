@@ -191,6 +191,7 @@ On August 11, 2026, I compared the configurations using worktrees from before an
 I ran five iterations, cleared caches between rounds, and recorded the best time for each operation.
 
 :::benchmark{label="Benchmark / Turistar" before="6.50 s" after="0.99 s" before-label="ESLint + Prettier" after-label="Biome" note="Combined lint and format gate · best of five runs · August 11, 2026 · file scopes close but not identical · 416–425 files"}
+
 | Check        | Before |  After | Speedup |
 | ------------ | -----: | -----: | ------: |
 | Lint         | 2.21 s | 0.19 s |   11.4× |
