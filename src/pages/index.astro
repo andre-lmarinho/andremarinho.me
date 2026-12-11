@@ -8,12 +8,17 @@ import { getPosts } from "@/lib/posts";
 import { getProject } from "@/lib/projects";
 import { jobTitle, socials } from "@/lib/site";
 
-const FEATURED = ["anvil", "lawflow", "northstar"];
+const FEATURED = ["anvil", "lawflow", "northstar", "turistar"];
+const FEATURED_TOOLS = ["devlinger", "skills", "create-mvp"];
 
-const projects = (await Promise.all(FEATURED.map(getProject))).filter(
-  (project) => project !== null,
-);
-const posts = (await getPosts()).slice(0, 3);
+const [featuredProjects, featuredTools, latestPosts] = await Promise.all([
+  Promise.all(FEATURED.map(getProject)),
+  Promise.all(FEATURED_TOOLS.map(getProject)),
+  getPosts(),
+]);
+const projects = featuredProjects.filter((project) => project !== null);
+const tools = featuredTools.filter((project) => project !== null);
+const posts = latestPosts.slice(0, 3);
 ---
 
 <Base metadata={homeMetadata}>
@@ -70,11 +75,16 @@ const posts = (await getPosts()).slice(0, 3);
     <ProjectList projects={projects} />
   </section>
 
-  <section id="writing" class="page-container">
+  <section id="writing" class="page-container pb-20 md:pb-28">
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
       <h2 class="section-heading">Writing</h2>
       <a href="/posts" class="action-link text-link text-xs">All posts</a>
     </div>
     <PostList posts={posts} />
+  </section>
+
+  <section id="developer-tools" class="page-container">
+    <h2 class="section-heading">Developer tools</h2>
+    <ProjectList projects={tools} />
   </section>
 </Base>

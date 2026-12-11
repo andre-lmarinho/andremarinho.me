@@ -1,6 +1,8 @@
 ---
-title: create-mvp
-description: An open-source npm CLI I built to scaffold SaaS projects using the same foundation I use in production.
+title: Create MVP
+category: developer-tool
+summary: A CLI for scaffolding SaaS projects.
+seoDescription: An open-source npm CLI I built to scaffold SaaS projects using the same foundation I use in production.
 date: 2026-07-07
 tags: TypeScript, Turborepo, Next.js, tRPC, Prisma, Better Auth
 link: https://www.npmjs.com/package/@andre.marinho/create-mvp

@@ -1,6 +1,7 @@
 ---
-title: Meu condomínio
-description: "In beta with more than 20 users: a client app for managing condominium finances and giving residents access to condominium information."
+title: Meu Condomínio
+summary: An app for condo finances and resident access.
+seoDescription: "In beta with more than 20 users: a client app for managing condominium finances and giving residents access to condominium information."
 date: 2026-11-07
 tags: Next.js, TypeScript, tRPC, Supabase, PostgreSQL, pgTAP
 alt: Illustrated financial ledger showing condominium transactions and their history

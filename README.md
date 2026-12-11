@@ -55,14 +55,16 @@ Posts — `src/content/posts/*.md`:
 
 Projects — `src/content/projects/<slug>/index.md`:
 
-| Field         | Type                                 | Required |
-| ------------- | ------------------------------------ | -------- |
-| `title`       | string                               | yes      |
-| `description` | string                               | yes      |
-| `date`        | `YYYY-MM-DD` string or date          | no       |
-| `tags`        | string (`"a, b"`) or string array    | no       |
-| `link`        | string                               | no       |
-| `alt`         | string                               | yes      |
+| Field            | Type                                                      | Required |
+| ---------------- | --------------------------------------------------------- | -------- |
+| `title`          | string                                                    | yes      |
+| `summary`        | string (short description for project cards)              | yes      |
+| `seoDescription` | string (longer description for metadata and text exports) | yes      |
+| `category`       | `case-study` (default) or `developer-tool`                 | no       |
+| `date`           | `YYYY-MM-DD` string or date                               | no       |
+| `tags`           | string (`"a, b"`) or string array                         | no       |
+| `link`           | string                                                    | no       |
+| `alt`            | string                                                    | yes      |
 
 Keep each project's Markdown and cover together. Name the image `cover.webp`:
 

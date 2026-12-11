@@ -10,7 +10,8 @@ vi.mock("astro:content", () => ({
       id,
       data: {
         title: id,
-        description: "Example project.",
+        summary: "Example project.",
+        seoDescription: "A longer description of the example project.",
         date: id === "draft" ? undefined : "2026-07-17",
         tags: [],
         alt: "Cover",
@@ -32,10 +33,11 @@ it("allows draft previews during development", async () => {
   expect((await getProject("draft"))?.date).toBe("");
 });
 
-it("loads the project's cover image and description", async () => {
-  expect((await getProject("turistar"))?.image).toEqual({
-    src: cover,
-    alt: "Cover",
+it("loads the project's cover image and both descriptions", async () => {
+  expect(await getProject("turistar")).toMatchObject({
+    image: { src: cover, alt: "Cover" },
+    summary: "Example project.",
+    seoDescription: "A longer description of the example project.",
   });
 });
 

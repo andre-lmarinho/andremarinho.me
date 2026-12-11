@@ -1,6 +1,8 @@
 ---
 title: Engineering Skills
-description: Open-source agent skills that check how search engines can access a site, whether its content supports its claims, and how people use its interface.
+category: developer-tool
+summary: Agent skills for checking SEO, content, and usability.
+seoDescription: Open-source agent skills that check how search engines can access a site, whether its content supports its claims, and how people use its interface.
 date: 2026-10-16
 tags: AI agents, Developer tooling, Python, GitHub Actions, Accessibility, SEO
 link: https://github.com/andre-lmarinho/skills

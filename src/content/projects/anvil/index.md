@@ -1,6 +1,7 @@
 ---
 title: Anvil
-description: A browser IDE where developers can inspect and run an AI agent's code changes, then undo a step if needed.
+summary: A browser IDE for reviewing and running AI-written code.
+seoDescription: A browser IDE where developers can inspect and run an AI agent's code changes, then undo a step if needed.
 date: 2026-05-22
 tags: TypeScript, WebSockets, Git, xterm.js
 alt: Anvil anonymised workspace and reconstructed homepage

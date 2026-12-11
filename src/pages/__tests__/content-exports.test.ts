@@ -13,21 +13,33 @@ import {
 const content = vi.hoisted(() => {
   const body =
     "## Decision\n\nA [reference](/about).\n\n```ts\nconst value = 1;\n```";
-  const entry = (date: string) => ({
+  const entry = (date: string, data: Record<string, string>) => ({
     id: "published",
     body,
     data: {
       title: "Example",
-      description: "A technical decision.",
       date,
       tags: [],
-      alt: "Project cover",
+      ...data,
     },
   });
+  const post = { description: "A note about a technical decision." };
+  const project = {
+    summary: "A brief card summary.",
+    seoDescription: "A longer description of the project's goals and results.",
+    alt: "Project cover",
+  };
   return {
     body,
-    posts: [entry("2026-07-17"), { ...entry(""), id: "draft" }],
-    projects: [entry("2026-07-17"), { ...entry(""), id: "draft" }],
+    posts: [entry("2026-07-17", post), { ...entry("", post), id: "draft" }],
+    projects: [
+      entry("2026-07-17", project),
+      { ...entry("", project), id: "draft" },
+    ],
+    descriptions: {
+      posts: post.description,
+      projects: project.seoDescription,
+    },
   };
 });
 
@@ -73,7 +85,9 @@ it.each([
       `<${siteUrl}/llms.txt>; rel="describedby"`,
     );
     const text = await response.text();
-    expect(text).toMatch(/^# Example\n\n> A technical decision\./);
+    expect(
+      text.startsWith(`# Example\n\n> ${content.descriptions[section]}\n\n`),
+    ).toBe(true);
     expect(text).toContain(`[${siteName}](${siteUrl}/about)`);
     expect(text).toContain("Published: 2026-07-17");
     expect(text).toContain(content.body);
@@ -102,8 +116,16 @@ it("exports the public overview and complete published bodies without drafts", a
   expect(text).toContain(`By [${siteName}](${siteUrl}/about)`);
   expect(text).toContain("Published: 2026-07-17");
   expect(text).not.toContain("Draft");
-  for (const section of ["projects", "posts"]) {
-    expect(text).toContain(`Source: ${siteUrl}/${section}/published`);
+  for (const [section, description] of Object.entries(content.descriptions)) {
+    const document = text
+      .split("\n\n---\n\n")
+      .find((part) =>
+        part.includes(`\nSource: ${siteUrl}/${section}/published\n`),
+      );
+    expect(
+      document?.startsWith(`# Example\n\n> ${description}\n\n`),
+      section,
+    ).toBe(true);
   }
   expect(text.split(content.body)).toHaveLength(3);
 });

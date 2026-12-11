@@ -5,9 +5,11 @@ import { isPublished } from "./content";
 export type Project = {
   slug: string;
   title: string;
-  description: string;
+  summary: string;
+  seoDescription: string;
   date: string;
   tags: string[];
+  category: CollectionEntry<"projects">["data"]["category"];
   image: { src: ImageMetadata; alt: string };
   link: string;
   body: string;
@@ -22,9 +24,11 @@ function toProject({ id, data, body }: CollectionEntry<"projects">): Project {
   return {
     slug: id,
     title: data.title,
-    description: data.description,
+    summary: data.summary,
+    seoDescription: data.seoDescription,
     date: data.date ?? "",
     tags: data.tags,
+    category: data.category,
     image: {
       src: covers[`/src/content/projects/${id}/cover.webp`],
       alt: data.alt,

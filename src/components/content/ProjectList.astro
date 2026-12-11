@@ -1,45 +1,96 @@
 ---
 import MorphTitle from "@/components/motion/MorphTitle.astro";
+import Icon from "@/components/ui/Icon.astro";
 import Image from "@/components/ui/ResponsiveImage.astro";
 import type { Project } from "@/lib/projects";
 
 type Props = { projects: Project[]; titleAs?: "h2" | "h3" };
-const { projects, titleAs = "h3" } = Astro.props;
+const { projects, titleAs = "h3" }: Props = Astro.props;
+const twoColumns =
+  projects.length > 1 &&
+  projects.every((project) => project.category === "case-study");
+const imageSizes = twoColumns
+  ? "(min-width: 64rem) 18.875rem, (min-width: 48rem) 19.375rem, (min-width: 40rem) calc(50vw - 4.625rem), calc(100vw - 5.625rem)"
+  : "(min-width: 64rem) 41.375rem, (min-width: 48rem) 42.375rem, calc(100vw - 5.625rem)";
 ---
 
-<ol class="content-list mt-4 flex flex-col gap-y-4">
+<ol
+  class:list={["content-list mt-4 grid gap-4", twoColumns && "sm:grid-cols-2"]}
+>
   {projects.map((project) => {
     return (
       <li>
         <a
           href={`/projects/${project.slug}`}
-          class="content-row group flex flex-col gap-4 rounded-md border border-border p-5 sm:flex-row sm:items-start sm:gap-6"
+          class="content-row group flex h-full flex-col gap-4 rounded-md border border-border p-3"
         >
-          <Image
-            src={project.image.src}
-            alt=""
-            sizes="(min-width: 40rem) 11rem, calc(100vw - 5.625rem)"
-            style={`view-transition-name:project-image-${project.slug}`}
-            class="aspect-1280/769 w-full rounded-md border border-border object-contain sm:w-44 sm:shrink-0"
-          />
+          {project.category === "case-study" && (
+            <div class="overflow-hidden rounded-md border border-border">
+              <Image
+                src={project.image.src}
+                alt=""
+                sizes={imageSizes}
+                style={`view-transition-name:project-image-${project.slug}`}
+                class="aspect-1280/769 w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
+              />
+            </div>
+          )}
           <div class="min-w-0 flex-1">
-            <MorphTitle
-              as={titleAs}
-              title={project.title}
-              id={`project-${project.slug}`}
-              class="text-base leading-6 font-medium transition-colors group-hover:text-accent"
-            />
+            <div class="flex items-start justify-between gap-3">
+              <MorphTitle
+                as={titleAs}
+                title={project.title}
+                id={`project-${project.slug}`}
+                class="min-w-0 text-base leading-6 font-medium transition-colors group-hover:text-accent"
+              />
+              <span
+                class="project-arrow mt-1 shrink-0 text-accent"
+                aria-hidden="true"
+              >
+                <Icon name="arrow-right" class="size-4" />
+              </span>
+            </div>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-              {project.description}
+              {project.summary}
             </p>
-            {project.tags.length > 0 && (
-              <p class="mt-2 font-mono text-xs leading-relaxed text-faint">
-                {project.tags.slice(0, 6).join("  ·  ")}
-              </p>
-            )}
           </div>
         </a>
       </li>
     );
   })}
 </ol>
+
+<style>
+.project-arrow {
+  opacity: 0;
+  transform: translateX(-0.375rem);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+
+.content-row:focus-visible .project-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .content-row:hover .project-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.content-row:active .project-arrow {
+  opacity: 1;
+  transform: translateX(0.25rem) scale(0.85);
+  transition-duration: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-arrow {
+    transition: none;
+    transform: none !important;
+  }
+}
+</style>

@@ -1,6 +1,7 @@
 ---
 title: LawFlow
-description: A CRM I built from architecture to deployment for law firms to manage leads, follow-ups, proposals, and client acceptance.
+summary: A CRM for law firms to manage leads and proposals.
+seoDescription: A CRM I built from architecture to deployment for law firms to manage leads, follow-ups, proposals, and client acceptance.
 date: 2026-06-15
 tags: Next.js, tRPC, Supabase, Asaas, Playwright
 link: https://www.lawflowhub.com/

@@ -34,7 +34,7 @@ export const projectJsonLd = (project: Project) => ({
   "@context": "https://schema.org",
   "@type": "Article",
   headline: project.title,
-  description: project.description,
+  description: project.seoDescription,
   url: `${siteUrl}/projects/${project.slug}`,
   mainEntityOfPage: `${siteUrl}/projects/${project.slug}`,
   image: `${siteUrl}${project.image.src.src}`,

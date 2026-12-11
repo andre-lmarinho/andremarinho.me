@@ -5,11 +5,26 @@ import { projectsMetadata } from "@/lib/metadata";
 import { getProjects } from "@/lib/projects";
 
 const projects = await getProjects();
+const caseStudies = projects.filter(
+  (project) => project.category === "case-study",
+);
+const developerTools = projects.filter(
+  (project) => project.category === "developer-tool",
+);
 ---
 
 <Base metadata={projectsMetadata}>
   <section class="page-container">
     <h1 class="page-heading">Projects</h1>
-    <ProjectList projects={projects} titleAs="h2" />
+    <section class="mt-8" aria-labelledby="case-studies">
+      <h2 id="case-studies" class="sr-only">Case studies</h2>
+      <ProjectList projects={caseStudies} />
+    </section>
+    <section class="mt-16" aria-labelledby="developer-tools-heading">
+      <h2 id="developer-tools-heading" class="section-heading">
+        Developer tools
+      </h2>
+      <ProjectList projects={developerTools} />
+    </section>
   </section>
 </Base>

@@ -1,6 +1,7 @@
 ---
 title: Kestrel
-description: An agent for Microsoft accounts that shows which actions it can take and asks for approval before sending email, scheduling, or deleting items.
+summary: An agent for Microsoft email and calendars with approval before changes.
+seoDescription: An agent for Microsoft accounts that shows which actions it can take and asks for approval before sending email, scheduling, or deleting items.
 date: 2026-01-22
 tags: TypeScript, Node.js, MCP, Microsoft Graph, SSE
 alt: Kestrel anonymised application and reconstructed homepage
