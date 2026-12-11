@@ -40,9 +40,6 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
         id={`project-${slug}`}
         class="page-heading"
       />
-      <p class="page-description">
-        {project.description}
-      </p>
 
       <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:gap-6">
         <div class="min-w-0 flex-1 space-y-3">
