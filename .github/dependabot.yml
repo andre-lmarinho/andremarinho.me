@@ -4,16 +4,18 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
       time: "04:00"
     groups:
-      dependencies:
-        dependency-type: production
-      devDependencies:
-        dependency-type: development
+      npm-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
       time: "04:00"
