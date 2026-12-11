@@ -1,6 +1,8 @@
 ---
-title: typed-svg-sprite
-description: A validated SVG sprite pipeline with typed React icon names and two reproducible benchmarks of bundle size, total traffic and icon readiness.
+title: Typed SVG Sprite
+category: developer-tool
+summary: An SVG sprite pipeline with typed React icon names.
+seoDescription: A validated SVG sprite pipeline with typed React icon names and two reproducible benchmarks of bundle size, total traffic and icon readiness.
 date: 2026-08-18
 tags: TypeScript, React, SVG, Code generation, Vite, Performance
 link: https://github.com/andre-lmarinho/typed-svg-sprite

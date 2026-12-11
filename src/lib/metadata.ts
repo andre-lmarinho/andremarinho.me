@@ -113,13 +113,13 @@ export function getProjectMetadata(project: Project): PageMetadata {
   const { slug } = project;
   return {
     title: `${project.title} - ${siteName}`,
-    description: project.description,
+    description: project.seoDescription,
     canonical: `/projects/${slug}`,
     markdown: `/projects/${slug}/index.md`,
     authors: [{ name: siteName, url: `${siteUrl}/about` }],
     openGraph: {
       title: project.title,
-      description: project.description,
+      description: project.seoDescription,
       type: "article",
       publishedTime: project.date || undefined,
       authors: [`${siteUrl}/about`],

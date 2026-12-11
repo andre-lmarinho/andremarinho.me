@@ -25,9 +25,11 @@ const post: Post = {
 };
 
 const project: Project = {
+  category: "case-study",
   slug: "example",
   title: "Example",
-  description: "A technical decision.",
+  summary: "A brief summary.",
+  seoDescription: "A technical decision.",
   date: "2026-07-17",
   tags: ["astro", "testing"],
   link: "",

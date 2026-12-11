@@ -1,6 +1,8 @@
 ---
-title: DevLinger
-description: A Linux tray monitor I built in Go to find development servers and Docker containers that are still running after the editor closes.
+title: Dev Linger
+category: developer-tool
+summary: A Linux tray tool for finding dev servers and containers left running.
+seoDescription: A Linux tray monitor I built in Go to find development servers and Docker containers that are still running after the editor closes.
 date: 2026-11-07
 tags: Go, Linux, Docker, D-Bus, Performance
 link: https://github.com/andre-lmarinho/dev.linger

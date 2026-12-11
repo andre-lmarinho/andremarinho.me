@@ -37,10 +37,12 @@ const projects = defineCollection({
   }),
   schema: z.object({
     title: z.string().trim().min(1),
-    description: z.string(),
+    summary: z.string().trim().min(1),
+    seoDescription: z.string().trim().min(1),
     date,
     tags,
     link: z.string().optional(),
+    category: z.enum(["case-study", "developer-tool"]).default("case-study"),
     alt: z.string().trim().min(1),
   }),
 });

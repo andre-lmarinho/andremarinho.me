@@ -22,7 +22,7 @@ ${overview.trim()}
 ${projects
   .map(
     (project) =>
-      `- [${project.title}](${siteUrl}/projects/${project.slug}/index.md): ${project.description}`,
+      `- [${project.title}](${siteUrl}/projects/${project.slug}/index.md): ${project.seoDescription}`,
   )
   .join("\n")}
 

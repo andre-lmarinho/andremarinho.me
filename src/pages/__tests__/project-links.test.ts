@@ -18,6 +18,8 @@ const content = vi.hoisted(() => {
     data: {
       title: id,
       description: `About ${id}.`,
+      summary: `About ${id}.`,
+      seoDescription: `About the ${id} project.`,
       tags: [],
       alt: "Project cover",
       ...data,

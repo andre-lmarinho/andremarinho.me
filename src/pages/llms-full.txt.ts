@@ -13,7 +13,7 @@ export async function GET() {
   ).flatMap(([section, entries]) =>
     entries.map(
       (entry) =>
-        `# ${entry.title}\n\n> ${entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${exportMarkdown(entry.body.trim())}`,
+        `# ${entry.title}\n\n> ${"seoDescription" in entry ? entry.seoDescription : entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${exportMarkdown(entry.body.trim())}`,
     ),
   );
 
