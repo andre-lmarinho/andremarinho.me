@@ -1,31 +1,51 @@
 ---
 import MorphTitle from "@/components/motion/MorphTitle.astro";
-import { formatShortDate } from "@/lib/content";
+import Icon from "@/components/ui/Icon.astro";
+import { formatDate } from "@/lib/content";
 import type { Post } from "@/lib/posts";
 
 type Props = { posts: Post[]; titleAs?: "h2" | "h3" };
-const { posts, titleAs = "h3" } = Astro.props;
+const { posts, titleAs = "h3" }: Props = Astro.props;
 ---
 
-<ol class="content-list mt-4 flex flex-col">
+<ol class="content-list mt-4 flex flex-col gap-3">
   {posts.map((post) => (
-    <li>
+    <li data-post-tags={JSON.stringify(post.tags)}>
       <a
         href={`/posts/${post.slug}`}
-        class="content-row group -mx-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-md p-2 sm:flex-nowrap"
+        aria-label={post.title}
+        class="content-row group -mx-2 flex items-center gap-x-5 rounded-md px-2 py-3"
       >
-        <MorphTitle
-          as={titleAs}
-          title={post.title}
-          id={`post-${post.slug}`}
-          class="w-full min-w-0 truncate text-base leading-6 font-medium transition-colors group-hover:text-accent sm:w-auto"
-        />
-        <time
-          datetime={post.date || undefined}
-          class="font-mono text-xs leading-5 text-muted sm:-order-1 sm:mr-2 sm:w-14 sm:shrink-0 sm:self-start sm:leading-6"
+        <div class="min-w-0 flex-1">
+          <MorphTitle
+            as={titleAs}
+            title={post.title}
+            id={`post-${post.slug}`}
+            class="text-lg leading-snug font-semibold group-hover:text-accent"
+          />
+          {post.tags.length > 0 && (
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              {post.tags.map((tag) => (
+                <span class="rounded bg-surface-2 px-2 py-0.5 text-xs text-muted">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          <time
+            datetime={post.date || undefined}
+            class="mt-2 block text-xs text-faint"
+          >
+            {post.date ? formatDate(post.date) : "Draft"}
+          </time>
+        </div>
+        <span
+          class="hidden shrink-0 items-center gap-2 text-sm text-muted group-hover:text-accent sm:inline-flex"
+          aria-hidden="true"
         >
-          {post.date ? formatShortDate(post.date) : "Draft"}
-        </time>
+          Read more
+          <Icon name="arrow-right" class="size-4" />
+        </span>
       </a>
     </li>
   ))}

@@ -13,7 +13,7 @@ const FEATURED = ["anvil", "lawflow", "northstar"];
 const projects = (await Promise.all(FEATURED.map(getProject))).filter(
   (project) => project !== null,
 );
-const posts = (await getPosts()).slice(0, 8);
+const posts = (await getPosts()).slice(0, 3);
 ---
 
 <Base metadata={homeMetadata}>
