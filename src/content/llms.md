@@ -9,4 +9,3 @@ Project cases explain his role, scope, decisions and available evidence, includi
 ## Profile
 
 - [About André](https://andremarinho.me/about): Professional scope, background, and life outside code.
-- [Résumé](https://andremarinho.me/resume.pdf): Downloadable résumé in English (PDF).

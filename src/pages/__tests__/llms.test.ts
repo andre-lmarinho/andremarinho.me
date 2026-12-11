@@ -51,7 +51,7 @@ it("serves a professional overview and links to published Markdown", async () =>
   );
   expect(body).toMatch(new RegExp(`^# ${siteName}\\n\\n> .+\\n`));
   expect(body).toContain("remote software engineering roles");
-  expect(body).toContain(`[Résumé](${siteUrl}/resume.pdf)`);
+  expect(body).not.toContain("/resume.pdf");
   expect(body).toContain(`[Email](mailto:${email})`);
   expect(body).toContain(`${siteUrl}/llms-full.txt`);
 
