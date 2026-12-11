@@ -2,7 +2,7 @@
 title: "Fixing Supabase Upsert Error 42P10 with PostgreSQL Partial Unique Indexes"
 description: Why Supabase upsert fails with PostgreSQL partial unique indexes, how to resolve error 42P10, and when replacing a partial index is safe.
 date: 2026-10-01
-tags: PostgreSQL, Supabase, TypeScript, Concurrency, Performance
+tags: Backend, Engineering
 project: lawflow
 ---
 

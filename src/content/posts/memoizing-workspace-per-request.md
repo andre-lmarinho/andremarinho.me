@@ -2,7 +2,7 @@
 title: "Avoiding Duplicate Authorization Queries in tRPC Batches"
 description: How request-scoped promise memoization reduced duplicate database queries in tRPC batch requests while preserving multi-tenant authorization boundaries.
 date: 2026-12-09
-tags: tRPC, TypeScript, Authorization, Performance, Caching
+tags: Backend, Performance
 project: lawflow
 ---
 

@@ -2,7 +2,7 @@
 title: "Cursor Pagination in Supabase and PostgreSQL: Handling Duplicate Timestamps"
 description: Implement cursor pagination in Supabase with a composite timestamp and ID cursor, PostgreSQL indexes, stable ordering, and next-page detection without a total count.
 date: 2026-07-23
-tags: PostgreSQL, Supabase, Pagination, Performance, SQL
+tags: Backend, Performance
 project: lawflow
 ---
 

@@ -2,7 +2,7 @@
 title: "Handling Partial Failures in Parallel TypeScript Operations"
 description: How to handle partial failures, in-flight promises, and compensating transactions in TypeScript. A payment onboarding case study that reduced median signup time from 5.4 to 4.4 seconds.
 date: 2026-11-20
-tags: TypeScript, Payments, Performance, Distributed Systems
+tags: Backend, Performance
 project: lawflow
 ---
 
