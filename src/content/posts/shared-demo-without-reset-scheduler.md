@@ -2,7 +2,7 @@
 title: "Building a Self-Resetting SaaS Demo with Supabase and PostgreSQL"
 description: How Turistar implements an interactive SaaS demo using a shared account, on-demand data restoration, PostgreSQL row locks, and protected seed data without a background scheduler.
 date: 2026-10-15
-tags: PostgreSQL, Supabase, Authentication, Product Engineering, Architecture
+tags: Backend, Security
 project: turistar
 ---
 

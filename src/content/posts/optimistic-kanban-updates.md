@@ -2,7 +2,7 @@
 title: "Optimistic Kanban Updates with TanStack Query: Rollback and Refetch"
 description: How optimistic updates reduced Kanban drag-and-drop feedback from 350–700 ms to under 16 ms in a React CRM, with cache rollback, server reconciliation, and concurrent mutation limitations.
 date: 2026-11-25
-tags: React, TanStack Query, Optimistic Updates, State Management, Performance
+tags: Frontend, Performance
 project: lawflow
 ---
 

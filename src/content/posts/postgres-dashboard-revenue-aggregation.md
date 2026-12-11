@@ -2,7 +2,7 @@
 title: "PostgreSQL vs. Application-Side Aggregation: A Dashboard Performance Case Study"
 description: How moving revenue aggregation from Node.js to PostgreSQL reduced dashboard payload from 1–3 MB to under 1 KB, with SQL examples, JSONB migration, time zone handling, and tenant authorization.
 date: 2026-11-12
-tags: PostgreSQL, SQL, Node.js, Performance, Dashboards
+tags: Backend, Performance
 project: lawflow
 ---
 

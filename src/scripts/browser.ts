@@ -1,3 +1,5 @@
+import { initPostFilters } from "./post-filters";
+
 export function initNotFound() {
   const element = document.querySelector<HTMLElement>("[data-not-found]");
   if (
@@ -43,13 +45,17 @@ export function initBrowser() {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   let stopNotFound: (() => void) | undefined;
+  let stopPostFilters: (() => void) | undefined;
   const cleanup = () => {
     stopNotFound?.();
     stopNotFound = undefined;
+    stopPostFilters?.();
+    stopPostFilters = undefined;
   };
   const initPage = () => {
     cleanup();
     stopNotFound = initNotFound();
+    stopPostFilters = initPostFilters();
   };
   document.addEventListener("astro:page-load", initPage, options);
   document.addEventListener(

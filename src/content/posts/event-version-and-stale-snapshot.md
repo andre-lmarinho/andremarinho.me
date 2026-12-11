@@ -2,7 +2,7 @@
 title: "Event Sourcing Snapshot Consistency: When Versions and State Disagree"
 description: How a PostgreSQL event append advanced snapshot versions without updating their state, and how server-side event replay addressed the inconsistency in Turistar.
 date: 2026-07-28
-tags: PostgreSQL, Event Sourcing, Supabase, Data Integrity, Concurrency
+tags: Backend, Engineering
 project: turistar
 ---
 

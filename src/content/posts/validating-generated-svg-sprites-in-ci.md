@@ -2,7 +2,7 @@
 title: "Generating Type-Safe SVG Sprites in React and Validating Them in CI"
 description: Generate SVG symbols and TypeScript icon names from one catalog, validate generated artifacts, and detect code generation drift with automated tests and GitHub Actions.
 date: 2026-11-16
-tags: SVG, TypeScript, React, Code Generation, CI
+tags: Frontend, Automation
 project: typed-svg-sprite
 ---
 

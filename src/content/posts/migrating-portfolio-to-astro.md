@@ -2,7 +2,7 @@
 title: Moving my portfolio from Next.js to static Astro
 description: Moving a Markdown-driven portfolio to static Astro, preserving its public routes and interactions, and checking the Lighthouse improvement in CI.
 date: 2026-10-19
-tags: Astro, Next.js, Architecture, Static sites, Performance
+tags: Frontend, Next.js, Performance
 ---
 
 My portfolio's main job is to serve writing and project cases. The content lives in Markdown, the pages are public, and the visitor needs to read them without waiting for application data. I moved the site from Next.js and React to static Astro to make that shape explicit in the implementation.

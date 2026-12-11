@@ -2,7 +2,7 @@
 title: Designing agent skills around evidence and checks
 description: How I organize engineering reviews into three agent skills, keep source authority explicit, and separate packaging tests from checks of agent behavior.
 date: 2026-10-16
-tags: AI agents, Developer tooling, Python, GitHub Actions, Testing
+tags: AI, Engineering
 project: skills
 ---
 

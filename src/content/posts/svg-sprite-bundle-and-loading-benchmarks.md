@@ -2,7 +2,7 @@
 title: "SVG Sprites vs. Inline SVG in React: Performance Benchmarks"
 description: A reproducible comparison of inline React icons, external SVG sprites, and runtime SVG injection across 375 browser navigations, measuring bundle size, network payload, LCP, and icon readiness.
 date: 2026-10-27
-tags: SVG, React, Performance, Playwright, Benchmarking
+tags: Frontend, Performance
 project: typed-svg-sprite
 ---
 

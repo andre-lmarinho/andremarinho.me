@@ -2,7 +2,7 @@
 title: "Reducing N+1 Requests with a PostgreSQL Read Model in Supabase"
 description: How a dedicated PostgreSQL read model replaced per-plan snapshot requests with one Supabase RPC, reducing median dashboard data-loading time by 69.77% in a controlled benchmark.
 date: 2026-09-26
-tags: PostgreSQL, Supabase, Performance, Read Models, Architecture
+tags: Backend, Performance
 project: turistar
 ---
 

@@ -2,7 +2,7 @@
 title: I Was Building Software Before I Called It Code
 description: How work in finance, logistics and business intelligence led me to software product development.
 date: 2026-02-17
-tags: career, story, business-intelligence
+tags: Personal, Career
 ---
 
 In 2014 I worked in the finance department at Grupo Hemocat, a medical device distributor in Salvador. The finance manager updated a planning spreadsheet by hand, copying information from a printed system report almost every day.

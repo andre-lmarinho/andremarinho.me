@@ -2,7 +2,7 @@
 title: "Handling Realtime Updates During Drag and Drop in React"
 description: How Turistar separates drag previews from persisted state, prevents stale drafts from overwriting remote changes, and uses ID-based move operations in a collaborative React application.
 date: 2026-10-04
-tags: React, Realtime, Event Sourcing, Drag and Drop, State Management
+tags: Frontend, Engineering
 project: turistar
 ---
 

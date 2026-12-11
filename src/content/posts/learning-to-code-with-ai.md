@@ -2,7 +2,7 @@
 title: Learning While AI Writes the Code
 description: How I use AI to build software while making time to understand the code, investigate failures, and test my assumptions.
 date: 2026-06-21
-tags: ai, learning, career
+tags: AI, Career, Personal
 ---
 
 It works and I don't know why.

@@ -2,7 +2,7 @@
 title: Hello World
 description: Why I built this site from scratch and started writing about the decisions, bugs, and mistakes behind my projects.
 date: 2026-07-17
-tags: meta, nextjs, writing
+tags: Personal, Next.js
 ---
 
 ```ts

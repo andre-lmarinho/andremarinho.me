@@ -2,7 +2,7 @@
 title: "Eliminating Authentication and Data Fetching Waterfalls in Next.js"
 description: How server-side authentication, authorized data fetching, and React provider initialization reduced LawFlow's login-to-dashboard time from approximately 7.4 seconds to 760 milliseconds.
 date: 2026-08-11
-tags: Next.js, React, Supabase, Performance, Authentication, Architecture
+tags: Next.js, Performance
 project: lawflow
 ---
 

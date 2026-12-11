@@ -2,7 +2,7 @@
 title: "Migrating from ESLint and Prettier to Biome: Performance and Rule Coverage"
 description: A Next.js migration from ESLint and Prettier to Biome, comparing lint and format performance, rule coverage, CI enforcement, and accessibility testing.
 date: 2026-11-10
-tags: Biome, ESLint, Prettier, Next.js, CI, Developer Tooling
+tags: Engineering, Next.js
 project: turistar
 ---
 
