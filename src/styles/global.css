@@ -77,6 +77,13 @@ html {
   transition-property: none;
 }
 
+.content-row {
+  transition:
+    opacity 220ms ease,
+    background-color 90ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
 /* The whole row is the link, so the whole row is the focus target. */
 .content-row:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -92,13 +99,6 @@ html {
 ::selection {
   background: var(--color-accent);
   color: var(--color-bg);
-}
-
-.content-row {
-  transition:
-    opacity 220ms ease,
-    background-color 90ms ease-out,
-    box-shadow 180ms ease-out;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -314,7 +314,6 @@ html {
   .article-eyebrow,
   .article-benchmark-value,
   .article-figure-bar,
-  .article-figure-caption > span:last-child,
   .article-source-meta {
     font-family: var(--font-mono);
   }
@@ -373,10 +372,6 @@ html {
     height: 100%;
     border-radius: inherit;
     background: var(--color-muted);
-  }
-
-  .article-benchmark-column[data-tone="after"] .article-bar > span {
-    background: var(--color-accent);
   }
 
   .article-benchmark-detail {
@@ -531,11 +526,16 @@ html {
 
   .article-figure-caption > span:last-child {
     flex: none;
+    font-family: var(--font-mono);
     white-space: nowrap;
 
     @media (width < 40rem) {
       display: none;
     }
+  }
+
+  .article-benchmark-column[data-tone="after"] .article-bar > span {
+    background: var(--color-accent);
   }
 
   .prose .article-source {
