@@ -49,7 +49,7 @@ The monitor reads Linux process and socket information from `/proc`. I index the
       <rect x="60" y="190" width="240" height="34" rx="4"/>
     </g>
     <g font-size="10" class="fill-foreground">
-      <text x="180" y="49">Read socket tables in /proc</text>
+      <text x="180" y="49">Read socket tables in <tspan class="font-mono">/proc</tspan></text>
       <text x="180" y="103">Index listener inodes</text>
       <text x="180" y="157" class="fill-accent">Match a process descriptor</text>
       <text x="180" y="211">Recognize with command signatures</text>

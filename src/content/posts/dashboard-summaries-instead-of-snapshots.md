@@ -70,7 +70,7 @@ The loading pattern made one request per destination:
     <text x="496" y="57" font-size="10" class="fill-foreground">Dashboard</text>
     <path d="M496 66 V96" fill="none" marker-end="url(#fig-dashboard-arrow)" class="stroke-accent"/>
     <rect x="386" y="96" width="220" height="26" rx="4" class="fill-accent/7 stroke-accent"/>
-    <text x="496" y="113" font-size="9.5" class="fill-accent">get_user_plan_summaries</text>
+    <text x="496" y="113" font-size="9.5" class="font-mono fill-accent">get_user_plan_summaries</text>
     <path d="M496 122 V138" fill="none" marker-end="url(#fig-dashboard-arrow)" class="stroke-accent"/>
     <rect x="356" y="138" width="280" height="34" rx="4" class="fill-surface-2 stroke-border"/>
     <text x="496" y="153" font-size="9.5" class="fill-foreground">PostgreSQL counts activities</text>

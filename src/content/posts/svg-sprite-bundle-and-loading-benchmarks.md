@@ -106,7 +106,7 @@ Total payload includes compressed HTML, CSS, JavaScript, and the SVG sprite when
     <rect x="200" y="56" width="308" height="24" rx="3" class="fill-faint"/>
     <rect x="200" y="106" width="314" height="24" rx="3" class="fill-faint"/>
     <rect x="200" y="156" width="440" height="24" rx="3" class="fill-accent/50"/>
-    <g font-size="9.5" text-anchor="end" class="fill-surface-2">
+    <g font-size="9.5" text-anchor="end" class="font-mono fill-surface-2">
       <text x="500" y="72">51,586</text>
       <text x="506" y="122">52,481</text>
       <text x="632" y="172">73,589</text>
@@ -158,9 +158,9 @@ The first-page median timings were:
       <text x="16" y="214">Sprite, 500 icons</text>
     </g>
     <g font-size="9" class="fill-muted">
-      <text x="16" y="90">LCP 796 · icons 791</text>
-      <text x="16" y="160">LCP 768 · icons 872</text>
-      <text x="16" y="230">LCP 772 · icons 1,019</text>
+      <text x="16" y="90" class="font-mono">LCP 796 · icons 791</text>
+      <text x="16" y="160" class="font-mono">LCP 768 · icons 872</text>
+      <text x="16" y="230" class="font-mono">LCP 772 · icons 1,019</text>
     </g>
     <path d="M516 70 H518" stroke-width="2" fill="none" class="stroke-border"/>
     <path d="M507 140 H549" stroke-width="2" fill="none" class="stroke-border"/>
@@ -172,7 +172,7 @@ The first-page median timings were:
     <circle cx="509" cy="210" r="4" class="fill-muted"/>
     <circle cx="608" cy="210" r="4" class="fill-accent"/>
     <path d="M200 260 H640" fill="none" class="stroke-border"/>
-    <g font-size="9" text-anchor="middle" class="fill-muted">
+    <g font-size="9" text-anchor="middle" class="font-mono fill-muted">
       <text x="200" y="276">0 ms</text>
       <text x="400" y="276">500 ms</text>
       <text x="600" y="276">1,000 ms</text>

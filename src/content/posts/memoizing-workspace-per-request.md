@@ -45,7 +45,7 @@ The resulting lifecycle is:
     <rect x="24" y="84" width="160" height="17" rx="3" class="fill-surface-2 stroke-border"/>
     <text x="104" y="96" font-size="9.5" class="fill-foreground">Procedure 3</text>
     <path d="M184 52.5 H214 V92.5 H184 M184 72.5 H236" fill="none" marker-end="url(#fig-lifecycle-arrow)" class="stroke-faint"/>
-    <text x="214" y="43" font-size="9" class="fill-muted">getId()</text>
+    <text x="214" y="43" font-size="9" class="font-mono fill-muted">getId()</text>
     <rect x="238" y="49" width="170" height="47" rx="4" class="fill-accent/7 stroke-accent"/>
     <text x="323" y="68" font-size="10.5" class="fill-accent">Workspace</text>
     <text x="323" y="83" font-size="10.5" class="fill-accent">promise A</text>
@@ -62,7 +62,7 @@ The resulting lifecycle is:
       <rect x="24" y="64" width="160" height="17" rx="3" class="fill-surface-2 stroke-border"/>
       <text x="104" y="76" font-size="9.5" class="fill-foreground">Procedure 1</text>
       <path d="M184 72.5 H236" fill="none" marker-end="url(#fig-lifecycle-arrow)" class="stroke-faint"/>
-      <text x="210" y="64" font-size="9" class="fill-muted">getId()</text>
+      <text x="210" y="64" font-size="9" class="font-mono fill-muted">getId()</text>
       <rect x="238" y="49" width="170" height="47" rx="4" class="fill-accent/7 stroke-accent"/>
       <text x="323" y="68" font-size="10.5" class="fill-accent">Workspace</text>
       <text x="323" y="83" font-size="10.5" class="fill-accent">promise B</text>
@@ -143,7 +143,7 @@ Caching the promise instead of the resolved value closes that window. The first 
     <text x="194" y="240" font-size="10" text-anchor="start" class="fill-accent">×1</text>
     <rect x="73" y="252" width="210" height="50" rx="5" class="fill-surface-2 stroke-border"/>
     <text x="178" y="274" class="fill-foreground">Membership query</text>
-    <text x="178" y="290" font-size="10.5" class="fill-muted">workspace_members</text>
+    <text x="178" y="290" font-size="10.5" class="font-mono fill-muted">workspace_members</text>
     <path d="M73 277 H30 V33 H84" fill="none" stroke-dasharray="3 4" marker-end="url(#fig-shared-arrow)" class="stroke-faint"/>
     <text x="24" y="170" font-size="10" transform="rotate(-90 24 170)" class="fill-muted">shared result</text>
   </g>

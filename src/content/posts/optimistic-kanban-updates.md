@@ -67,7 +67,7 @@ The difference is the path that produces the repaint:
       <path d="M552 55 H568"/>
     </g>
     <path d="M16 100 H644" fill="none" class="stroke-border"/>
-    <text x="330" y="118" font-size="9" class="fill-muted">~350–700 ms</text>
+    <text x="330" y="118" font-size="9" class="font-mono fill-muted">~350–700 ms</text>
 
     <rect x="4" y="172" width="652" height="154" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
     <text x="16" y="192" font-size="10" text-anchor="start" class="fill-accent">Optimistic update · &lt;16 ms</text>
@@ -86,7 +86,7 @@ The difference is the path that produces the repaint:
       <path d="M376 223 H544"/>
     </g>
     <path d="M16 252 H644" fill="none" class="stroke-border"/>
-    <text x="330" y="268" font-size="9" class="fill-accent">&lt;16 ms</text>
+    <text x="330" y="268" font-size="9" class="font-mono fill-accent">&lt;16 ms</text>
     <rect x="16" y="280" width="628" height="40" rx="4" stroke-dasharray="3 4" class="fill-surface-2 stroke-border"/>
     <text x="330" y="297" font-size="9.5" class="fill-foreground">Mutation → response → rollback or refetch</text>
     <text x="330" y="312" font-size="9" class="fill-muted">Reconciliation continues after repaint</text>

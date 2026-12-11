@@ -23,7 +23,7 @@ Web accessibility has its own workflow for the same reason. A control with the e
   <title id="fig-skill-evidence">Three skills and the evidence each requires: technical SEO follows source, response and rendered output; content review follows claims, sources and qualifications; accessibility follows rendered markup and interaction.</title>
   <g class="font-body">
     <rect x="8" y="8" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
-    <text x="20" y="29" font-size="10" class="fill-accent">technical-seo</text>
+    <text x="20" y="29" font-size="10" class="font-mono fill-accent">technical-seo</text>
     <text x="20" y="48" font-size="9" class="fill-muted">Evidence</text>
     <text x="20" y="64" font-size="9.5" class="fill-foreground">Source, response,</text>
     <text x="20" y="77" font-size="9.5" class="fill-foreground">rendered output</text>
@@ -31,7 +31,7 @@ Web accessibility has its own workflow for the same reason. A control with the e
     <text x="188" y="64" font-size="9.5" class="fill-foreground">Judging a page</text>
     <text x="188" y="77" font-size="9.5" class="fill-foreground">from source alone</text>
     <rect x="8" y="106" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
-    <text x="20" y="127" font-size="10" class="fill-accent">search-content-review</text>
+    <text x="20" y="127" font-size="10" class="font-mono fill-accent">search-content-review</text>
     <text x="20" y="146" font-size="9" class="fill-muted">Evidence</text>
     <text x="20" y="162" font-size="9.5" class="fill-foreground">Claims, sources,</text>
     <text x="20" y="175" font-size="9.5" class="fill-foreground">qualifications</text>
@@ -39,7 +39,7 @@ Web accessibility has its own workflow for the same reason. A control with the e
     <text x="188" y="162" font-size="9.5" class="fill-foreground">Unsupported claims</text>
     <text x="188" y="175" font-size="9.5" class="fill-foreground">surviving an excerpt</text>
     <rect x="8" y="204" width="344" height="88" rx="6" class="fill-surface-2 stroke-border"/>
-    <text x="20" y="225" font-size="10" class="fill-accent">web-accessibility</text>
+    <text x="20" y="225" font-size="10" class="font-mono fill-accent">web-accessibility</text>
     <text x="20" y="244" font-size="9" class="fill-muted">Evidence</text>
     <text x="20" y="260" font-size="9.5" class="fill-foreground">Rendered markup</text>
     <text x="20" y="273" font-size="9.5" class="fill-foreground">and interaction</text>

@@ -54,10 +54,10 @@ The generation pipeline follows this structure:
     <path d="M180 204 H264 V216" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
     <rect x="16" y="216" width="160" height="36" rx="4" class="fill-surface-2 stroke-border"/>
     <text x="96" y="232" font-size="9.5" class="fill-foreground">SVG sprite</text>
-    <text x="96" y="245" font-size="8.5" class="fill-muted">public/icons/sprite.svg</text>
+    <text x="96" y="245" font-size="8.5" class="font-mono fill-muted">public/icons/sprite.svg</text>
     <rect x="184" y="216" width="160" height="36" rx="4" class="fill-surface-2 stroke-border"/>
     <text x="264" y="232" font-size="9.5" class="fill-foreground">Type names</text>
-    <text x="264" y="245" font-size="8.5" class="fill-muted">src/icon/icon-names.ts</text>
+    <text x="264" y="245" font-size="8.5" class="font-mono fill-muted">src/icon/icon-names.ts</text>
     <text x="180" y="278" font-size="9" class="fill-muted">Both outputs come from the same sorted collection.</text>
   </g>
 </svg>

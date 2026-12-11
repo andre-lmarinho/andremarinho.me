@@ -68,14 +68,14 @@ With a page size of two, the first page ends at ID `104`, with a timestamp of `1
       <rect x="16" y="136" width="328" height="28" rx="3" class="stroke-warning"/>
       <rect x="16" y="168" width="328" height="28" rx="3"/>
     </g>
-    <g font-size="10" class="fill-foreground">
+    <g font-size="10" class="font-mono fill-foreground">
       <text x="32" y="58">105</text>
       <text x="32" y="90">104</text>
       <text x="32" y="122">103</text>
       <text x="32" y="154">102</text>
       <text x="32" y="186">101</text>
     </g>
-    <g font-size="10" class="fill-muted">
+    <g font-size="10" class="font-mono fill-muted">
       <text x="110" y="58">14:02:00</text>
       <text x="110" y="90">14:01:00</text>
       <text x="110" y="122">14:01:00</text>

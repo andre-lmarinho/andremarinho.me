@@ -91,7 +91,7 @@ Moving the aggregation into PostgreSQL changed the data boundary.
       <text x="116" y="223">PostgreSQL reads and</text>
       <text x="116" y="235">aggregates in place</text>
       <text x="330" y="223" class="fill-accent">Summary values</text>
-      <text x="330" y="235" font-size="8.5" class="fill-muted">revenue_year, revenue_month</text>
+      <text x="330" y="235" font-size="8.5" class="font-mono fill-muted">revenue_year, revenue_month</text>
       <text x="544" y="223">Response</text>
       <text x="544" y="235" font-size="8.5" class="fill-muted">to the dashboard</text>
     </g>
