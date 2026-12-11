@@ -3,7 +3,7 @@ export const siteName = "André Marinho";
 export const jobTitle = "Software Engineer";
 
 export const siteDescription =
-  "Software engineer in Salvador, Brazil, with a background in business operations and data. Full-stack web products and open-source tools.";
+  "André Marinho is a software engineer in Salvador, Brazil. He builds full-stack web applications for clients and develops his own products and open-source tools.";
 
 export const absoluteUrl = (path: string) => new URL(path, siteUrl).href;
 
