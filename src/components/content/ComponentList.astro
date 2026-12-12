@@ -1,4 +1,5 @@
 ---
+import MorphTitle from "@/components/motion/MorphTitle.astro";
 import Icon from "@/components/ui/Icon.astro";
 import type { Component } from "@/lib/components";
 
@@ -13,10 +14,13 @@ const { components } = Astro.props;
         href={`/components/${component.slug}`}
         class="content-row group flex items-center justify-between gap-5 rounded-md border border-border p-5"
       >
-        <div>
-          <h2 class="section-heading group-hover:text-accent">
-            {component.title}
-          </h2>
+        <div class="min-w-0 flex-1">
+          <MorphTitle
+            as="h2"
+            title={component.title}
+            id={`component-${component.slug}`}
+            class="section-heading group-hover:text-accent"
+          />
           <p class="mt-2 text-sm leading-relaxed text-muted">
             {component.description}
           </p>
