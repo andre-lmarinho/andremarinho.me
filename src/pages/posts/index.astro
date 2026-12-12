@@ -1,20 +1,11 @@
 ---
+import PostFilters from "@/components/content/PostFilters.astro";
 import PostList from "@/components/content/PostList.astro";
 import Base from "@/layouts/Base.astro";
 import { postsMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
 
 const posts = await getPosts();
-const tagCounts = new Map<string, number>();
-for (const post of posts) {
-  for (const tag of new Set(post.tags)) {
-    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-  }
-}
-const filters = [...tagCounts].sort(
-  ([firstTag, firstCount], [secondTag, secondCount]) =>
-    secondCount - firstCount || firstTag.localeCompare(secondTag, "en"),
-);
 ---
 
 <Base metadata={postsMetadata}>
@@ -22,34 +13,7 @@ const filters = [...tagCounts].sort(
     <h1 class="page-heading">Posts</h1>
     <p class="page-description mt-3">{postsMetadata.description}</p>
 
-    {filters.length > 0 && (
-      <div class="mt-8 mb-5" data-post-filters hidden>
-        <fieldset class="flex min-w-0 flex-wrap gap-2" data-post-filter-row>
-          <legend class="sr-only">Filter posts by tag</legend>
-          {[["", posts.length] as const, ...filters].map(([tag, count]) => (
-            <button
-              type="button"
-              data-post-filter={tag}
-              aria-pressed={tag === "" ? "true" : "false"}
-              class="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 text-sm whitespace-nowrap text-muted hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-bg"
-            >
-              {tag || "All"}
-              <span class="text-xs tabular-nums">{count}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            data-post-filter-toggle
-            aria-expanded="false"
-            class="inline-flex min-h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full bg-surface-2 px-3 text-sm text-muted tabular-nums hover:text-foreground"
-            hidden
-          >
-            Show all
-          </button>
-        </fieldset>
-        <p class="sr-only" role="status" data-post-count></p>
-      </div>
-    )}
+    <PostFilters posts={posts} />
     <PostList posts={posts} titleAs="h2" />
   </section>
 </Base>

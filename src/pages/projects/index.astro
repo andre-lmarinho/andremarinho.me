@@ -16,6 +16,8 @@ const developerTools = projects.filter(
 <Base metadata={projectsMetadata}>
   <section class="page-container">
     <h1 class="page-heading">Projects</h1>
+    <p class="page-description mt-3">{projectsMetadata.description}</p>
+
     <section class="mt-8" aria-labelledby="case-studies">
       <h2 id="case-studies" class="sr-only">Case studies</h2>
       <ProjectList projects={caseStudies} />

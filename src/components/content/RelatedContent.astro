@@ -1,0 +1,13 @@
+---
+type Props = {
+  id: string;
+  title: string;
+};
+
+const { id, title } = Astro.props;
+---
+
+<aside aria-labelledby={id} class="mt-12 border-t border-border pt-8 sm:mt-16">
+  <h2 id={id} class="section-heading">{title}</h2>
+  <slot />
+</aside>

@@ -1,0 +1,36 @@
+---
+import MorphTitle from "@/components/motion/MorphTitle.astro";
+import Icon from "@/components/ui/Icon.astro";
+import type { Component } from "@/lib/components";
+
+type Props = { components: Component[] };
+const { components } = Astro.props;
+---
+
+<ul class="content-list mt-8 flex flex-col gap-4">
+  {components.map((component) => (
+    <li>
+      <a
+        href={`/components/${component.slug}`}
+        class="content-row group flex items-center justify-between gap-5 rounded-md border border-border p-5"
+      >
+        <div class="min-w-0 flex-1">
+          <MorphTitle
+            as="h2"
+            title={component.title}
+            id={`component-${component.slug}`}
+            class="section-heading group-hover:text-accent"
+          />
+          <p class="mt-2 text-sm leading-relaxed text-muted">
+            {component.description}
+          </p>
+        </div>
+        <Icon
+          name="arrow-right"
+          class="size-4 shrink-0 text-accent"
+          aria-hidden="true"
+        />
+      </a>
+    </li>
+  ))}
+</ul>

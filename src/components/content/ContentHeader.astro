@@ -1,0 +1,57 @@
+---
+import MorphTitle from "@/components/motion/MorphTitle.astro";
+import { formatDate } from "@/lib/content";
+
+type Props = {
+  id: string;
+  title: string;
+  date: string;
+  tags: string[];
+  minutes?: number;
+  action?: {
+    href: string;
+    label: string;
+  };
+};
+
+const { id, title, date, tags, minutes, action } = Astro.props;
+---
+
+<header class="space-y-5">
+  <MorphTitle as="h1" title={title} id={id} class="page-heading" />
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:gap-6">
+    <div class="min-w-0 flex-1 space-y-3">
+      <p class="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-muted">
+        {date ? (
+          <time datetime={date} class="font-mono">
+            {formatDate(date)}
+          </time>
+        ) : (
+          <span class="font-mono">Draft</span>
+        )}
+
+        {minutes !== undefined && (
+          <span class="tabular-nums">{minutes} min read</span>
+        )}
+      </p>
+
+      {tags.length > 0 && (
+        <p class="font-mono text-xs leading-relaxed text-faint">
+          {tags.join(" · ")}
+        </p>
+      )}
+    </div>
+
+    {action?.href && (
+      <a
+        href={action.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-link text-link shrink-0 self-start text-sm"
+      >
+        {action.label}
+      </a>
+    )}
+  </div>
+</header>

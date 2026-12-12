@@ -1,10 +1,9 @@
 ---
 import { getEntry, render } from "astro:content";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
+import ContentLayout from "@/layouts/ContentLayout.astro";
 import { getComponents, toComponent } from "@/lib/components";
-import { formatDate } from "@/lib/content";
 import { getComponentMetadata } from "@/lib/metadata";
 import { breadcrumbJsonLd, componentJsonLd } from "@/lib/seo";
 
@@ -33,21 +32,11 @@ const metadata = getComponentMetadata(component);
       { name: component.title, path: `/components/${component.slug}` },
     ])}
   />
-  <article class="page-container">
-    <header class="space-y-3">
-      <h1 class="page-heading">{component.title}</h1>
-      <p class="page-description">{component.description}</p>
-      <p class="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-muted">
-        <span>By <a href="/about" class="text-link">André Marinho</a></span>
-        <time datetime={component.date} class="font-mono">
-          {formatDate(component.date)}
-        </time>
-        {component.tags.length > 0 && (
-          <span class="font-mono text-faint">{component.tags.join(" · ")}</span>
-        )}
-      </p>
-    </header>
-
-    <div class="prose"><Content components={{ pre: CopyButton }} /></div>
-  </article>
+  <ContentLayout
+    Content={Content}
+    id={`component-${slug}`}
+    title={component.title}
+    date={component.date}
+    tags={component.tags}
+  />
 </Base>

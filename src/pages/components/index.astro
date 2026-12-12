@@ -1,5 +1,5 @@
 ---
-import Icon from "@/components/ui/Icon.astro";
+import ComponentList from "@/components/content/ComponentList.astro";
 import Base from "@/layouts/Base.astro";
 import { getComponents } from "@/lib/components";
 import { componentsMetadata } from "@/lib/metadata";
@@ -12,29 +12,6 @@ const components = await getComponents();
     <h1 class="page-heading">Components</h1>
     <p class="page-description mt-3">{componentsMetadata.description}</p>
 
-    <ul class="content-list mt-8 flex flex-col gap-4">
-      {components.map((component) => (
-        <li>
-          <a
-            href={`/components/${component.slug}`}
-            class="content-row group flex items-center justify-between gap-5 rounded-md border border-border p-5"
-          >
-            <div>
-              <h2 class="section-heading group-hover:text-accent">
-                {component.title}
-              </h2>
-              <p class="mt-2 text-sm leading-relaxed text-muted">
-                {component.description}
-              </p>
-            </div>
-            <Icon
-              name="arrow-right"
-              class="size-4 shrink-0 text-accent"
-              aria-hidden="true"
-            />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <ComponentList components={components} />
   </section>
 </Base>
