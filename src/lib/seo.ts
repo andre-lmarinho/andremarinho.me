@@ -25,7 +25,6 @@ export const postJsonLd = (post: Post) => ({
   keywords: post.tags,
   image: `${siteUrl}/posts/${post.slug}/opengraph-image`,
   inLanguage: "en",
-  timeRequired: `PT${post.minutes}M`,
   ...(post.date && { datePublished: post.date }),
   author,
   publisher: author,

@@ -21,7 +21,6 @@ const post: Post = {
   date: "2026-07-17",
   tags: ["astro", "testing"],
   body: "The content.",
-  minutes: 1,
 };
 
 const project: Project = {

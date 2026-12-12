@@ -9,14 +9,7 @@ export type Post = {
   project?: string;
   body: string;
   filePath?: string;
-  minutes: number;
 };
-
-function readingTime(body: string) {
-  const words = body.trim().split(/\s+/).filter(Boolean).length;
-
-  return Math.max(1, Math.round(words / 200));
-}
 
 export function toPost({
   id,
@@ -34,7 +27,6 @@ export function toPost({
     project: data.project,
     body: content,
     filePath,
-    minutes: readingTime(content),
   };
 }
 
