@@ -39,7 +39,6 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
     Content={Content}
     id={`project-${slug}`}
     title={project.title}
-    date={project.date}
     tags={project.tags}
     action={{ href: project.link, label: "View project" }}
   >
