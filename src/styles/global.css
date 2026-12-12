@@ -60,10 +60,6 @@ html {
   transition-property: none;
 }
 
-:is(a, button):active {
-  color: var(--color-accent);
-}
-
 ::selection {
   background: var(--color-accent);
   color: var(--color-bg);
