@@ -10,18 +10,31 @@ type Props = {
 const { label = "Figure", meta, caption, width }: Props = Astro.props;
 ---
 
-<figure class="article-figure" data-width={width}>
-  <div class="article-figure-bar">
-    <span>{label}</span>
+<figure class="article-card overflow-hidden p-0" data-width={width}>
+  <div
+    class="flex justify-between gap-4 border-b border-border px-5 py-3 font-mono text-[0.6875rem] leading-[1.4] tracking-[0.12em] text-muted uppercase"
+  >
+    <span class="text-accent">{label}</span>
     {meta && <span>{meta}</span>}
   </div>
-  <section class="article-figure-canvas" aria-label={label} tabindex={0}>
+
+  <section
+    class:list={[
+      "overflow-x-auto p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>svg]:mx-auto [&>svg]:h-auto",
+      width === "full" ? "[&>svg]:max-w-none" : "[&>svg]:max-w-full",
+    ]}
+    aria-label={label}
+    tabindex={0}
+  >
     <slot />
   </section>
+
   {caption && (
-    <figcaption class="article-figure-caption">
+    <figcaption class="flex justify-between gap-4 border-t border-border px-5 py-3.5 text-xs leading-[1.6] text-faint">
       <span>{caption}</span>
-      <span>{new URL(siteUrl).host}</span>
+      <span class="hidden flex-none font-mono whitespace-nowrap sm:block">
+        {new URL(siteUrl).host}
+      </span>
     </figcaption>
   )}
 </figure>

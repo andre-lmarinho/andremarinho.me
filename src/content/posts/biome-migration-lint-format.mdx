@@ -199,14 +199,12 @@ I ran five iterations, cleared caches between rounds, and recorded the best time
   beforeLabel="ESLint + Prettier"
   afterLabel="Biome"
   note="Combined lint and format gate · best of five runs · August 11, 2026 · file scopes close but not identical · 416–425 files"
->
+/>
 
 | Check        | Before |  After | Speedup |
 | ------------ | -----: | -----: | ------: |
 | Lint         | 2.21 s | 0.19 s |   11.4× |
 | Format check | 4.28 s | 0.16 s |   27.0× |
-
-</ArticleBenchmark>
 
 The combined gate was 6.6 times faster. The file scopes were close but not identical.
 

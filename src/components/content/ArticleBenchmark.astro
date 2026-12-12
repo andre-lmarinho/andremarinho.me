@@ -25,27 +25,43 @@ const columns = [
 ];
 ---
 
-<aside class="article-card article-benchmark">
+<aside class="article-card">
   <p class="article-eyebrow">{label}</p>
   {(before || after) && (
-    <div class="article-benchmark-grid">
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-6">
       {columns.map((column) => (
-        <div class="article-benchmark-column" data-tone={column.tone}>
-          <p class="article-benchmark-label">{column.label}</p>
-          <p class="article-benchmark-value">{column.value}</p>
+        <div>
+          <p class="text-xs leading-normal text-muted">{column.label}</p>
+
+          <p
+            class:list={[
+              "mt-1 font-mono text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.02em]",
+              column.tone === "after" && "text-accent",
+            ]}
+          >
+            {column.value}
+          </p>
           {column.bar > 0 && (
-            <span class="article-bar" aria-hidden="true">
-              <span style={`width:${column.bar}%`}></span>
+            <span
+              class="mt-3 block h-1.5 overflow-hidden rounded-full bg-surface-2"
+              aria-hidden="true"
+            >
+              <span
+                class:list={[
+                  "block h-full rounded-[inherit]",
+                  column.tone === "after" ? "bg-accent" : "bg-muted",
+                ]}
+                style={`width:${column.bar}%`}
+              ></span>
             </span>
           )}
         </div>
       ))}
     </div>
   )}
-  {Astro.slots.has("default") && (
-    <div class="article-benchmark-detail">
-      <slot />
-    </div>
+  {note && (
+    <p class="mt-4 border-t border-border pt-3.5 text-xs leading-[1.6] text-faint">
+      {note}
+    </p>
   )}
-  {note && <p class="article-note">{note}</p>}
 </aside>

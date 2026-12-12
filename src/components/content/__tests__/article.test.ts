@@ -29,31 +29,35 @@ it("preserves Markdown syntax and link behavior when rendering MDX", () => {
 });
 
 it("renders static article components and their Markdown children", () => {
-  const cards = document.querySelectorAll(".article-benchmark");
-  expect(cards[0]?.querySelectorAll(".article-bar")).toHaveLength(2);
-  expect(cards[1]?.querySelectorAll(".article-bar")).toHaveLength(0);
-  expect(
-    cards[0]?.querySelector(".article-benchmark-detail tbody td")?.textContent,
-  ).toBe("LCP");
-  expect(document.querySelector(".article-comparison")?.textContent).toContain(
-    "Sequential.",
+  const asides = Array.from(document.querySelectorAll("aside"));
+  const measured = asides.find(
+    (aside) => aside.firstElementChild?.textContent === "Measured output",
   );
-  expect(
-    document.querySelector(".article-decision-body strong")?.textContent,
-  ).toBe("promise");
+  const range = asides.find(
+    (aside) => aside.firstElementChild?.textContent === "Range",
+  );
+
+  expect(measured?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+  expect(range?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(0);
+  expect(document.querySelector("tbody td")?.textContent).toBe("LCP");
+  expect(document.body.textContent).toContain("Sequential.");
+  const decision = asides.find(
+    (aside) => aside.firstElementChild?.textContent === "Engineering decision",
+  );
+  expect(decision?.querySelector("strong")?.textContent).toBe("promise");
   expect(document.querySelector("figure")?.getAttribute("data-width")).toBe(
     "full",
   );
   expect(
-    document
-      .querySelector("figure .article-figure-canvas")
-      ?.getAttribute("tabindex"),
+    document.querySelector("figure section")?.getAttribute("tabindex"),
   ).toBe("0");
   expect(
     document.querySelectorAll("figure svg rect, figure svg circle"),
   ).toHaveLength(2);
-  expect(document.querySelector(".article-source")?.getAttribute("rel")).toBe(
-    "noopener noreferrer",
-  );
+  expect(
+    document
+      .querySelector('a[href="https://example.test/info"]')
+      ?.getAttribute("rel"),
+  ).toBe("noopener noreferrer");
   expect(document.querySelector("astro-island")).toBeNull();
 });

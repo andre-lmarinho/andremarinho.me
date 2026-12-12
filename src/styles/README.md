@@ -1,77 +1,112 @@
 # Styling conventions
 
 Use this guide when composing UI, changing shared styles or adding interactions.
-[global.css](./global.css) owns the tokens, declarations and responsive values;
-this document explains how to choose and combine the patterns.
+
+## Stylesheets
+
+| File          | Responsibility                                                       |
+| ------------- | -------------------------------------------------------------------- |
+| `global.css`  | Theme tokens, shared layout, typography, interactions and motion.    |
+| `content.css` | Editorial typography, Markdown elements and shared article patterns. |
+| `fonts.css`   | Font face declarations.                                              |
+
+`Base.astro` imports the global stylesheet.
+`ContentLayout.astro` imports the editorial stylesheet.
 
 ## Utilities and shared patterns
 
-Use Tailwind utilities for local spacing, sizing and positioning. Extract a
-shared CSS class when repeated markup represents the same responsibility;
-inspect every matching use before choosing its scope. Compose independent
-responsibilities rather than creating a class for each combination.
+Use Tailwind utilities for component-specific presentation, spacing, sizing
+and positioning. Keep styles alongside their markup.
 
-Name shared classes by UI role (`page-heading`, `section-heading`, `text-link`).
-Use element selectors inside `.prose` for editorial HTML structure.
+Extract a shared CSS class when repeated markup represents the same
+responsibility. Inspect every matching use before choosing its scope.
 
-Keep reusable patterns in the components layer and preserve the existing layer
-placement of interaction rules: moving a rule between layers changes its
-priority relative to utilities.
+Name shared classes by UI role (`page-heading`, `section-heading`,
+`text-link`). Compose independent responsibilities rather than creating
+a class for each combination.
+
+Use scoped Astro styles when utilities make complex selectors, animations
+or conditional behavior harder to maintain.
+
+Keep shared patterns in the components layer. Preserve the cascade when
+moving rules between layers.
+
+## Layout and typography
+
+- `Base.astro` controls vertical page padding.
+- `.page-container` controls content width and horizontal gutters.
+  Header, Footer and page content share this pattern.
+- `.page-heading` defines inner-page title typography.
+- `.page-description` defines introductory text typography.
+- `.section-heading` defines shared section-title typography.
+- Keep spacing and layout composition local to each page or component.
+
+The home hero and 404 page retain their distinct typographic hierarchy.
 
 ## Links
 
-| Pattern        | Use                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `.action-link` | Layout of standalone actions: inline flex, minimum height and vertical alignment. Navigation and social links also use it. |
-| `.text-link`   | Accent color, underline and hover treatment. Works on inline text and standalone actions.                                  |
-| `.prose a`     | The same editorial appearance, applied contextually inside prose.                                                          |
+| Pattern        | Use                                                      |
+| -------------- | -------------------------------------------------------- |
+| `.action-link` | Layout and minimum target height for standalone actions. |
+| `.text-link`   | Accent color, underline and hover treatment.             |
+| `.prose a`     | Editorial links within rendered MDX content.             |
 
 ```astro
-<a href="/projects/turistar" class="text-link ...">my own product</a>
-<a href="/projects" class="action-link text-link ...">All projects</a>
-<a href="/about" class="action-link ...">About</a>
+<a href="/projects/turistar" class="text-link">my own product</a>
+<a href="/projects" class="action-link text-link">All projects</a>
+<a href="/about" class="action-link">About</a>
 ```
 
-Keep font size, gaps, wrapping and placement local. Icon-only footer links keep
-their square target layout; sharing a visual role does not require identical
-geometry. Links inside sentences remain inline so text wraps naturally.
+Keep inline links inline so text wraps naturally. Set interactive target
+dimensions directly on their components rather than expanding them through
+global pseudo-elements.
 
-## Pages and editorial content
+## Editorial content
 
-- `Base.astro` sets vertical page padding. Use `.page-container` for content
-  width and side gutters. On detail pages, apply it once to the `article`
-  so the header, cover (when present), body and related items align.
-- `.page-heading` supplies the inner-page title typography; the home hero and
-  404 display retain their distinct hierarchy.
-- `.page-description` supplies the introductory text style for home, post and
-  project detail pages. About's portrait introduction has its own typography.
-- `.prose` supplies editorial rhythm and descendant styles for Markdown and
-  narrative sections in About. It also adds section spacing and text color;
-  use `.text-link` when only a link's appearance is needed.
-- `.section-heading` shares section-title typography across home, related
-  content and About's experience list. Section spacing stays local; `.prose`
-  supplies its own contextual heading margins.
+`ContentLayout.astro` owns the article structure, content header, body
+spacing and Markdown rendering.
 
-## Article elements
+`.prose` defines editorial rhythm and descendant styles for rendered HTML.
+Use contextual selectors for elements generated by MDX.
 
-`.article-*` styles the `Article*` components in
-`src/components/content/`. They are static.
+Article components own their presentation through Tailwind utilities.
+Only shared visual patterns belong in the editorial stylesheet:
 
-Map MDX `pre` elements to `CopyButton.astro` when rendering content. For an
-Astro `Code` component, use its named `code` slot instead. This component owns
-the wrapper, button, styles, and copy behavior.
+- `.article-card`: shared container appearance and editorial spacing.
+- `.article-eyebrow`: shared label typography.
 
-## Cards and motion
+Use slots when components need to accept structured Markdown or SVG content.
+Prefer props for simple values and regular Markdown for standalone content.
 
-Each `.content-list` is an independent hover group. Hovering a `.content-row`
-highlights that card and smoothly dims its peers. This treatment belongs to
-cards, not buttons or text links. Keep the keyboard-focused card fully visible
-and its focus indicator immediate, including while another card is hovered.
+Map MDX `pre` elements to `CopyButton.astro`. When using Astro's `Code`
+component, pass it through the named `code` slot.
 
-Gate hover effects to hover-capable, precise pointers and preserve the global
-reduced-motion policy when adding transitions. Keep action feedback separate
-from the card group's opacity behavior.
+`CopyButton` owns the wrapper, button and copy behavior. Shiki supplies
+syntax highlighting and overflow behavior; editorial CSS controls the
+surrounding code block appearance.
 
-When changing a shared pattern, inspect all callers and verify inline links,
-standalone actions, card groups and keyboard focus at mobile and desktop widths.
-Update this guide when their responsibilities change; keep numeric values in CSS.
+## Interactions and motion
+
+Each `.content-list` is an independent hover group. Hovering a
+`.content-row` highlights that card and dims its peers.
+
+Keep keyboard-focused cards fully visible and their focus indicators
+immediate, including while another card is hovered.
+
+Gate pointer-specific hover effects to appropriate input capabilities.
+Preserve the global reduced-motion policy when adding animations
+or transitions.
+
+Keep component-specific interactions within their respective components.
+
+## Validation
+
+When changing shared styles, inspect their consumers and verify:
+
+- Light and dark color schemes.
+- Mobile and desktop layouts.
+- Keyboard focus and interactive target dimensions.
+- Editorial content, tables and code blocks.
+- Reduced-motion behavior.
+
+Update this guide when styling responsibilities or conventions change.
