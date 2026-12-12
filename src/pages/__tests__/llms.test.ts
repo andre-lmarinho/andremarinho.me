@@ -18,19 +18,30 @@ const content = vi.hoisted(() => {
   return {
     posts: [entry("first-post", "2026-07-17"), entry("draft", "")],
     projects: [entry("first-project", "2026-07-17"), entry("draft", "")],
+    components: [entry("first-component", "2026-07-17")],
   };
 });
 
 vi.mock("astro:content", () => ({
   getEntry: async (name: string, id: string) => {
-    const entries = name === "posts" ? content.posts : content.projects;
+    const entries =
+      name === "posts"
+        ? content.posts
+        : name === "components"
+          ? content.components
+          : content.projects;
     return entries.find((entry) => entry.id === id);
   },
   getCollection: async (
     name: string,
     filter?: (entry: { id: string }) => boolean,
   ) => {
-    const entries = name === "posts" ? content.posts : content.projects;
+    const entries =
+      name === "posts"
+        ? content.posts
+        : name === "components"
+          ? content.components
+          : content.projects;
     return filter ? entries.filter(filter) : entries;
   },
 }));
@@ -58,6 +69,7 @@ it("serves a professional overview and links to published Markdown", async () =>
   for (const [section, slug] of [
     ["projects", "first-project"],
     ["posts", "first-post"],
+    ["components", "first-component"],
   ] as const) {
     expect(body).toContain(`[${slug}](${siteUrl}/${section}/${slug}/index.md)`);
   }

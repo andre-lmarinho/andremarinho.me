@@ -4,8 +4,9 @@ import JsonLd from "@/components/seo/JsonLd.astro";
 import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
 import { getComponents, toComponent } from "@/lib/components";
+import { formatDate } from "@/lib/content";
 import { getComponentMetadata } from "@/lib/metadata";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, componentJsonLd } from "@/lib/seo";
 
 export async function getStaticPaths() {
   return (await getComponents()).map(({ slug }) => ({
@@ -25,6 +26,7 @@ const metadata = getComponentMetadata(component);
 ---
 
 <Base metadata={metadata}>
+  <JsonLd data={componentJsonLd(component)} />
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Components", path: "/components" },
@@ -32,8 +34,19 @@ const metadata = getComponentMetadata(component);
     ])}
   />
   <article class="page-container">
-    <h1 class="page-heading">{component.title}</h1>
-    <p class="page-description mt-3">{component.description}</p>
+    <header class="space-y-3">
+      <h1 class="page-heading">{component.title}</h1>
+      <p class="page-description">{component.description}</p>
+      <p class="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-muted">
+        <span>By <a href="/about" class="text-link">André Marinho</a></span>
+        <time datetime={component.date} class="font-mono">
+          {formatDate(component.date)}
+        </time>
+        {component.tags.length > 0 && (
+          <span class="font-mono text-faint">{component.tags.join(" · ")}</span>
+        )}
+      </p>
+    </header>
 
     <div class="prose"><Content components={{ pre: CopyButton }} /></div>
   </article>

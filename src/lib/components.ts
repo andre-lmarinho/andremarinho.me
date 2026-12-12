@@ -4,6 +4,7 @@ export type Component = {
   slug: string;
   title: string;
   description: string;
+  date: string;
   tags: string[];
   body: string;
   filePath?: string;
@@ -19,6 +20,7 @@ export function toComponent({
     slug: id,
     title: data.title,
     description: data.description,
+    date: data.date ?? "",
     tags: data.tags,
     body: body ?? "",
     filePath,
