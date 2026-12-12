@@ -49,9 +49,7 @@ it("renders static article components and their Markdown children", () => {
     "full",
   );
   expect(
-    document
-      .querySelector("figure .article-figure-canvas")
-      ?.getAttribute("tabindex"),
+    document.querySelector("figure section")?.getAttribute("tabindex"),
   ).toBe("0");
   expect(
     document.querySelectorAll("figure svg rect, figure svg circle"),
