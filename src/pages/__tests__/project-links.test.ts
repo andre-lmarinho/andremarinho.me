@@ -2,7 +2,7 @@
 import mdxRenderer from "@astrojs/mdx/server.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { JSDOM } from "jsdom";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Article from "@/components/content/__tests__/article.mdx";
 import Turistar from "@/content/projects/turistar/index.mdx";
 import { getPost, getPosts } from "@/lib/posts";
@@ -34,15 +34,13 @@ const content = vi.hoisted(() => {
       entry("related", { date: published, project: "turistar" }),
       entry("general", { date: published }),
       entry("missing", { date: published, project: "missing" }),
-      entry("draft-project", { date: published, project: "draft" }),
-      entry("draft", { project: "turistar" }),
+      entry("undated", { project: "turistar" }),
       entry("other", { date: published, project: "other" }),
     ],
     projects: [
       entry("turistar", { date: published }),
       entry("other", { date: published }),
       entry("skills", { date: published }),
-      entry("draft", {}),
     ],
   };
 });
@@ -71,19 +69,11 @@ async function createContainer() {
 }
 
 describe("project links", () => {
-  beforeEach(() => {
-    vi.stubEnv("NODE_ENV", "production");
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("reads the optional project field without requiring it on general posts", async () => {
     expect((await getPost("related"))?.project).toBe("turistar");
     expect((await getPost("general"))?.project).toBeUndefined();
-    expect((await getPosts()).some((post) => post.slug === "draft")).toBe(
-      false,
+    expect((await getPosts()).some((post) => post.slug === "undated")).toBe(
+      true,
     );
   });
 
@@ -101,7 +91,7 @@ describe("project links", () => {
     );
   });
 
-  it.each(["general", "missing", "draft-project"])(
+  it.each(["general", "missing"])(
     "omits the project block for %s instead of generating a broken link",
     async (slug) => {
       const container = await createContainer();
@@ -113,7 +103,7 @@ describe("project links", () => {
     },
   );
 
-  it("lists only published notes assigned to the current project", async () => {
+  it("lists notes assigned to the current project", async () => {
     const container = await createContainer();
     const html = await container.renderToString(projectPage, {
       params: { slug: "turistar" },
@@ -122,8 +112,11 @@ describe("project links", () => {
     const links = page.querySelectorAll(
       'aside[aria-labelledby="related-notes"] li a',
     );
-    expect(links).toHaveLength(1);
-    expect(links[0].getAttribute("href")).toBe("/posts/related");
+    expect(links).toHaveLength(2);
+    expect(Array.from(links, (link) => link.getAttribute("href"))).toEqual([
+      "/posts/related",
+      "/posts/undated",
+    ]);
     const image = page.querySelector("article .prose picture img");
     expect(image?.getAttribute("alt")).toBeTruthy();
     expect(image?.getAttribute("srcset")).toMatch(/\d+w/);

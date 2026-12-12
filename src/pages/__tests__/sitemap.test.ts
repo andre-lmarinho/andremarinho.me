@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { siteUrl } from "@/lib/site";
 import { GET } from "@/pages/sitemap.xml";
 
@@ -19,6 +19,7 @@ const content = vi.hoisted(() => {
     posts: [
       entry("older-post", "2026-01-02"),
       entry("newer-post", "2026-03-04"),
+      entry("undated-post", ""),
     ],
     projects: [
       entry("first-project", "2026-02-03", {
@@ -39,12 +40,6 @@ vi.mock("astro:content", () => ({
         ? content.components
         : content.projects,
 }));
-
-beforeEach(() => {
-  vi.stubEnv("NODE_ENV", "production");
-});
-
-afterEach(() => vi.unstubAllEnvs());
 
 it("lists every route and dates the entries that have content dates", async () => {
   const response = await GET();
@@ -69,5 +64,6 @@ it("lists every route and dates the entries that have content dates", async () =
   );
   expect(body).toContain(`<url><loc>${siteUrl}</loc></url>`);
   expect(body).toContain(`<url><loc>${siteUrl}/about</loc></url>`);
-  expect(body.match(/<url>/g)).toHaveLength(9);
+  expect(body).toContain(`<url><loc>${siteUrl}/posts/undated-post</loc></url>`);
+  expect(body.match(/<url>/g)).toHaveLength(10);
 });

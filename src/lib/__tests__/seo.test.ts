@@ -21,7 +21,6 @@ const post: Post = {
   date: "2026-07-17",
   tags: ["astro", "testing"],
   body: "The content.",
-  minutes: 1,
 };
 
 const project: Project = {
@@ -61,7 +60,7 @@ it("describes project cases as articles with topics, not source code or product 
   }
 });
 
-it("preserves publication dates and omits dates on drafts", () => {
+it("includes publication dates when available", () => {
   expect(postJsonLd(post).datePublished).toBe(post.date);
   expect(postJsonLd(post)).not.toHaveProperty("dateModified");
   expect(projectJsonLd(project).datePublished).toBe(project.date);
@@ -89,7 +88,7 @@ it("preserves canonical URLs and identifies the profile as the content author", 
   }
 });
 
-it("omits draft dates from page metadata", () => {
+it("omits unavailable publication dates from page metadata", () => {
   expect(
     postMetadata({ ...post, date: "" }).openGraph.publishedTime,
   ).toBeUndefined();

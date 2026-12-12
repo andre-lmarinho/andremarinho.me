@@ -103,7 +103,8 @@ _What this screen shows._
 Tags accept either a comma-separated string (`"postgres, supabase"`) or an array.
 
 The slug array in `src/pages/index.astro` sets the home project order.
-Production omits missing or unpublished projects.
+The home page omits missing projects. Posts and projects are published even
+without a date.
 
 ### Components
 

@@ -29,7 +29,7 @@ const filters = [...tagCounts].sort(
           type="button"
           data-post-filter={tag}
           aria-pressed={tag === "" ? "true" : "false"}
-          class="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 text-sm whitespace-nowrap text-muted hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-bg"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-sm whitespace-nowrap text-muted hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-bg"
         >
           {tag || "All"}
           <span class="text-xs tabular-nums">{count}</span>
@@ -40,7 +40,7 @@ const filters = [...tagCounts].sort(
         type="button"
         data-post-filter-toggle
         aria-expanded="false"
-        class="inline-flex min-h-9 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full bg-surface-2 px-3 text-sm text-muted tabular-nums hover:text-foreground"
+        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full bg-surface-2 px-3 py-1.5 text-sm text-muted tabular-nums hover:text-foreground"
         hidden
       >
         Show all

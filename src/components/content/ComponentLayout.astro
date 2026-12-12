@@ -10,15 +10,19 @@ type Props = {
 
 const { code, title }: Props = Astro.props;
 const id = `example-${crypto.randomUUID()}`;
+const tabClass =
+  "action-link group/tab cursor-pointer justify-center px-3 text-sm text-muted transition-colors hover:text-accent aria-selected:text-foreground focus-visible:outline-none!";
+const labelClass =
+  "rounded-sm group-focus-visible/tab:outline-2 group-focus-visible/tab:outline-offset-1 group-focus-visible/tab:outline-accent";
 ---
 
 <component-preview
-  class="bg-surface my-8 block rounded-lg border border-border p-1"
+  class="bg-surface my-8 block rounded-md border border-border p-1"
 >
   <div
     role="tablist"
     aria-label={`${title} example`}
-    class="flex items-center gap-4 px-3"
+    class="relative mx-3 inline-grid grid-cols-2 gap-2"
   >
     <button
       type="button"
@@ -27,8 +31,9 @@ const id = `example-${crypto.randomUUID()}`;
       aria-controls={`${id}-preview`}
       aria-selected="true"
       tabindex="0"
+      class={tabClass}
     >
-      Preview
+      <span class={labelClass}>Preview</span>
     </button>
 
     <button
@@ -38,16 +43,22 @@ const id = `example-${crypto.randomUUID()}`;
       aria-controls={`${id}-code`}
       aria-selected="false"
       tabindex="-1"
+      class:list={[tabClass, "peer"]}
     >
-      Code
+      <span class={labelClass}>Code</span>
     </button>
+
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute bottom-0 left-0 z-10 h-0.5 w-[calc(50%-0.25rem)] rounded-full bg-accent transition-transform duration-200 ease-out peer-aria-selected:translate-x-[calc(100%+0.5rem)] motion-reduce:transition-none"
+    ></span>
   </div>
 
   <div
     role="tabpanel"
     id={`${id}-preview`}
     aria-labelledby={`${id}-preview-tab`}
-    class="overflow-hidden rounded-md border border-border"
+    class="overflow-hidden rounded-sm border border-border"
   >
     <iframe
       title={`${title} interactive preview`}
@@ -61,7 +72,7 @@ const id = `example-${crypto.randomUUID()}`;
     role="tabpanel"
     id={`${id}-code`}
     aria-labelledby={`${id}-code-tab`}
-    class="overflow-hidden rounded-md"
+    class="overflow-hidden rounded-sm"
     hidden
   >
     <CopyButton text={code}>
@@ -141,27 +152,3 @@ if (!customElements.get("component-preview")) {
   customElements.define("component-preview", ComponentPreview);
 }
 </script>
-
-<style>
-[role="tab"] {
-  position: relative;
-  padding: 0.625rem 0.25rem;
-  font-size: 0.875rem;
-  cursor: pointer;
-  opacity: 0.6;
-}
-
-[role="tab"]:hover,
-[role="tab"][aria-selected="true"] {
-  opacity: 1;
-}
-
-[role="tab"][aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 2px;
-  background: currentColor;
-}
-</style>

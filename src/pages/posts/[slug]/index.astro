@@ -5,7 +5,6 @@ import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import Base from "@/layouts/Base.astro";
 import ContentLayout from "@/layouts/ContentLayout.astro";
-import { isPublished } from "@/lib/content";
 import { getPostMetadata } from "@/lib/metadata";
 import { getPosts, toPost } from "@/lib/posts";
 import { getProject } from "@/lib/projects";
@@ -17,8 +16,7 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 if (!slug) throw new Error("Missing route slug");
 const entry = await getEntry("posts", slug);
-if (!entry || !isPublished(entry.data.date ?? ""))
-  throw new Error(`Unknown post: ${slug}`);
+if (!entry) throw new Error(`Unknown post: ${slug}`);
 const post = toPost(entry);
 const { Content } = await render(entry);
 const metadata = getPostMetadata(post);
@@ -37,9 +35,7 @@ const project = post.project ? await getProject(post.project) : null;
     Content={Content}
     id={`post-${slug}`}
     title={post.title}
-    date={post.date}
     tags={post.tags}
-    minutes={post.minutes}
   >
     {project && (
       <RelatedContent id="related-project" title="Related project">

@@ -1,6 +1,5 @@
 import { type CollectionEntry, getCollection, getEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
-import { isPublished } from "./content";
 
 export type Project = {
   slug: string;
@@ -47,15 +46,10 @@ export function toProject({
 
 export async function getProjects() {
   const entries = await getCollection("projects");
-  return entries
-    .map(toProject)
-    .filter((project) => isPublished(project.date))
-    .sort((a, b) => b.date.localeCompare(a.date));
+  return entries.map(toProject).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getProject(slug: string) {
   const entry = await getEntry("projects", slug);
-  if (!entry) return null;
-  const project = toProject(entry);
-  return isPublished(project.date) ? project : null;
+  return entry ? toProject(entry) : null;
 }
