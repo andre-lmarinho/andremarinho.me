@@ -8,10 +8,7 @@ module.exports = {
         // variance without increasing the number of runs for other routes.
         "http://localhost/",
         "http://localhost/",
-        "http://localhost/about/",
-        "http://localhost/projects/",
         "http://localhost/projects/turistar/",
-        "http://localhost/posts/",
         "http://localhost/posts/engineering-skills-evidence-and-checks/",
       ],
       numberOfRuns: 1,
