@@ -13,7 +13,7 @@ const id = `example-${crypto.randomUUID()}`;
 ---
 
 <component-preview
-  class="bg-surface my-8 block rounded-lg border border-border p-1"
+  class="bg-surface my-8 block rounded-md border border-border p-1"
 >
   <div
     role="tablist"
@@ -47,7 +47,7 @@ const id = `example-${crypto.randomUUID()}`;
     role="tabpanel"
     id={`${id}-preview`}
     aria-labelledby={`${id}-preview-tab`}
-    class="overflow-hidden rounded-md border border-border"
+    class="overflow-hidden rounded-sm border border-border"
   >
     <iframe
       title={`${title} interactive preview`}
@@ -61,7 +61,7 @@ const id = `example-${crypto.randomUUID()}`;
     role="tabpanel"
     id={`${id}-code`}
     aria-labelledby={`${id}-code-tab`}
-    class="overflow-hidden rounded-md"
+    class="overflow-hidden rounded-sm"
     hidden
   >
     <CopyButton text={code}>
@@ -146,12 +146,14 @@ if (!customElements.get("component-preview")) {
 [role="tab"] {
   position: relative;
   padding: 0.625rem 0.25rem;
+  border-radius: var(--radius-sm);
   font-size: 0.875rem;
   cursor: pointer;
   opacity: 0.6;
 }
 
 [role="tab"]:hover,
+[role="tab"]:focus-visible,
 [role="tab"][aria-selected="true"] {
   opacity: 1;
 }

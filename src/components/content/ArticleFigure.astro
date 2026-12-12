@@ -20,7 +20,7 @@ const { label = "Figure", meta, caption, width }: Props = Astro.props;
 
   <section
     class:list={[
-      "overflow-x-auto p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>svg]:mx-auto [&>svg]:h-auto",
+      "overflow-x-auto rounded-sm p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>svg]:mx-auto [&>svg]:h-auto",
       width === "full" ? "[&>svg]:max-w-none" : "[&>svg]:max-w-full",
     ]}
     aria-label={label}
