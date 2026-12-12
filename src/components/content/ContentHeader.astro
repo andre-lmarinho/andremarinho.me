@@ -9,9 +9,13 @@ type Props = {
   tags: string[];
   description?: string;
   minutes?: number;
+  action?: {
+    href: string;
+    label: string;
+  };
 };
 
-const { id, title, date, tags, description, minutes } = Astro.props;
+const { id, title, date, tags, description, minutes, action } = Astro.props;
 ---
 
 <header class="space-y-5">
@@ -42,6 +46,15 @@ const { id, title, date, tags, description, minutes } = Astro.props;
       )}
     </div>
 
-    <slot name="action" />
+    {action?.href && (
+      <a
+        href={action.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="action-link text-link shrink-0 self-start text-sm"
+      >
+        {action.label}
+      </a>
+    )}
   </div>
 </header>

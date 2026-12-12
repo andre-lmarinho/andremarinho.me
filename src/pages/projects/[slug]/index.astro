@@ -41,20 +41,8 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
       title={project.title}
       date={project.date}
       tags={project.tags}
-    >
-      <Fragment slot="action">
-        {project.link && (
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="action-link text-link shrink-0 self-start text-sm"
-          >
-            View project
-          </a>
-        )}
-      </Fragment>
-    </ContentHeader>
+      action={{ href: project.link, label: "View project" }}
+    />
 
     <div class="prose"><Content components={{ pre: CopyButton }} /></div>
     {posts.length > 0 ? (
