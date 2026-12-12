@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 import article from "@/components/content/__tests__/article.mdx?raw";
+import carousel from "@/content/components/feature-carousel/demo.html?raw";
 import demo from "@/content/projects/turistar/demo.webp";
 import turistar from "@/content/projects/turistar/index.mdx?raw";
 import { exportMdx } from "../markdown/export-mdx";
@@ -49,4 +50,17 @@ it("resolves an image import from a post using the same exporter", async () => {
   });
 
   expect(markdown).toBe(`![Rome itinerary](${new URL(demo.src, siteUrl)})`);
+});
+
+it("exports the same standalone HTML used in a component preview", async () => {
+  const markdown = await exportMdx({
+    body: `import code from "./demo.html?raw";
+
+<ComponentLayout title="Feature Carousel" code={code} />
+
+## Features`,
+    filePath: "src/content/components/feature-carousel/index.mdx",
+  });
+
+  expect(markdown).toBe(`\`\`\`html\n${carousel}\n\`\`\`\n\n## Features`);
 });

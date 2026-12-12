@@ -1,0 +1,115 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"pre"> & {
+  text?: string;
+};
+
+const { text, ...props }: Props = Astro.props;
+const code = await Astro.slots.render("default");
+---
+
+<copy-button
+  data-text={text}
+  data-state="idle"
+  class="group/copy relative block [&_pre]:m-0"
+>
+  <button
+    type="button"
+    class="absolute top-2 right-2 z-1 grid size-8 cursor-pointer place-items-center rounded-md border border-border bg-bg text-muted hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    aria-label="Copy"
+    title="Copy"
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <g
+        data-copy-icon="idle"
+        class="hidden group-data-[state=idle]/copy:inline"
+      >
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </g>
+      <g
+        data-copy-icon="done"
+        class="hidden group-data-[state=done]/copy:inline"
+      >
+        <path d="m20 6-11 11-5-5" />
+      </g>
+      <g
+        data-copy-icon="error"
+        class="hidden group-data-[state=error]/copy:inline"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="m15 9-6 6m0-6 6 6" />
+      </g>
+    </svg>
+  </button>
+  <span class="sr-only" role="status"></span>
+  {Astro.slots.has("code") ? (
+    <slot name="code" />
+  ) : (
+    <pre {...props} set:html={code} />
+  )}
+</copy-button>
+
+<script>
+class CopyButton extends HTMLElement {
+  private resetTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    super();
+    this.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest("button");
+      if (button) void this.copy(button);
+    });
+  }
+
+  private async copy(button: HTMLButtonElement) {
+    const target = this.querySelector("pre code");
+    const status = this.querySelector('[role="status"]');
+    if (!target || !status) return;
+
+    clearTimeout(this.resetTimer);
+    button.disabled = true;
+    try {
+      await navigator.clipboard.writeText(
+        this.dataset.text ?? target.textContent ?? "",
+      );
+      this.dataset.state = "done";
+      status.textContent = "Copied to clipboard.";
+    } catch {
+      this.dataset.state = "error";
+      status.textContent = "Could not copy. Try again.";
+    } finally {
+      button.disabled = false;
+      if (this.isConnected) {
+        this.resetTimer = setTimeout(() => {
+          this.dataset.state = "idle";
+          status.textContent = "";
+        }, 1500);
+      }
+    }
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.resetTimer);
+    this.dataset.state = "idle";
+    const status = this.querySelector('[role="status"]');
+    if (status) status.textContent = "";
+  }
+}
+
+if (!customElements.get("copy-button")) {
+  customElements.define("copy-button", CopyButton);
+}
+</script>

@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Navbar demo</title>
+    <style>
+    :root {
+      color-scheme: light dark;
+      --color-bg: light-dark(#f8fafc, #070a11);
+      --color-surface: light-dark(#f1f5f9, #0c1020);
+      --color-surface-2: light-dark(#e2e8f0, #111827);
+      --color-border: light-dark(#cbd5e1, #1e293b);
+      --color-foreground: light-dark(#0f172a, #e2e8f0);
+      --color-muted: light-dark(#475569, #94a3b8);
+      --color-accent: light-dark(#166534, #22c55e);
+      --step: 3rem;
+      --inset: 0.25rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-block-size: 100vh;
+      padding: 1.25rem;
+      display: grid;
+      align-items: center;
+      background: var(--color-bg);
+      color: var(--color-foreground);
+      font:
+        1rem / 1.5 system-ui,
+        sans-serif;
+    }
+
+    .preview {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 3rem;
+      width: min(100%, 30rem);
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .navbar {
+      position: relative;
+      border: 1px solid var(--color-border);
+      border-radius: 0.625rem;
+      background: var(--color-bg);
+      padding: var(--inset);
+    }
+
+    .navbar ul {
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar a {
+      position: relative;
+      display: grid;
+      place-items: center;
+      inline-size: var(--step);
+      block-size: var(--step);
+      border-radius: 0.375rem;
+      color: var(--color-muted);
+      text-decoration: none;
+    }
+
+    .navbar a:hover {
+      color: var(--color-foreground);
+    }
+    .navbar a[aria-current="location"] {
+      color: var(--color-accent);
+    }
+    .navbar a:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -2px;
+    }
+
+    .navbar svg {
+      display: block;
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+      pointer-events: none;
+    }
+
+    .selection {
+      position: absolute;
+      inset: var(--inset) auto auto var(--inset);
+      inline-size: var(--step);
+      block-size: var(--step);
+      border-radius: 0.375rem;
+      background: var(--color-surface-2);
+      pointer-events: none;
+      translate: 0 calc(var(--active, 0) * var(--step));
+      transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hint {
+      position: absolute;
+      z-index: 1;
+      inset: 50% auto auto calc(100% + 0.5rem);
+      translate: -0.25rem -50%;
+      border: 1px solid var(--color-border);
+      border-radius: 0.375rem;
+      background: var(--color-bg);
+      color: var(--color-foreground);
+      padding: 0.125rem 0.5rem;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 160ms ease-out,
+        translate 160ms ease-out,
+        visibility 160ms;
+    }
+
+    .navbar a:focus-visible .hint {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 -50%;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .navbar a:hover .hint {
+        visibility: visible;
+        opacity: 1;
+        translate: 0 -50%;
+      }
+    }
+
+    .screens {
+      width: 100%;
+      min-height: 8rem;
+      display: grid;
+      align-content: center;
+      padding: 1.25rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.625rem;
+      background: var(--color-bg);
+    }
+
+    .screens section + section {
+      margin-top: 1rem;
+    }
+    .screens section[hidden] + section {
+      margin-top: 0;
+    }
+    .screens h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.3rem;
+      line-height: 1.2;
+    }
+    .screens p {
+      margin: 0;
+      color: var(--color-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .selection,
+      .hint {
+        transition: none;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <main class="preview">
+      <nav class="navbar" aria-label="Demo navigation">
+        <span class="selection" aria-hidden="true"></span>
+        <ul>
+          <li>
+            <a href="#home">
+              <span class="sr-only">Home</span>
+              <svg
+                data-nav-icon="home"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+                overflow="visible"
+              >
+                <g
+                  transform="translate(0 0)"
+                  fill="currentColor"
+                  data-part="shell"
+                >
+                  <rect
+                    x="16.3"
+                    y="3"
+                    width="3.3"
+                    height="7.4"
+                    rx=".85"
+                    data-part="chimney"
+                  />
+                  <path
+                    fill-rule="evenodd"
+                    d="M2 10.6 10.6 3.2Q12 2 13.4 3.2L22 10.6Q22.5 11.1 22 11.8L20.6 13V20Q20.6 21.7 18.9 21.7H15.4V12.5Q15.4 11.5 14.4 11.5H9.6Q8.6 11.5 8.6 12.5V21.7H5.1Q3.4 21.7 3.4 20V13L2 11.8Q1.5 11.1 2 10.6Z"
+                  />
+                  <path
+                    d="M9 12.1L14.95 12.1L14.95 21.5L9 21.5Z"
+                    opacity="0.72"
+                    data-part="door"
+                  />
+                  <rect
+                    x="13.35"
+                    y="16.2"
+                    width=".65"
+                    height="1.35"
+                    rx=".32"
+                    opacity="0.8"
+                    fill="var(--color-bg)"
+                    data-part="handle"
+                  />
+                </g>
+              </svg>
+              <span class="hint" aria-hidden="true">Home</span>
+            </a>
+          </li>
+          <li>
+            <a href="#about">
+              <span class="sr-only">About</span>
+              <svg
+                data-nav-icon="about"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+                overflow="visible"
+              >
+                <g fill="currentColor">
+                  <g transform="translate(24 0) scale(-1 1)">
+                    <path
+                      d="M15.02 11.6L17.15 15.4"
+                      stroke="currentColor"
+                      stroke-width="2.65"
+                      stroke-linecap="round"
+                      fill="none"
+                    />
+                    <g transform="translate(17.15 15.4) rotate(180)">
+                      <path
+                        d="M-1.28 0C-1.32-.55-1.17-1.12-1.02-1.65C-.88-2.18-.89-2.68-.98-3.14C-1.1-3.72-1.22-4.19-1.18-4.7C-1.13-5.42-.65-5.83 0-5.83C.65-5.83 1.13-5.42 1.18-4.7C1.22-4.19 1.1-3.72.98-3.14C.89-2.68.88-2.18 1.02-1.65C1.17-1.12 1.32-.55 1.28 0A1.28 1.28 0 0 1-1.28 0Z"
+                      />
+                    </g>
+                  </g>
+                  <path
+                    d="M15.02 11.6L17.15 15.4"
+                    stroke="currentColor"
+                    stroke-width="2.65"
+                    stroke-linecap="round"
+                    fill="none"
+                    data-part="upper-arm"
+                  />
+                  <g
+                    transform="translate(17.15 15.4) rotate(180)"
+                    data-part="forearm"
+                  >
+                    <path
+                      d="M-1.28 0C-1.32-.55-1.17-1.12-1.02-1.65C-.88-2.18-.89-2.68-.98-3.14C-1.1-3.72-1.22-4.19-1.18-4.7C-1.13-5.42-.65-5.83 0-5.83C.65-5.83 1.13-5.42 1.18-4.7C1.22-4.19 1.1-3.72.98-3.14C.89-2.68.88-2.18 1.02-1.65C1.17-1.12 1.32-.55 1.28 0A1.28 1.28 0 0 1-1.28 0Z"
+                    />
+                  </g>
+                  <path
+                    d="M9.3 10.18Q12 9.22 14.7 10.18C15.65 10.5 16.15 11.25 16.02 12.2L15.65 15.2Q15.5 16.05 15.52 17L15.55 20.15Q15.56 21.6 14.15 21.6H9.85Q8.44 21.6 8.45 20.15L8.48 17Q8.5 16.05 8.35 15.2L7.98 12.2C7.85 11.25 8.35 10.5 9.3 10.18Z"
+                  />
+                  <circle cx="12" cy="5.28" r="3.72" data-part="head" />
+                </g>
+              </svg>
+              <span class="hint" aria-hidden="true">About</span>
+            </a>
+          </li>
+          <li>
+            <a href="#projects">
+              <span class="sr-only">Projects</span>
+              <svg
+                data-nav-icon="projects"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+                overflow="visible"
+              >
+                <defs>
+                  <clipPath
+                    id="navbar-icon-projects-paper"
+                    clipPathUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M4 0H20V8.8L19.6 20.9H4.4L4 8.8Z"
+                      data-part="paper-clip"
+                    />
+                  </clipPath>
+                </defs>
+                <g
+                  transform="translate(0 0)"
+                  fill="currentColor"
+                  data-part="shell"
+                >
+                  <path
+                    d="M2 6.7Q2 4.5 4.2 4.5H8.4Q9.1 4.5 9.8 5.25L11.3 6.9H19.8Q22 6.9 22 9V19.4Q22 21.2 20.2 21.2H3.8Q2 21.2 2 19.4Z"
+                    fill="color-mix(in srgb,currentColor 100%,var(--color-bg))"
+                    data-part="rear"
+                  />
+                  <path
+                    d="M3.8 8.5H20.2L20.9 9.4H3.1Z"
+                    fill="color-mix(in srgb,currentColor 22%,var(--color-bg))"
+                    opacity="0"
+                    data-part="inside"
+                  />
+                  <g clip-path="url(#navbar-icon-projects-paper)">
+                    <g
+                      transform="translate(0 14.9) rotate(0 12 7)"
+                      data-part="paper"
+                    >
+                      <rect
+                        x="6.7"
+                        y="0"
+                        width="10.6"
+                        height="15"
+                        rx="1.1"
+                        fill="color-mix(in srgb,currentColor 55%,var(--color-foreground))"
+                      />
+                      <path
+                        d="M9 4H15M9 7H14"
+                        fill="none"
+                        stroke="var(--color-bg)"
+                        stroke-width="1.15"
+                        stroke-linecap="round"
+                        opacity=".53"
+                      />
+                    </g>
+                  </g>
+                  <path
+                    d="M3.4 8.8H20.6Q22 8.8 22 10.1L21.7 19.6Q21.5 21.2 20.2 21.2H3.8Q2.5 21.2 2.3 19.6L2 10.1Q2 8.8 3.4 8.8Z"
+                    data-part="front"
+                  />
+                </g>
+              </svg>
+              <span class="hint" aria-hidden="true">Projects</span>
+            </a>
+          </li>
+          <li>
+            <a href="#posts">
+              <span class="sr-only">Posts</span>
+              <svg
+                data-nav-icon="posts"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+                overflow="visible"
+              >
+                <defs>
+                  <mask
+                    id="navbar-icon-posts-lines"
+                    maskUnits="userSpaceOnUse"
+                    x="0"
+                    y="0"
+                    width="24"
+                    height="24"
+                  >
+                    <rect width="24" height="24" fill="white" />
+                    <path
+                      d="M7 12.6h8"
+                      stroke="black"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      opacity="1"
+                      data-part="line-one"
+                    />
+                    <path
+                      d="M7 16.4h6"
+                      stroke="black"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      opacity="1"
+                      data-part="line-two"
+                    />
+                  </mask>
+                </defs>
+                <g
+                  transform="translate(0 0) rotate(0 12 12)"
+                  fill="currentColor"
+                  data-part="sheet"
+                >
+                  <path
+                    mask="url(#navbar-icon-posts-lines)"
+                    d="M6 2H13.5V7.1Q13.5 9 15.4 9H20V20Q20 22 18 22H6Q4 22 4 20V4Q4 2 6 2Z"
+                  />
+                  <path
+                    d="M15 2.4 19.7 7.5H15Z"
+                    opacity=".68"
+                    transform="translate(0 0) rotate(0 15 7.5)"
+                    data-part="fold"
+                  />
+                  <g
+                    opacity="0"
+                    transform="translate(19 7) rotate(40)"
+                    data-part="pen"
+                  >
+                    <path
+                      d="M0 0-1.55-3V-9Q-1.55-10 0-10Q1.55-10 1.55-9V-3Z"
+                      stroke="var(--color-bg)"
+                      stroke-width=".8"
+                      stroke-linejoin="round"
+                      fill="color-mix(in srgb,currentColor 60%,var(--color-foreground))"
+                    />
+                    <path
+                      d="M-1.3-7.6H1.3"
+                      stroke="var(--color-bg)"
+                      stroke-width=".8"
+                      opacity=".65"
+                    />
+                  </g>
+                </g>
+              </svg>
+              <span class="hint" aria-hidden="true">Posts</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="screens">
+        <section id="home">
+          <h2>Home</h2>
+          <p>Choose a section to move the active indicator.</p>
+        </section>
+        <section id="about">
+          <h2>About</h2>
+          <p>The label appears when you hover or focus an icon.</p>
+        </section>
+        <section id="projects">
+          <h2>Projects</h2>
+          <p>The active icon stays marked as you move between sections.</p>
+        </section>
+        <section id="posts">
+          <h2>Posts</h2>
+          <p>Use Tab to reach the other links and Enter to select one.</p>
+        </section>
+      </div>
+    </main>
+    <script>
+    const easings = {
+      smooth: (x) => x * x * (3 - 2 * x),
+      out: (x) => 1 - (1 - x) ** 3,
+      in: (x) => x * x * x,
+      linear: (x) => x,
+    };
+    function sampleKeyframes(t, frames) {
+      let previous = frames[0];
+      if (!previous) return 0;
+      if (t <= previous[0]) return previous[1];
+      for (const frame of frames.slice(1)) {
+        const [a, v] = previous;
+        const [b, w, ease = "smooth"] = frame;
+        if (t <= b) return v + (w - v) * easings[ease]((t - a) / (b - a));
+        previous = frame;
+      }
+      return previous[1];
+    }
+    const round = (x) => Number(x.toFixed(3));
+    const translate = (x, y) => `translate(${round(x)} ${round(y)})`;
+    function home(t, paint) {
+      const lift = sampleKeyframes(t, [
+        [0, 0],
+        [0.09, 0.35],
+        [0.23, -0.65, "out"],
+        [0.36, 0.12],
+        [0.49, 0],
+        [0.75, 0],
+        [0.85, 0.28],
+        [0.96, -0.12],
+        [1, 0],
+      ]);
+      const chim = sampleKeyframes(t, [
+        [0, 0],
+        [0.12, 0],
+        [0.23, -1.8, "out"],
+        [0.34, 0.35],
+        [0.45, -0.55],
+        [0.58, 0],
+        [0.8, 0],
+        [0.89, -0.7],
+        [1, 0],
+      ]);
+      const swing = sampleKeyframes(t, [
+        [0, 0],
+        [0.12, 0],
+        [0.35, 1, "out"],
+        [0.44, 0.91],
+        [0.54, 0.98],
+        [0.65, 0.98],
+        [0.89, 0],
+        [0.94, 0.12],
+        [1, 0],
+      ]);
+      const w = 5.95 - 4.15 * swing,
+        edge = 9 + w,
+        upper = 12.1 + 1.1 * swing,
+        lower = 21.5 - 1.25 * swing;
+      paint("shell", {
+        transform: translate(0, lift),
+      });
+      paint("chimney", {
+        y: round(3 + chim),
+      });
+      paint("door", {
+        d: `M9 12.1L${round(edge)} ${round(upper)}L${round(edge)} ${round(lower)}L9 21.5Z`,
+        opacity: round(0.72 + 0.21 * swing),
+      });
+      paint("handle", {
+        x: round(Math.max(9, edge - 1.6)),
+        opacity: round(0.8 * (1 - swing)),
+      });
+    }
+    function about(t, paint) {
+      const lift = sampleKeyframes(t, [
+        [0, 0],
+        [0.08, 0.25],
+        [0.21, -0.65, "out"],
+        [0.33, -0.25],
+        [0.75, -0.25],
+        [0.91, 0.12],
+        [1, 0],
+      ]);
+      const raise = sampleKeyframes(t, [
+        [0, 0],
+        [0.28, 0],
+        [0.39, 1, "out"],
+        [0.77, 1],
+        [0.84, 0.12],
+        [0.9, 0],
+        [1, 0],
+      ]);
+      const angle = sampleKeyframes(t, [
+        [0, 180],
+        [0.1, 180],
+        [0.18, 174],
+        [0.28, 74, "out"],
+        [0.38, 6],
+        [0.46, 31],
+        [0.54, 4],
+        [0.62, 31],
+        [0.7, 4],
+        [0.77, 16],
+        [0.9, 155],
+        [0.98, 178],
+        [1, 180],
+      ]);
+      const upperAngle =
+        Math.atan2(3.8, 2.13) +
+        ((25 * Math.PI) / 180 - Math.atan2(3.8, 2.13)) * raise;
+      const upperLength = Math.hypot(3.8, 2.13);
+      const elbowX = 15.02 + upperLength * Math.cos(upperAngle),
+        elbowY = 11.6 + upperLength * Math.sin(upperAngle);
+      paint("upper-arm", {
+        d: `M15.02 11.6L${round(elbowX)} ${round(elbowY)}`,
+      });
+      paint("forearm", {
+        transform: `${translate(elbowX, elbowY)} rotate(${round(angle)})`,
+      });
+      paint("head", {
+        cy: round(5.28 + lift),
+      });
+    }
+    function projects(t, paint) {
+      const open = sampleKeyframes(t, [
+        [0, 0],
+        [0.09, 0],
+        [0.32, 1, "out"],
+        [0.41, 0.96],
+        [0.52, 1],
+        [0.72, 1],
+        [0.9, 0],
+        [1, 0],
+      ]);
+      const rise = sampleKeyframes(t, [
+        [0, 0],
+        [0.32, 0],
+        [0.49, 1, "out"],
+        [0.57, 0.94],
+        [0.64, 0.98],
+        [0.69, 0.98],
+        [0.77, 0],
+        [1, 0],
+      ]);
+      const tilt = sampleKeyframes(t, [
+        [0, 0],
+        [0.32, 0],
+        [0.49, -6],
+        [0.57, 2],
+        [0.68, -1],
+        [0.77, 0],
+        [1, 0],
+      ]);
+      const settle = sampleKeyframes(t, [
+        [0, 0],
+        [0.09, 0.34],
+        [0.32, -0.32],
+        [0.45, 0],
+        [0.76, 0],
+        [0.91, 0.26],
+        [1, 0],
+      ]);
+      const lip = 8.8 + 5.2 * open,
+        lx = 2 - 0.65 * open,
+        rx = 22 + 0.65 * open;
+      const front = `M${round(lx + 1.4)} ${round(lip)}H${round(rx - 1.4)}Q${round(rx)} ${round(lip)} ${round(rx)} ${round(lip + 1.3)}L21.7 19.6Q21.5 21.2 20.2 21.2H3.8Q2.5 21.2 2.3 19.6L${round(lx)} ${round(lip + 1.3)}Q${round(lx)} ${round(lip)} ${round(lx + 1.4)} ${round(lip)}Z`;
+      paint("paper-clip", {
+        d: `M4 0H20V${round(lip)}L19.6 20.9H4.4L4 ${round(lip)}Z`,
+      });
+      paint("shell", {
+        transform: translate(0, settle),
+      });
+      paint("rear", {
+        fill: `color-mix(in srgb,currentColor ${round(100 - 48 * open)}%,var(--color-bg))`,
+      });
+      paint("inside", {
+        d: `M3.8 8.5H20.2L${round(rx - 1.1)} ${round(lip + 0.6)}H${round(lx + 1.1)}Z`,
+        opacity: round(open),
+      });
+      paint("paper", {
+        transform: `${translate(0, 14.9 - 12.7 * rise)} rotate(${round(tilt)} 12 7)`,
+      });
+      paint("front", {
+        d: front,
+      });
+    }
+    function posts(t, paint) {
+      const shift = sampleKeyframes(t, [
+        [0, 0],
+        [0.1, 0.3],
+        [0.25, -1.1, "out"],
+        [0.73, -1.1],
+        [0.91, 0.2],
+        [1, 0],
+      ]);
+      const rot = sampleKeyframes(t, [
+        [0, 0],
+        [0.14, -4],
+        [0.3, 0],
+        [0.77, 0],
+        [0.9, 2.5],
+        [1, 0],
+      ]);
+      const fold = sampleKeyframes(t, [
+        [0, 0],
+        [0.13, -2],
+        [0.26, 0.8],
+        [0.4, 0],
+        [0.79, 0],
+        [0.9, -0.9],
+        [1, 0],
+      ]);
+      const l1 = sampleKeyframes(t, [
+        [0, 8],
+        [0.12, 8],
+        [0.22, 0],
+        [0.31, 0],
+        [0.48, 8, "linear"],
+        [1, 8],
+      ]);
+      const l2 = sampleKeyframes(t, [
+        [0, 6],
+        [0.13, 6],
+        [0.25, 0],
+        [0.55, 0],
+        [0.72, 6, "linear"],
+        [1, 6],
+      ]);
+      const pen = sampleKeyframes(t, [
+        [0, 0],
+        [0.19, 0],
+        [0.3, 1, "out"],
+        [0.74, 1],
+        [0.85, 0],
+        [1, 0],
+      ]);
+      const px = sampleKeyframes(t, [
+        [0, 19],
+        [0.2, 18],
+        [0.31, 7],
+        [0.48, 15, "linear"],
+        [0.55, 7],
+        [0.72, 13, "linear"],
+        [0.85, 21],
+        [1, 21],
+      ]);
+      const py = sampleKeyframes(t, [
+        [0, 7],
+        [0.2, 8],
+        [0.31, 12.6],
+        [0.48, 12.6],
+        [0.51, 10.2],
+        [0.55, 16.4],
+        [0.72, 16.4],
+        [0.85, 9],
+        [1, 9],
+      ]);
+      paint("line-one", {
+        d: `M7 12.6h${round(l1)}`,
+        opacity: l1 < 0.05 ? 0 : 1,
+      });
+      paint("line-two", {
+        d: `M7 16.4h${round(l2)}`,
+        opacity: l2 < 0.05 ? 0 : 1,
+      });
+      paint("sheet", {
+        transform: `${translate(shift, 0)} rotate(${round(rot)} 12 12)`,
+      });
+      paint("fold", {
+        transform: `${translate(0, fold * 0.5)} rotate(${round(fold * 7)} 15 7.5)`,
+      });
+      paint("pen", {
+        opacity: round(pen),
+        transform: `${translate(px, py)} rotate(40)`,
+      });
+    }
+    const animations = {
+      home: {
+        duration: 1180,
+        draw: home,
+      },
+      about: {
+        duration: 1320,
+        draw: about,
+      },
+      projects: {
+        duration: 1350,
+        draw: projects,
+      },
+      posts: {
+        duration: 1450,
+        draw: posts,
+      },
+    };
+    const initialized = new WeakSet();
+    const running = new Map();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function stopAll() {
+      for (const stop of running.values()) stop();
+    }
+    reduced.addEventListener("change", (event) => {
+      if (event.matches) stopAll();
+    });
+    function initNavIcons() {
+      for (const svg of document.querySelectorAll("svg[data-nav-icon]")) {
+        if (initialized.has(svg)) continue;
+        const name = svg.getAttribute("data-nav-icon");
+        if (!name || !Object.hasOwn(animations, name)) continue;
+        const link = svg.closest("a");
+        if (!link) continue;
+        initialized.add(svg);
+        const parts = new Map();
+        for (const part of svg.querySelectorAll("[data-part]")) {
+          const key = part.getAttribute("data-part");
+          if (key) parts.set(key, part);
+        }
+        const paint = (key, attributes) => {
+          const part = parts.get(key);
+          if (!part) return;
+          for (const [attribute, value] of Object.entries(attributes)) {
+            const next = String(value);
+            if (part.getAttribute(attribute) !== next)
+              part.setAttribute(attribute, next);
+          }
+        };
+        const { duration, draw } = animations[name];
+        let frame = null;
+        const stop = () => {
+          if (frame !== null) cancelAnimationFrame(frame);
+          frame = null;
+          draw(0, paint);
+          running.delete(svg);
+        };
+        const play = () => {
+          if (reduced.matches || frame !== null) return;
+          const start = performance.now();
+          running.set(svg, stop);
+          function step(now) {
+            if (!svg.isConnected || reduced.matches) {
+              stop();
+              return;
+            }
+            const progress = Math.min(1, Math.max(0, (now - start) / duration));
+            draw(progress, paint);
+            if (progress < 1) frame = requestAnimationFrame(step);
+            else {
+              frame = null;
+              running.delete(svg);
+            }
+          }
+          frame = requestAnimationFrame(step);
+        };
+        link.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "touch") play();
+        });
+        link.addEventListener("focus", () => {
+          if (link.matches(":focus-visible")) play();
+        });
+      }
+    }
+
+    const navbar = document.querySelector(".navbar");
+    const links = [...navbar.querySelectorAll("a")];
+    const screens = [...document.querySelectorAll(".screens section")];
+
+    function selectSection(hash) {
+      const index = links.findIndex((link) => link.hash === hash);
+      const active = Math.max(index, 0);
+      navbar.style.setProperty("--active", active);
+      links.forEach((link, i) => {
+        if (i === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+        screens[i].hidden = i !== active;
+      });
+    }
+
+    navbar.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (
+        !link ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      event.preventDefault();
+      selectSection(link.hash);
+    });
+
+    selectSection(location.hash);
+    initNavIcons();
+    </script>
+  </body>
+</html>

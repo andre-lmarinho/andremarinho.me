@@ -1,0 +1,60 @@
+---
+title: Feature Carousel
+description: A draggable carousel that keeps feature descriptions and images in sync.
+date: 2026-12-11
+tags:
+  - carousel
+  - html
+  - css
+---
+
+import ComponentLayout from "@/components/content/ComponentLayout.astro";
+import code from "./demo.html?raw";
+
+Drag the cards or the image, or use the dots.
+
+<ComponentLayout title="Feature Carousel" code={code} />
+
+## Features
+
+- Keeps each description and its image on the same index.
+- Snaps to the nearest card from speed and distance when you let go.
+- Stacks the image above the cards on narrow screens and turns the cards into a draggable track.
+- Uses only HTML, CSS, and browser APIs.
+- Supports keyboard use, alt text, and reduced motion.
+
+## Use cases
+
+- Feature tour on a landing page.
+- Product screenshots with short captions.
+- Gallery where each photo explains one step.
+
+## How it works
+
+- The image track is a grid, moved with `translate3d`.
+- A pointer gesture sets the offset. On release, speed and distance choose the next card.
+- One script drives the cards, the track, and the dots.
+
+## How to use
+
+- Save the demo as an HTML file. It runs on its own.
+- Or take the markup, the styles, and the script into an existing page.
+- Replace the image `src` values with your own photos.
+- The demo has no dependencies and no build step.
+
+## Accessibility
+
+- Cards and dots are buttons. `Tab` reaches them, and `Enter` or `Space` selects.
+- `ArrowLeft` and `ArrowRight` move between the dots. `Home` and `End` jump to the ends.
+- The active image has alt text, and inactive slides are `aria-hidden`.
+- With `prefers-reduced-motion`, the track jumps instead of sliding.
+
+## Credits
+
+- Photos by [Luca Bravo](https://unsplash.com/photos/zAjdgNXsMeg), [Lukasz Szmigiel](https://unsplash.com/@lukaszszmigiel), and [Kalen Emsley](https://unsplash.com/photos/Bkci_8qcdvQ) on [Unsplash](https://unsplash.com).
+
+## References
+
+- [WAI-ARIA Carousel Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)
+- [Pointer events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)
+- [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)

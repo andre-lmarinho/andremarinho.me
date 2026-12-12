@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/:section(about|posts|projects)/opengraph-image",
+      "source": "/:section(about|posts|projects|components)/opengraph-image",
       "headers": [
         {
           "key": "Content-Type",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "source": "/posts/:slug/opengraph-image",
+      "source": "/:section(posts|components)/:slug/opengraph-image",
       "headers": [
         {
           "key": "Content-Type",
@@ -63,6 +63,32 @@
         {
           "key": "Link",
           "value": "<https://andremarinho.me/projects/:slug>; rel=\"canonical\", <https://andremarinho.me/llms.txt>; rel=\"describedby\""
+        }
+      ]
+    },
+    {
+      "source": "/components/index.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Link",
+          "value": "<https://andremarinho.me/components>; rel=\"canonical\", <https://andremarinho.me/llms.txt>; rel=\"describedby\""
+        }
+      ]
+    },
+    {
+      "source": "/components/:slug/index.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Link",
+          "value": "<https://andremarinho.me/components/:slug>; rel=\"canonical\", <https://andremarinho.me/llms.txt>; rel=\"describedby\""
         }
       ]
     },

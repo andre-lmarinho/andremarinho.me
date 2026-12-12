@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { siteName, siteUrl } from "@/lib/site";
+import { GET as componentIndexMarkdown } from "@/pages/components/index.md";
 import { GET as fullContext } from "@/pages/llms-full.txt";
 import {
   GET as postMarkdown,
@@ -24,6 +25,7 @@ const content = vi.hoisted(() => {
     },
   });
   const post = { description: "A note about a technical decision." };
+  const component = { description: "An interactive component demo." };
   const project = {
     summary: "A brief card summary.",
     seoDescription: "A longer description of the project's goals and results.",
@@ -36,23 +38,35 @@ const content = vi.hoisted(() => {
       entry("2026-07-17", project),
       { ...entry("", project), id: "draft" },
     ],
+    components: [entry("2026-07-17", component)],
     descriptions: {
       posts: post.description,
       projects: project.seoDescription,
+      components: component.description,
     },
   };
 });
 
 vi.mock("astro:content", () => ({
   getEntry: async (name: string, id: string) => {
-    const entries = name === "posts" ? content.posts : content.projects;
+    const entries =
+      name === "posts"
+        ? content.posts
+        : name === "components"
+          ? content.components
+          : content.projects;
     return entries.find((entry) => entry.id === id);
   },
   getCollection: async (
     name: string,
     filter?: (entry: { id: string }) => boolean,
   ) => {
-    const entries = name === "posts" ? content.posts : content.projects;
+    const entries =
+      name === "posts"
+        ? content.posts
+        : name === "components"
+          ? content.components
+          : content.projects;
     return filter ? entries.filter(filter) : entries;
   },
 }));
@@ -127,5 +141,23 @@ it("exports the public overview and complete published bodies without drafts", a
       section,
     ).toBe(true);
   }
-  expect(text.split(content.body)).toHaveLength(3);
+  expect(text.split(content.body)).toHaveLength(4);
+});
+
+it("serves the component gallery as Markdown", async () => {
+  const response = await componentIndexMarkdown();
+  const text = await response.text();
+
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe(
+    "text/markdown; charset=utf-8",
+  );
+  expect(response.headers.get("link")).toContain(
+    `<${siteUrl}/components>; rel="canonical"`,
+  );
+  expect(text.startsWith("# Components\n\n> ")).toBe(true);
+  expect(text).toContain(`[${siteName}](${siteUrl}/about)`);
+  expect(text).toContain(
+    `[Example](${siteUrl}/components/published/index.md): ${content.descriptions.components}`,
+  );
 });

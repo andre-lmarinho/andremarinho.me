@@ -1,0 +1,52 @@
+---
+title: Navbar
+description: Icon navigation with animated icons and a sliding active indicator.
+date: 2026-12-11
+tags:
+  - navigation
+  - html
+  - css
+---
+
+import ComponentLayout from "@/components/content/ComponentLayout.astro";
+import code from "./demo.html?raw";
+
+Hover or focus an icon to see its name.
+
+<ComponentLayout title="Navbar" code={code} />
+
+## Features
+
+- Keeps one vertical rail at every width.
+- Reveals the link names on hover and on keyboard focus.
+- Moves the active indicator when you choose a link.
+- Animates the icons on hover and focus, and stops for reduced motion.
+
+## Use cases
+
+- A compact navigation rail for a portfolio or personal site.
+- A small set of labeled destinations in a tool or dashboard.
+
+## How it works
+
+- The links share a single `--active` custom property, and the indicator moves with `translate`.
+- Each icon is a set of SVG paths. A `requestAnimationFrame` loop moves them between the rest state and the active state.
+
+## How to use
+
+- Save the demo as an HTML file. It runs on its own.
+- Or take the markup, the styles, and the script into an existing page.
+- The demo has no dependencies and no build step.
+
+## Accessibility
+
+- Every link has a visually hidden name, so the icon is never the only label.
+- The current link uses `aria-current="location"`.
+- Link names appear on hover and on keyboard focus.
+- Hidden sections use `hidden`, so assistive technology skips them.
+- With `prefers-reduced-motion`, the indicator jumps and the icons stay static.
+
+## References
+
+- [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)
+- [hidden](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden)

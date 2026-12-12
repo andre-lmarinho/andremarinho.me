@@ -1,4 +1,5 @@
 import overview from "@/content/llms.md?raw";
+import { getComponents } from "@/lib/components";
 import { exportMdx } from "@/lib/markdown/export-mdx";
 import { getPosts } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
@@ -9,6 +10,7 @@ export async function GET() {
     (
       [
         ["projects", await getProjects()],
+        ["components", await getComponents()],
         ["posts", await getPosts()],
       ] as const
     ).flatMap(([section, entries]) =>
@@ -25,7 +27,7 @@ export async function GET() {
 
 > ${siteDescription}
 
-Public professional overview followed by the complete published project cases and posts. Each document retains its source URL, evidence and limitations.
+Public professional overview followed by the complete published project cases, components, and posts. Each document retains its source URL, evidence and limitations.
 
 ${overview.trim()}
 

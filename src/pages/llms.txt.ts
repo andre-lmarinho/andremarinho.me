@@ -1,9 +1,11 @@
 import overview from "@/content/llms.md?raw";
+import { getComponents } from "@/lib/components";
 import { getPosts } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import { email, siteDescription, siteName, siteUrl, socials } from "@/lib/site";
 
 export async function GET() {
+  const components = await getComponents();
   const posts = await getPosts();
   const projects = await getProjects();
 
@@ -15,7 +17,7 @@ ${overview.trim()}
 
 ## Full context
 
-- [Complete professional context](${siteUrl}/llms-full.txt): Public overview and complete published project cases and posts in one file.
+- [Complete professional context](${siteUrl}/llms-full.txt): Public overview and complete published project cases, components, and posts in one file.
 
 ## Projects
 
@@ -32,6 +34,15 @@ ${posts
   .map(
     (post) =>
       `- [${post.title}](${siteUrl}/posts/${post.slug}/index.md): ${post.description}`,
+  )
+  .join("\n")}
+
+## Components
+
+${components
+  .map(
+    (component) =>
+      `- [${component.title}](${siteUrl}/components/${component.slug}/index.md): ${component.description}`,
   )
   .join("\n")}
 

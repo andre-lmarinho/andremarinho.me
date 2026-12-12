@@ -105,6 +105,14 @@ Tags accept either a comma-separated string (`"postgres, supabase"`) or an array
 The slug array in `src/pages/index.astro` sets the home project order.
 Production omits missing or unpublished projects.
 
+### Components
+
+Add `src/content/components/<slug>/index.mdx` with `title` and `description`
+in its frontmatter. Keep the standalone example in `demo.html` next to it.
+Import the HTML with `?raw` and pass it to `ComponentLayout` for the preview,
+copy button, and Markdown export. The gallery and sitemap pick up the entry
+automatically.
+
 ### Article elements
 
 Use Markdown for prose and the `Article*` components in `src/components/content/`

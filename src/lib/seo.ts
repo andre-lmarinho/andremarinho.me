@@ -1,4 +1,5 @@
 import portrait from "@/assets/images/me/andre-marinho.webp";
+import type { Component } from "./components";
 import type { Post } from "./posts";
 import type { Project } from "./projects";
 import { jobTitle, siteDescription, siteName, siteUrl, socials } from "./site";
@@ -43,6 +44,36 @@ export const projectJsonLd = (project: Project) => ({
   ...(project.date && { datePublished: project.date }),
   author,
   publisher: author,
+});
+
+export const componentJsonLd = (component: Component) => ({
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: component.title,
+  description: component.description,
+  url: `${siteUrl}/components/${component.slug}`,
+  mainEntityOfPage: `${siteUrl}/components/${component.slug}`,
+  keywords: component.tags,
+  image: `${siteUrl}/components/${component.slug}/opengraph-image`,
+  inLanguage: "en",
+  ...(component.date && {
+    datePublished: component.date,
+    dateModified: component.date,
+  }),
+  author,
+  publisher: author,
+  isPartOf: {
+    "@type": "CollectionPage",
+    name: "Components",
+    url: `${siteUrl}/components`,
+  },
+  about: {
+    "@type": "SoftwareSourceCode",
+    name: `${component.title} component`,
+    programmingLanguage: "HTML",
+    codeSampleType: "full solution",
+    runtimePlatform: "Web browser",
+  },
 });
 
 export const profileJsonLd = {

@@ -3,6 +3,7 @@ import { getEntry, render } from "astro:content";
 import ProjectList from "@/components/content/ProjectList.astro";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
+import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
 import { formatDate, isPublished } from "@/lib/content";
 import { getPostMetadata } from "@/lib/metadata";
@@ -56,7 +57,7 @@ const project = post.project ? await getProject(post.project) : null;
       </div>
     </header>
 
-    <div class="prose"><Content /></div>
+    <div class="prose"><Content components={{ pre: CopyButton }} /></div>
     {project ? (
       <aside
         aria-labelledby="related-project"
