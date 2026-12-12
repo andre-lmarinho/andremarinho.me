@@ -1,6 +1,3 @@
-export const isPublished = (date: string) =>
-  Boolean(date) || process.env.NODE_ENV === "development";
-
 export const formatDate = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
     dateStyle: "long",

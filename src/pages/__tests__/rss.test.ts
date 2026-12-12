@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { siteUrl } from "@/lib/site";
 import { GET } from "@/pages/rss.xml";
 
@@ -31,12 +31,12 @@ const content = vi.hoisted(() => ({
       },
     },
     {
-      id: "draft",
-      body: "Private draft.",
+      id: "undated",
+      body: "Undated article.",
       data: {
-        title: "Draft",
-        description: "Not published.",
-        tags: ["Draft"],
+        title: "Undated",
+        description: "An article without a publication date.",
+        tags: [],
       },
     },
   ],
@@ -45,14 +45,6 @@ const content = vi.hoisted(() => ({
 vi.mock("astro:content", () => ({
   getCollection: async () => content.posts,
 }));
-
-beforeEach(() => {
-  vi.stubEnv("NODE_ENV", "production");
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 it("serves complete published posts as a canonical full-content RSS feed", async () => {
   const response = await GET({ site: new URL(siteUrl) } as never);
@@ -75,6 +67,13 @@ it("serves complete published posts as a canonical full-content RSS feed", async
   expect(xml).toContain(`href=&quot;${siteUrl}/about&quot;`);
   expect(xml).toContain("const value = 1;");
   expect(xml.indexOf("/posts/newer")).toBeLessThan(xml.indexOf("/posts/older"));
-  expect(xml).not.toContain("Private draft");
-  expect(xml).not.toContain("/posts/draft");
+  expect(xml).toContain("Undated article.");
+  expect(xml).toContain("/posts/undated");
+
+  const undated = xml
+    .match(/<item>[\s\S]*?<\/item>/g)
+    ?.find((item) => item.includes("/posts/undated"));
+
+  expect(undated).toBeDefined();
+  expect(undated).not.toContain("<pubDate>");
 });

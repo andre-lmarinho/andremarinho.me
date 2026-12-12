@@ -17,7 +17,7 @@ export async function GET() {
       entries.map(async (entry) => {
         const isProject = "seoDescription" in entry;
         const body = await exportMdx(entry);
-        return `# ${entry.title}\n\n> ${isProject ? entry.seoDescription : entry.description}\n\nBy [${siteName}](${siteUrl}/about)\n\nPublished: ${entry.date || "Draft"}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${body}`;
+        return `# ${entry.title}\n\n> ${isProject ? entry.seoDescription : entry.description}\n\nBy [${siteName}](${siteUrl}/about)${entry.date ? `\n\nPublished: ${entry.date}` : ""}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${body}`;
       }),
     ),
   );

@@ -45,7 +45,9 @@ export async function GET({ site }: APIContext) {
         title: post.title,
         description: post.description,
         link,
-        pubDate: new Date(`${post.date}T00:00:00Z`),
+        ...(post.date && {
+          pubDate: new Date(`${post.date}T00:00:00Z`),
+        }),
         categories: post.tags,
         content: await renderFeedContent(await exportMdx(post), link),
       };

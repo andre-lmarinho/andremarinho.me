@@ -32,17 +32,19 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
               ))}
             </div>
           )}
-          <time
-            datetime={post.date || undefined}
-            class="mt-2 flex items-center gap-1.5 text-xs text-faint"
-          >
-            <Icon
-              name="calendar"
-              class="size-3.5 shrink-0"
-              aria-hidden="true"
-            />
-            {post.date ? formatDate(post.date) : "Draft"}
-          </time>
+          {post.date && (
+            <time
+              datetime={post.date}
+              class="mt-2 flex items-center gap-1.5 text-xs text-faint"
+            >
+              <Icon
+                name="calendar"
+                class="size-3.5 shrink-0"
+                aria-hidden="true"
+              />
+              {formatDate(post.date)}
+            </time>
+          )}
         </div>
         <span
           class="hidden shrink-0 items-center gap-2 text-sm text-muted group-hover:text-accent sm:inline-flex"

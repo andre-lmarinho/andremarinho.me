@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { siteName, siteUrl } from "@/lib/site";
 import { GET as componentIndexMarkdown } from "@/pages/components/index.md";
 import { GET as fullContext } from "@/pages/llms-full.txt";
@@ -33,10 +33,10 @@ const content = vi.hoisted(() => {
   };
   return {
     body,
-    posts: [entry("2026-07-17", post), { ...entry("", post), id: "draft" }],
+    posts: [entry("2026-07-17", post), { ...entry("", post), id: "undated" }],
     projects: [
       entry("2026-07-17", project),
-      { ...entry("", project), id: "draft" },
+      { ...entry("", project), id: "undated" },
     ],
     components: [entry("2026-07-17", component)],
     descriptions: {
@@ -71,21 +71,16 @@ vi.mock("astro:content", () => ({
   },
 }));
 
-beforeEach(() => {
-  vi.stubEnv("NODE_ENV", "production");
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
-
 it.each([
   ["posts", postMarkdown, postParams],
   ["projects", projectMarkdown, projectParams],
 ] as const)(
-  "serves published %s as discoverable Markdown and excludes drafts",
+  "serves all %s as discoverable Markdown",
   async (section, get, params) => {
-    expect(await params()).toEqual([{ params: { slug: "published" } }]);
+    expect(await params()).toEqual([
+      { params: { slug: "published" } },
+      { params: { slug: "undated" } },
+    ]);
     const context = { params: { slug: "published" } };
     const response = await get(context);
     expect(response.status).toBe(200);
@@ -107,19 +102,21 @@ it.each([
     expect(text).toContain(content.body);
     expect(text).not.toContain("date:");
 
-    for (const slug of ["draft", "missing", "../../llms"]) {
+    for (const slug of ["missing", "../../llms"]) {
       const result = await get({ params: { slug } });
       expect(result.status, slug).toBe(404);
     }
 
-    vi.stubEnv("NODE_ENV", "development");
-    const draft = await (await get({ params: { slug: "draft" } })).text();
-    expect(draft).toContain(content.body);
-    expect(draft).not.toContain("Published:");
+    const undatedResponse = await get({ params: { slug: "undated" } });
+    expect(undatedResponse.status).toBe(200);
+
+    const undated = await undatedResponse.text();
+    expect(undated).toContain(content.body);
+    expect(undated).not.toContain("Published:");
   },
 );
 
-it("exports the public overview and complete published bodies without drafts", async () => {
+it("exports the public overview and all content bodies", async () => {
   const response = await fullContext();
   const text = await response.text();
 
@@ -129,7 +126,6 @@ it("exports the public overview and complete published bodies without drafts", a
   expect(text).toContain("remote software engineering roles");
   expect(text).toContain(`By [${siteName}](${siteUrl}/about)`);
   expect(text).toContain("Published: 2026-07-17");
-  expect(text).not.toContain("Draft");
   for (const [section, description] of Object.entries(content.descriptions)) {
     const document = text
       .split("\n\n---\n\n")
@@ -141,7 +137,16 @@ it("exports the public overview and complete published bodies without drafts", a
       section,
     ).toBe(true);
   }
-  expect(text.split(content.body)).toHaveLength(4);
+  for (const section of ["posts", "projects"]) {
+    const document = text
+      .split("\n\n---\n\n")
+      .find((part) =>
+        part.includes(`\nSource: ${siteUrl}/${section}/undated\n`),
+      );
+    expect(document).toContain(content.body);
+    expect(document).not.toContain("Published:");
+  }
+  expect(text.split(content.body)).toHaveLength(6);
 });
 
 it("serves the component gallery as Markdown", async () => {

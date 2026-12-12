@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
@@ -31,13 +31,10 @@ it("renders a card without an optional description", async () => {
 });
 
 // JetBrains Mono advances 0.6em: a 22px footer must fit between the 72px gutters.
-it("keeps every published post footer inside the card", () => {
+it("keeps every post footer inside the card", () => {
   const posts = join(process.cwd(), "src/content/posts");
-  const published = readdirSync(posts).filter((name) =>
-    // date presence mirrors the isPublished rule; no YAML parse.
-    /^---\r?\n[\s\S]*?\ndate:/.test(readFileSync(join(posts, name), "utf8")),
-  );
-  const widest = published
+  const widest = readdirSync(posts)
+    .filter((name) => name.endsWith(".mdx"))
     .map((name) => `andremarinho.me/posts/${name.slice(0, -".mdx".length)}`)
     .sort((a, b) => b.length - a.length)[0];
   expect(widest.length * 13.2, `"${widest}" overflows`).toBeLessThan(1056);

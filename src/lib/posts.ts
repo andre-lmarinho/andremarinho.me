@@ -1,5 +1,4 @@
 import { type CollectionEntry, getCollection } from "astro:content";
-import { isPublished } from "./content";
 
 export type Post = {
   slug: string;
@@ -41,15 +40,10 @@ export function toPost({
 
 export async function getPosts() {
   const entries = await getCollection("posts");
-  return entries
-    .map(toPost)
-    .filter((post) => isPublished(post.date))
-    .sort((a, b) => b.date.localeCompare(a.date));
+  return entries.map(toPost).sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export async function getPost(slug: string) {
   const [entry] = await getCollection("posts", ({ id }) => id === slug);
-  if (!entry) return null;
-  const post = toPost(entry);
-  return isPublished(post.date) ? post : null;
+  return entry ? toPost(entry) : null;
 }

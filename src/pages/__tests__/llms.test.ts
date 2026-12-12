@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { email, siteName, siteUrl } from "@/lib/site";
 import { GET } from "@/pages/llms.txt";
 
@@ -16,8 +16,8 @@ const content = vi.hoisted(() => {
     },
   });
   return {
-    posts: [entry("first-post", "2026-07-17"), entry("draft", "")],
-    projects: [entry("first-project", "2026-07-17"), entry("draft", "")],
+    posts: [entry("first-post", "2026-07-17"), entry("undated", "")],
+    projects: [entry("first-project", "2026-07-17"), entry("undated", "")],
     components: [entry("first-component", "2026-07-17")],
   };
 });
@@ -46,12 +46,6 @@ vi.mock("astro:content", () => ({
   },
 }));
 
-beforeEach(() => {
-  vi.stubEnv("NODE_ENV", "production");
-});
-
-afterEach(() => vi.unstubAllEnvs());
-
 it("serves a professional overview and links to published Markdown", async () => {
   const response = await GET();
   const body = await response.text();
@@ -73,7 +67,8 @@ it("serves a professional overview and links to published Markdown", async () =>
   ] as const) {
     expect(body).toContain(`[${slug}](${siteUrl}/${section}/${slug}/index.md)`);
   }
-  expect(body).not.toContain("/draft/");
+  expect(body).toContain("/posts/undated/index.md");
+  expect(body).toContain("/projects/undated/index.md");
 
   // Every H2 section is a link list, as required by the llms.txt format.
   for (const section of body.split(/^## .+$/m).slice(1)) {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import cover from "@/content/projects/turistar/cover.webp";
 import { getProject } from "../projects";
 
@@ -12,7 +12,7 @@ vi.mock("astro:content", () => ({
         title: id,
         summary: "Example project.",
         seoDescription: "A longer description of the example project.",
-        date: id === "draft" ? undefined : "2026-07-17",
+        date: id === "undated" ? undefined : "2026-07-17",
         tags: [],
         alt: "Cover",
       },
@@ -20,17 +20,15 @@ vi.mock("astro:content", () => ({
   },
 }));
 
-afterEach(() => vi.unstubAllEnvs());
-
-it("returns null for missing projects and unpublished drafts", async () => {
-  vi.stubEnv("NODE_ENV", "production");
+it("returns null for missing projects", async () => {
   expect(await getProject("missing")).toBeNull();
-  expect(await getProject("draft")).toBeNull();
 });
 
-it("allows draft previews during development", async () => {
-  vi.stubEnv("NODE_ENV", "development");
-  expect((await getProject("draft"))?.date).toBe("");
+it("returns projects without a publication date", async () => {
+  expect(await getProject("undated")).toMatchObject({
+    slug: "undated",
+    date: "",
+  });
 });
 
 it("loads the project's cover image and both descriptions", async () => {
