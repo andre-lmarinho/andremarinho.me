@@ -3,6 +3,7 @@ import mdx from "@astrojs/mdx";
 import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, sharpImageService } from "astro/config";
+import { codeFormat } from "./src/lib/code-format.ts";
 import { siteUrl } from "./src/lib/site.ts";
 
 export default defineConfig({
@@ -33,14 +34,7 @@ export default defineConfig({
         },
       ],
     }),
-    shikiConfig: {
-      themes: {
-        light: "github-light-high-contrast",
-        dark: "github-dark",
-      },
-      defaultColor: "light-dark()",
-      wrap: false,
-    },
+    shikiConfig: codeFormat,
   },
   image: {
     service: sharpImageService({
