@@ -1,11 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
+import ContentHeader from "@/components/content/ContentHeader.astro";
 import PostList from "@/components/content/PostList.astro";
-import MorphTitle from "@/components/motion/MorphTitle.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
-import { formatDate, isPublished } from "@/lib/content";
+import { isPublished } from "@/lib/content";
 import { getProjectMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
 import { getProjects, toProject } from "@/lib/projects";
@@ -36,29 +36,13 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
     ])}
   />
   <article class="page-container">
-    <header class="space-y-5">
-      <MorphTitle
-        as="h1"
-        title={project.title}
-        id={`project-${slug}`}
-        class="page-heading"
-      />
-
-      <div class="flex flex-col gap-4 sm:flex-row sm:justify-between sm:gap-6">
-        <div class="min-w-0 flex-1 space-y-3">
-          <p
-            class="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-muted"
-          >
-            <time datetime={project.date || undefined} class="font-mono">
-              {project.date ? formatDate(project.date) : "Draft"}
-            </time>
-          </p>
-          {project.tags.length > 0 && (
-            <p class="font-mono text-xs leading-relaxed text-faint">
-              {project.tags.join(" · ")}
-            </p>
-          )}
-        </div>
+    <ContentHeader
+      id={`project-${slug}`}
+      title={project.title}
+      date={project.date}
+      tags={project.tags}
+    >
+      <Fragment slot="action">
         {project.link && (
           <a
             href={project.link}
@@ -69,8 +53,8 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
             View project
           </a>
         )}
-      </div>
-    </header>
+      </Fragment>
+    </ContentHeader>
 
     <div class="prose"><Content components={{ pre: CopyButton }} /></div>
     {posts.length > 0 ? (

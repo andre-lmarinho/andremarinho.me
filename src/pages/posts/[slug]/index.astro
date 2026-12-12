@@ -1,11 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
+import ContentHeader from "@/components/content/ContentHeader.astro";
 import ProjectList from "@/components/content/ProjectList.astro";
-import MorphTitle from "@/components/motion/MorphTitle.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
-import { formatDate, isPublished } from "@/lib/content";
+import { isPublished } from "@/lib/content";
 import { getPostMetadata } from "@/lib/metadata";
 import { getPosts, toPost } from "@/lib/posts";
 import { getProject } from "@/lib/projects";
@@ -34,28 +34,13 @@ const project = post.project ? await getProject(post.project) : null;
     ])}
   />
   <article class="page-container">
-    <header class="space-y-5">
-      <MorphTitle
-        as="h1"
-        title={post.title}
-        id={`post-${slug}`}
-        class="page-heading"
-      />
-
-      <div class="space-y-3">
-        <p class="flex flex-wrap gap-x-4 gap-y-1 text-xs leading-5 text-muted">
-          <time datetime={post.date || undefined} class="font-mono">
-            {post.date ? formatDate(post.date) : "Draft"}
-          </time>
-          <span class="tabular-nums">{post.minutes} min read</span>
-        </p>
-        {post.tags.length > 0 && (
-          <p class="font-mono text-xs leading-relaxed text-faint">
-            {post.tags.join(" · ")}
-          </p>
-        )}
-      </div>
-    </header>
+    <ContentHeader
+      id={`post-${slug}`}
+      title={post.title}
+      date={post.date}
+      tags={post.tags}
+      minutes={post.minutes}
+    />
 
     <div class="prose"><Content components={{ pre: CopyButton }} /></div>
     {project ? (
