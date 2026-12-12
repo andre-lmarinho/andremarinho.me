@@ -29,15 +29,18 @@ it("preserves Markdown syntax and link behavior when rendering MDX", () => {
 });
 
 it("renders static article components and their Markdown children", () => {
-  const cards = document.querySelectorAll(".article-benchmark");
-  expect(cards[0]?.querySelectorAll(".article-bar")).toHaveLength(2);
-  expect(cards[1]?.querySelectorAll(".article-bar")).toHaveLength(0);
-  expect(
-    cards[0]?.querySelector(".article-benchmark-detail tbody td")?.textContent,
-  ).toBe("LCP");
-  expect(document.querySelector(".article-comparison")?.textContent).toContain(
-    "Sequential.",
+  const asides = Array.from(document.querySelectorAll("aside"));
+  const measured = asides.find(
+    (aside) => aside.firstElementChild?.textContent === "Measured output",
   );
+  const range = asides.find(
+    (aside) => aside.firstElementChild?.textContent === "Range",
+  );
+
+  expect(measured?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+  expect(range?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(0);
+  expect(document.querySelector("tbody td")?.textContent).toBe("LCP");
+  expect(document.body.textContent).toContain("Sequential.");
   expect(
     document.querySelector(".article-decision-body strong")?.textContent,
   ).toBe("promise");

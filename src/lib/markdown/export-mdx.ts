@@ -90,7 +90,6 @@ export async function exportMdx({
             afterLabel: value("afterLabel"),
             note: value("note"),
           }),
-          detail(),
         );
         break;
       case "ArticleComparison":

@@ -1,6 +1,8 @@
 @layer theme, base, components, utilities;
 
 @layer components {
+  /* Prose */
+
   .prose {
     margin-top: 2.5rem;
     color: var(--color-foreground);
@@ -101,8 +103,6 @@
   }
 
   .prose img {
-    height: auto;
-    max-width: 100%;
     border-radius: 0.375rem;
   }
 
@@ -110,7 +110,8 @@
     border-color: var(--color-border);
   }
 
-  /* Article components used in MDX content. */
+  /* Shared article styles */
+
   .article-card,
   .article-figure {
     border: 1px solid var(--color-border);
@@ -127,7 +128,6 @@
   }
 
   .article-eyebrow,
-  .article-benchmark-value,
   .article-figure-bar,
   .article-source-meta {
     font-family: var(--font-mono);
@@ -143,120 +143,7 @@
     text-transform: uppercase;
   }
 
-  .article-benchmark-grid,
-  .article-comparison-grid {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1rem;
-
-    @media (width >= 40rem) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.5rem;
-    }
-  }
-
-  .article-benchmark-label {
-    color: var(--color-muted);
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
-
-  .article-benchmark-value {
-    margin-top: 0.25rem;
-    font-size: 1.75rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-  }
-
-  .article-benchmark-column[data-tone="after"] .article-benchmark-value {
-    color: var(--color-accent);
-  }
-
-  .article-bar {
-    display: block;
-    overflow: hidden;
-    height: 0.375rem;
-    margin-top: 0.75rem;
-    border-radius: 999px;
-    background: var(--color-surface-2);
-  }
-
-  .article-bar > span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--color-muted);
-  }
-
-  .article-benchmark-detail {
-    overflow-x: auto;
-    margin-top: 1.25rem;
-  }
-
-  .article-benchmark-detail > table {
-    width: 100%;
-    margin-top: 0;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
-  .article-benchmark-detail th {
-    border-bottom: 1px solid var(--color-border);
-    padding: 0.5rem 0 0.375rem;
-    color: var(--color-muted);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-
-  .article-benchmark-detail td {
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--color-border) 55%, transparent);
-    padding: 0.5rem 0;
-    vertical-align: baseline;
-    white-space: nowrap;
-  }
-
-  .article-benchmark-detail tr:last-child > td {
-    border-bottom: 0;
-  }
-
-  .article-benchmark-detail :is(th, td) + :is(th, td) {
-    padding-left: 1rem;
-  }
-
-  .article-note {
-    margin-top: 1rem;
-    border-top: 1px solid var(--color-border);
-    padding-top: 0.875rem;
-    color: var(--color-faint);
-    font-size: 0.75rem;
-    line-height: 1.6;
-  }
-
-  .article-comparison-column {
-    border-left: 2px solid var(--color-border);
-    padding-left: 0.875rem;
-  }
-
-  .article-comparison-column[data-tone="after"] {
-    border-color: var(--color-accent);
-  }
-
-  .article-comparison-label {
-    color: var(--color-muted);
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-  }
-
-  .article-comparison-body {
-    margin-top: 0.5rem;
-    font-size: 0.9375rem;
-    line-height: 1.65;
-  }
+  /* Decision */
 
   .article-decision {
     border-left: 2px solid var(--color-accent);
@@ -280,6 +167,8 @@
   .prose .article-decision-body > * + * {
     margin-top: 0.75em;
   }
+
+  /* Figure */
 
   .article-figure {
     overflow: hidden;
@@ -317,10 +206,9 @@
     outline-offset: -2px;
   }
 
-  /* SVGs draw at their viewBox width. They shrink to fit, except `full`
-     figures, which keep their drawing scale and scroll on narrow screens. */
+  /* Full-width figures preserve their drawing scale and scroll
+     horizontally on narrow screens. */
   .article-figure-canvas > svg {
-    display: block;
     height: auto;
     max-width: 100%;
     margin-inline: auto;
@@ -348,9 +236,7 @@
     }
   }
 
-  .article-benchmark-column[data-tone="after"] .article-bar > span {
-    background: var(--color-accent);
-  }
+  /* Source */
 
   .prose .article-source {
     display: block;
