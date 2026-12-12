@@ -1,3 +1,4 @@
+import { getComponents } from "@/lib/components";
 import { getPosts } from "@/lib/posts";
 import { getProjects } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
@@ -8,6 +9,8 @@ export async function GET() {
     "/about",
     "/posts",
     "/projects",
+    "/components",
+    ...(await getComponents()).map(({ slug }) => `/components/${slug}`),
     ...(await getPosts()).map(({ slug }) => `/posts/${slug}`),
     ...(await getProjects()).map(({ slug }) => `/projects/${slug}`),
   ];

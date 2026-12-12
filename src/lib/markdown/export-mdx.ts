@@ -8,6 +8,11 @@ const images = import.meta.glob<ImageMetadata>(
   { import: "default" },
 );
 
+const demos = import.meta.glob<string>("/src/content/components/**/*.html", {
+  query: "?raw",
+  import: "default",
+});
+
 export async function exportMdx({
   body,
   filePath,
@@ -102,6 +107,29 @@ export async function exportMdx({
       case "ArticleSource":
         sections.push(`[${value("title") ?? value("href")}](${value("href")})`);
         break;
+      case "ComponentLayout": {
+        const code = attributes.get("code");
+
+        const path =
+          code && typeof code === "object"
+            ? imports.get(code.value)
+            : undefined;
+
+        const load =
+          path && filePath
+            ? demos[
+                decodeURI(new URL(path, new URL(filePath, siteUrl)).pathname)
+              ]
+            : undefined;
+
+        if (!load)
+          throw new Error(
+            `Cannot export component preview: ${path ?? "unknown source"}`,
+          );
+
+        sections.push(`\`\`\`html\n${await load()}\n\`\`\``);
+        break;
+      }
       default:
         throw new Error(`No Markdown export for MDX component: ${node.name}`);
     }

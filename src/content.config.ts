@@ -47,4 +47,17 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { posts, projects };
+const components = defineCollection({
+  loader: glob({
+    pattern: "*/index.mdx",
+    base: "./src/content/components",
+    generateId: ({ entry }) => entry.split("/")[0],
+  }),
+  schema: z.object({
+    title: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+    tags,
+  }),
+});
+
+export const collections = { posts, projects, components };

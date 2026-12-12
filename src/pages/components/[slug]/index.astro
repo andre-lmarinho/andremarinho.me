@@ -1,0 +1,39 @@
+---
+import { getEntry, render } from "astro:content";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import Base from "@/layouts/Base.astro";
+import { getComponents, toComponent } from "@/lib/components";
+import { getComponentMetadata } from "@/lib/metadata";
+import { breadcrumbJsonLd } from "@/lib/seo";
+
+export async function getStaticPaths() {
+  return (await getComponents()).map(({ slug }) => ({
+    params: { slug },
+  }));
+}
+
+const { slug } = Astro.params;
+if (!slug) throw new Error("Missing route slug");
+
+const entry = await getEntry("components", slug);
+if (!entry) throw new Error(`Unknown component: ${slug}`);
+
+const component = toComponent(entry);
+const { Content } = await render(entry);
+const metadata = getComponentMetadata(component);
+---
+
+<Base metadata={metadata}>
+  <JsonLd
+    data={breadcrumbJsonLd([
+      { name: "Components", path: "/components" },
+      { name: component.title, path: `/components/${component.slug}` },
+    ])}
+  />
+  <article class="page-container">
+    <h1 class="page-heading">{component.title}</h1>
+    <p class="page-description mt-3">{component.description}</p>
+
+    <div class="prose"><Content /></div>
+  </article>
+</Base>

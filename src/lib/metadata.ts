@@ -1,3 +1,4 @@
+import type { Component } from "./components";
 import type { Post } from "./posts";
 import type { Project } from "./projects";
 import { jobTitle, siteDescription, siteName, siteUrl } from "./site";
@@ -35,6 +36,7 @@ function pageMetadata(
   path: string,
   imageAlt: string,
   type: "website" | "profile" = "website",
+  imageUrl = `${path === "/" ? "" : path}/opengraph-image`,
 ): PageMetadata {
   return {
     title,
@@ -46,7 +48,7 @@ function pageMetadata(
       type,
       url: path,
       image: {
-        url: `${path === "/" ? "" : path}/opengraph-image`,
+        url: imageUrl,
         type: "image/png",
         width: 1200,
         height: 630,
@@ -81,6 +83,26 @@ export const projectsMetadata = pageMetadata(
   "/projects",
   "Projects by André Marinho",
 );
+export const componentsMetadata = pageMetadata(
+  `Components - ${siteName}`,
+  "Interface components you can try in the browser and copy into your own site.",
+  "/components",
+  "Components by André Marinho",
+);
+
+export function getComponentMetadata(component: Component): PageMetadata {
+  const path = `/components/${component.slug}`;
+  return {
+    ...pageMetadata(
+      `${component.title} - ${siteName}`,
+      component.description,
+      path,
+      `${component.title} - ${siteName}`,
+    ),
+    markdown: `${path}/index.md`,
+    authors: [{ name: siteName, url: `${siteUrl}/about` }],
+  };
+}
 
 export function getPostMetadata(post: Post): PageMetadata {
   const { slug } = post;

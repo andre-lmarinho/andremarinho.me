@@ -1,0 +1,203 @@
+---
+import { Code } from "astro:components";
+import { codeFormat } from "@/lib/code-format";
+
+type Props = {
+  code: string;
+  title: string;
+};
+
+const { code, title }: Props = Astro.props;
+const id = `example-${crypto.randomUUID()}`;
+---
+
+<component-preview
+  class="bg-surface my-8 block rounded-lg border border-border p-1"
+>
+  <div
+    role="tablist"
+    aria-label={`${title} example`}
+    class="flex items-center gap-4 px-3"
+  >
+    <button
+      type="button"
+      role="tab"
+      id={`${id}-preview-tab`}
+      aria-controls={`${id}-preview`}
+      aria-selected="true"
+      tabindex="0"
+    >
+      Preview
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id={`${id}-code-tab`}
+      aria-controls={`${id}-code`}
+      aria-selected="false"
+      tabindex="-1"
+    >
+      Code
+    </button>
+  </div>
+
+  <div
+    role="tabpanel"
+    id={`${id}-preview`}
+    aria-labelledby={`${id}-preview-tab`}
+    class="overflow-hidden rounded-md border border-border"
+  >
+    <iframe
+      title={`${title} interactive preview`}
+      srcdoc={code}
+      sandbox="allow-scripts"
+      class="block h-72 w-full border-0 bg-surface"
+    ></iframe>
+  </div>
+
+  <div
+    role="tabpanel"
+    id={`${id}-code`}
+    aria-labelledby={`${id}-code-tab`}
+    class="relative overflow-hidden rounded-md"
+    hidden
+  >
+    <button
+      type="button"
+      class="action-link absolute top-3 right-3 cursor-pointer text-sm"
+      data-copy
+    >
+      Copy
+    </button>
+
+    <Code
+      code={code}
+      lang="html"
+      {...codeFormat}
+      transformers={[
+        {
+          pre(node) {
+            node.properties.tabIndex = 0;
+          },
+        },
+      ]}
+      class="m-0 max-h-88 overflow-auto"
+    />
+  </div>
+
+  <p class="sr-only" role="status" data-copy-status></p>
+</component-preview>
+
+<script>
+class ComponentPreview extends HTMLElement {
+  constructor() {
+    super();
+
+    this.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+
+      const tab = event.target.closest<HTMLButtonElement>('[role="tab"]');
+
+      if (tab) this.selectTab(tab);
+
+      const copy = event.target.closest<HTMLButtonElement>("[data-copy]");
+
+      if (copy) void this.copyCode(copy);
+    });
+
+    this.addEventListener("keydown", (event) => {
+      const tabs = this.tabs;
+      const current = tabs.indexOf(event.target as HTMLButtonElement);
+
+      if (current === -1) return;
+
+      const next = {
+        ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+        ArrowRight: (current + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      }[event.key];
+
+      if (next === undefined) return;
+
+      event.preventDefault();
+      this.selectTab(tabs[next]);
+      tabs[next].focus();
+    });
+  }
+
+  private get tabs() {
+    return Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  }
+
+  private selectTab(selected: HTMLButtonElement) {
+    for (const tab of this.tabs) {
+      const active = tab === selected;
+
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+
+      const panel = document.getElementById(
+        tab.getAttribute("aria-controls") ?? "",
+      );
+
+      if (panel) panel.hidden = !active;
+    }
+  }
+
+  private async copyCode(button: HTMLButtonElement) {
+    const code = this.querySelector("code");
+    const status = this.querySelector("[data-copy-status]");
+
+    if (!code || !status) return;
+
+    try {
+      await navigator.clipboard.writeText(
+        this.querySelector("iframe")?.srcdoc ?? code.textContent ?? "",
+      );
+
+      button.textContent = "Copied";
+      status.textContent = "Code copied.";
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+
+      range.selectNodeContents(code);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+
+      button.textContent = "Selected";
+      status.textContent = "Copy the selected code.";
+    }
+  }
+}
+
+if (!customElements.get("component-preview")) {
+  customElements.define("component-preview", ComponentPreview);
+}
+</script>
+
+<style>
+[role="tab"] {
+  position: relative;
+  padding: 0.625rem 0.25rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+[role="tab"]:hover,
+[role="tab"][aria-selected="true"] {
+  opacity: 1;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+}
+</style>
