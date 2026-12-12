@@ -280,7 +280,7 @@
             >
               <img
                 src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=960&amp;q=80"
-                alt="Mountain peaks reflected in a calm lake"
+                alt="A wooden boathouse on stilts in a clear lake below steep mountains"
                 width="960"
                 height="570"
                 decoding="async"
@@ -290,7 +290,7 @@
             <div class="feature-preview__image-list" aria-hidden="true">
               <img
                 src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&amp;fit=crop&amp;w=960&amp;q=80"
-                alt="Sunlight passing through a green forest"
+                alt="Sunlight falling through tall trees onto a forest path"
                 width="960"
                 height="570"
                 decoding="async"
@@ -300,7 +300,7 @@
             <div class="feature-preview__image-list" aria-hidden="true">
               <img
                 src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&amp;fit=crop&amp;w=960&amp;q=80"
-                alt="Rocky mountain summit beneath the clouds"
+                alt="Snow-capped mountains above a forested valley"
                 width="960"
                 height="570"
                 decoding="async"
@@ -402,6 +402,7 @@
           total: 0,
           x: 0,
           dragging: false,
+          moved: false,
           animId: 0,
           lastX: 0,
           lastT: 0,
@@ -481,6 +482,7 @@
           )
             return;
           state.dragging = true;
+          state.moved = false;
           if (state.animId) cancelAnimationFrame(state.animId);
           state.startPointerX = e.clientX;
           state.startX = state.x;
@@ -519,6 +521,12 @@
           state.dragging = false;
 
           const dragDist = Math.abs(state.x - state.startX);
+          state.moved = dragDist >= MIN_DRAG_PX;
+          if (state.moved) {
+            setTimeout(() => {
+              state.moved = false;
+            }, 0);
+          }
           const v = viewport._v || 0;
           delete viewport._v;
 
@@ -640,6 +648,7 @@
           });
           dots.forEach((el, i) => {
             el.setAttribute("aria-pressed", String(i === idx));
+            el.tabIndex = i === idx ? 0 : -1;
           });
           mediaCarousel.slides.forEach((el, i) => {
             el.setAttribute("aria-hidden", String(i !== idx));
@@ -708,11 +717,29 @@
 
         cards.forEach((el, i) => {
           el.addEventListener("click", () => {
-            if (!mobileQuery.matches) gotoIndex(i, true);
+            if (cardCarousel?.state.moved) {
+              cardCarousel.state.moved = false;
+              return;
+            }
+            gotoIndex(i, true);
           });
         });
         dots.forEach((el, i) => {
           el.addEventListener("click", () => gotoIndex(i, true));
+          el.addEventListener("keydown", (event) => {
+            const next = {
+              ArrowRight: (i + 1) % dots.length,
+              ArrowLeft: (i - 1 + dots.length) % dots.length,
+              Home: 0,
+              End: dots.length - 1,
+            }[event.key];
+
+            if (next === undefined) return;
+
+            event.preventDefault();
+            gotoIndex(next, true);
+            dots[next].focus();
+          });
         });
 
         const handleResize = () => {
