@@ -580,6 +580,10 @@
             indexRequester = typeof fn === "function" ? fn : null;
           },
           resetTransform() {
+            if (state.animId) {
+              cancelAnimationFrame(state.animId);
+              state.animId = 0;
+            }
             track.style.transform = "";
             state.x = 0;
           },
