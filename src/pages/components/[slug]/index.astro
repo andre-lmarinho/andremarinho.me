@@ -1,9 +1,8 @@
 ---
 import { getEntry, render } from "astro:content";
-import ContentHeader from "@/components/content/ContentHeader.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
+import ContentLayout from "@/layouts/ContentLayout.astro";
 import { getComponents, toComponent } from "@/lib/components";
 import { getComponentMetadata } from "@/lib/metadata";
 import { breadcrumbJsonLd, componentJsonLd } from "@/lib/seo";
@@ -33,15 +32,12 @@ const metadata = getComponentMetadata(component);
       { name: component.title, path: `/components/${component.slug}` },
     ])}
   />
-  <article class="page-container">
-    <ContentHeader
-      id={`component-${slug}`}
-      title={component.title}
-      description={component.description}
-      date={component.date}
-      tags={component.tags}
-    />
-
-    <div class="prose"><Content components={{ pre: CopyButton }} /></div>
-  </article>
+  <ContentLayout
+    Content={Content}
+    id={`component-${slug}`}
+    title={component.title}
+    description={component.description}
+    date={component.date}
+    tags={component.tags}
+  />
 </Base>

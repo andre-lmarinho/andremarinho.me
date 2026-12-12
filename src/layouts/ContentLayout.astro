@@ -1,0 +1,22 @@
+---
+import type { render } from "astro:content";
+import type { ComponentProps } from "astro/types";
+import ContentHeader from "@/components/content/ContentHeader.astro";
+import CopyButton from "@/components/ui/CopyButton.astro";
+
+type Props = ComponentProps<typeof ContentHeader> & {
+  Content: Awaited<ReturnType<typeof render>>["Content"];
+};
+
+const { Content, ...header } = Astro.props;
+---
+
+<article class="page-container">
+  <ContentHeader {...header} />
+
+  <div class="prose">
+    <Content components={{ pre: CopyButton }} />
+  </div>
+
+  <slot />
+</article>

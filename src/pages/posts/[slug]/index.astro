@@ -1,10 +1,10 @@
 ---
 import { getEntry, render } from "astro:content";
-import ContentHeader from "@/components/content/ContentHeader.astro";
 import ProjectList from "@/components/content/ProjectList.astro";
+import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
+import ContentLayout from "@/layouts/ContentLayout.astro";
 import { isPublished } from "@/lib/content";
 import { getPostMetadata } from "@/lib/metadata";
 import { getPosts, toPost } from "@/lib/posts";
@@ -33,26 +33,18 @@ const project = post.project ? await getProject(post.project) : null;
       { name: post.title, path: `/posts/${slug}` },
     ])}
   />
-  <article class="page-container">
-    <ContentHeader
-      id={`post-${slug}`}
-      title={post.title}
-      date={post.date}
-      tags={post.tags}
-      minutes={post.minutes}
-    />
-
-    <div class="prose"><Content components={{ pre: CopyButton }} /></div>
-    {project ? (
-      <aside
-        aria-labelledby="related-project"
-        class="mt-12 border-t border-border pt-8 sm:mt-16"
-      >
-        <h2 id="related-project" class="section-heading">
-          Related project
-        </h2>
+  <ContentLayout
+    Content={Content}
+    id={`post-${slug}`}
+    title={post.title}
+    date={post.date}
+    tags={post.tags}
+    minutes={post.minutes}
+  >
+    {project && (
+      <RelatedContent id="related-project" title="Related project">
         <ProjectList projects={[project]} />
-      </aside>
-    ) : null}
-  </article>
+      </RelatedContent>
+    )}
+  </ContentLayout>
 </Base>

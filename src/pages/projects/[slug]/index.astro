@@ -1,10 +1,10 @@
 ---
 import { getEntry, render } from "astro:content";
-import ContentHeader from "@/components/content/ContentHeader.astro";
 import PostList from "@/components/content/PostList.astro";
+import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
+import ContentLayout from "@/layouts/ContentLayout.astro";
 import { isPublished } from "@/lib/content";
 import { getProjectMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
@@ -35,26 +35,18 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
       { name: project.title, path: `/projects/${slug}` },
     ])}
   />
-  <article class="page-container">
-    <ContentHeader
-      id={`project-${slug}`}
-      title={project.title}
-      date={project.date}
-      tags={project.tags}
-      action={{ href: project.link, label: "View project" }}
-    />
-
-    <div class="prose"><Content components={{ pre: CopyButton }} /></div>
-    {posts.length > 0 ? (
-      <aside
-        aria-labelledby="related-notes"
-        class="mt-12 border-t border-border pt-8 sm:mt-16"
-      >
-        <h2 id="related-notes" class="section-heading">
-          Related notes
-        </h2>
+  <ContentLayout
+    Content={Content}
+    id={`project-${slug}`}
+    title={project.title}
+    date={project.date}
+    tags={project.tags}
+    action={{ href: project.link, label: "View project" }}
+  >
+    {posts.length > 0 && (
+      <RelatedContent id="related-notes" title="Related notes">
         <PostList posts={posts} />
-      </aside>
-    ) : null}
-  </article>
+      </RelatedContent>
+    )}
+  </ContentLayout>
 </Base>
