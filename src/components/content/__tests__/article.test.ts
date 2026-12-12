@@ -54,8 +54,10 @@ it("renders static article components and their Markdown children", () => {
   expect(
     document.querySelectorAll("figure svg rect, figure svg circle"),
   ).toHaveLength(2);
-  expect(document.querySelector(".article-source")?.getAttribute("rel")).toBe(
-    "noopener noreferrer",
-  );
+  expect(
+    document
+      .querySelector('a[href="https://example.test/info"]')
+      ?.getAttribute("rel"),
+  ).toBe("noopener noreferrer");
   expect(document.querySelector("astro-island")).toBeNull();
 });
