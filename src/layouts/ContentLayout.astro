@@ -4,6 +4,8 @@ import type { ComponentProps } from "astro/types";
 import ContentHeader from "@/components/content/ContentHeader.astro";
 import CopyButton from "@/components/ui/CopyButton.astro";
 
+import "@/styles/content.css";
+
 type Props = ComponentProps<typeof ContentHeader> & {
   Content: Awaited<ReturnType<typeof render>>["Content"];
 };
