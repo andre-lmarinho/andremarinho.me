@@ -4,13 +4,7 @@
   /* Prose */
 
   .prose {
-    margin-top: 2.5rem;
-    color: var(--color-foreground);
     line-height: 1.8;
-
-    @media (width >= 40rem) {
-      margin-top: 3rem;
-    }
   }
 
   .prose > * + * {
@@ -78,10 +72,8 @@
   }
 
   .prose pre {
-    overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: 0.375rem;
-    background: var(--color-surface);
     padding: 1rem;
     font-size: 0.875rem;
     line-height: 1.6;
@@ -110,29 +102,23 @@
     border-color: var(--color-border);
   }
 
-  /* Shared article styles */
+  /* Article elements */
 
   .article-card {
     border: 1px solid var(--color-border);
     border-radius: 0.75rem;
     background: var(--color-surface);
-  }
-
-  .article-card {
     padding: 1.25rem 1.5rem;
   }
 
-  .prose > :is(.article-card, .article-figure):not(:first-child) {
+  .prose > .article-card:not(:first-child) {
     margin-top: 2rem;
-  }
-
-  .article-eyebrow {
-    font-family: var(--font-mono);
   }
 
   .article-eyebrow {
     display: block;
     color: var(--color-muted);
+    font-family: var(--font-mono);
     font-size: 0.6875rem;
     font-weight: 500;
     letter-spacing: 0.14em;

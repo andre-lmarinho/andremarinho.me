@@ -10,10 +10,7 @@ type Props = {
 const { label = "Figure", meta, caption, width }: Props = Astro.props;
 ---
 
-<figure
-  class="article-figure overflow-hidden rounded-xl border border-border bg-surface"
-  data-width={width}
->
+<figure class="article-card overflow-hidden p-0" data-width={width}>
   <div
     class="flex justify-between gap-4 border-b border-border px-5 py-3 font-mono text-[0.6875rem] leading-[1.4] tracking-[0.12em] text-muted uppercase"
   >

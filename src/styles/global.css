@@ -18,14 +18,6 @@
 
 :root {
   color-scheme: light dark;
-  --page-width: 48rem;
-  --page-gutter: 1.5rem;
-}
-
-@media (width >= 64rem) {
-  :root {
-    --page-gutter: 2rem;
-  }
 }
 
 html {
@@ -54,10 +46,8 @@ html {
 
 /* The whole row is the link, so the whole row is the focus target. */
 .content-row:focus-visible {
-  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
   background-color: var(--color-surface);
-  transition-property: none;
 }
 
 ::selection {
@@ -84,9 +74,13 @@ html {
 @layer components {
   .page-container {
     width: 100%;
-    max-width: var(--page-width);
+    max-width: 48rem;
     margin-inline: auto;
-    padding-inline: var(--page-gutter);
+    padding-inline: 1.5rem;
+
+    @media (width >= 64rem) {
+      padding-inline: 2rem;
+    }
   }
 
   .page-heading {
