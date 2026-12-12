@@ -41,9 +41,10 @@ it("renders static article components and their Markdown children", () => {
   expect(range?.querySelectorAll('[aria-hidden="true"]')).toHaveLength(0);
   expect(document.querySelector("tbody td")?.textContent).toBe("LCP");
   expect(document.body.textContent).toContain("Sequential.");
-  expect(
-    document.querySelector(".article-decision-body strong")?.textContent,
-  ).toBe("promise");
+  const decision = asides.find(
+    (aside) => aside.firstElementChild?.textContent === "Engineering decision",
+  );
+  expect(decision?.querySelector("strong")?.textContent).toBe("promise");
   expect(document.querySelector("figure")?.getAttribute("data-width")).toBe(
     "full",
   );

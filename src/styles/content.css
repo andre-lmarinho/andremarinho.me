@@ -143,31 +143,6 @@
     text-transform: uppercase;
   }
 
-  /* Decision */
-
-  .article-decision {
-    border-left: 2px solid var(--color-accent);
-  }
-
-  .article-decision-title {
-    margin-top: 0.75rem;
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.4;
-    text-wrap: balance;
-  }
-
-  .article-decision-body {
-    margin-top: 0.5rem;
-    color: var(--color-muted);
-    font-size: 0.9375rem;
-    line-height: 1.7;
-  }
-
-  .prose .article-decision-body > * + * {
-    margin-top: 0.75em;
-  }
-
   /* Figure */
 
   .article-figure {
