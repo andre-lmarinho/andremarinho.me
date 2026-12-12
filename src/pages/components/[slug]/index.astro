@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from "astro:content";
 import JsonLd from "@/components/seo/JsonLd.astro";
+import CopyButton from "@/components/ui/CopyButton.astro";
 import Base from "@/layouts/Base.astro";
 import { getComponents, toComponent } from "@/lib/components";
 import { getComponentMetadata } from "@/lib/metadata";
@@ -34,6 +35,6 @@ const metadata = getComponentMetadata(component);
     <h1 class="page-heading">{component.title}</h1>
     <p class="page-description mt-3">{component.description}</p>
 
-    <div class="prose"><Content /></div>
+    <div class="prose"><Content components={{ pre: CopyButton }} /></div>
   </article>
 </Base>

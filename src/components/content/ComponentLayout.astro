@@ -1,5 +1,6 @@
 ---
 import { Code } from "astro:components";
+import CopyButton from "@/components/ui/CopyButton.astro";
 import { codeFormat } from "@/lib/code-format";
 
 type Props = {
@@ -60,33 +61,26 @@ const id = `example-${crypto.randomUUID()}`;
     role="tabpanel"
     id={`${id}-code`}
     aria-labelledby={`${id}-code-tab`}
-    class="relative overflow-hidden rounded-md"
+    class="overflow-hidden rounded-md"
     hidden
   >
-    <button
-      type="button"
-      class="action-link absolute top-3 right-3 cursor-pointer text-sm"
-      data-copy
-    >
-      Copy
-    </button>
-
-    <Code
-      code={code}
-      lang="html"
-      {...codeFormat}
-      transformers={[
-        {
-          pre(node) {
-            node.properties.tabIndex = 0;
+    <CopyButton text={code}>
+      <Code
+        slot="code"
+        code={code}
+        lang="html"
+        {...codeFormat}
+        transformers={[
+          {
+            pre(node) {
+              node.properties.tabIndex = 0;
+            },
           },
-        },
-      ]}
-      class="m-0 max-h-88 overflow-auto"
-    />
+        ]}
+        class="m-0 max-h-88 overflow-auto"
+      />
+    </CopyButton>
   </div>
-
-  <p class="sr-only" role="status" data-copy-status></p>
 </component-preview>
 
 <script>
@@ -100,10 +94,6 @@ class ComponentPreview extends HTMLElement {
       const tab = event.target.closest<HTMLButtonElement>('[role="tab"]');
 
       if (tab) this.selectTab(tab);
-
-      const copy = event.target.closest<HTMLButtonElement>("[data-copy]");
-
-      if (copy) void this.copyCode(copy);
     });
 
     this.addEventListener("keydown", (event) => {
@@ -143,32 +133,6 @@ class ComponentPreview extends HTMLElement {
       );
 
       if (panel) panel.hidden = !active;
-    }
-  }
-
-  private async copyCode(button: HTMLButtonElement) {
-    const code = this.querySelector("code");
-    const status = this.querySelector("[data-copy-status]");
-
-    if (!code || !status) return;
-
-    try {
-      await navigator.clipboard.writeText(
-        this.querySelector("iframe")?.srcdoc ?? code.textContent ?? "",
-      );
-
-      button.textContent = "Copied";
-      status.textContent = "Code copied.";
-    } catch {
-      const selection = window.getSelection();
-      const range = document.createRange();
-
-      range.selectNodeContents(code);
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-
-      button.textContent = "Selected";
-      status.textContent = "Copy the selected code.";
     }
   }
 }

@@ -57,6 +57,10 @@ geometry. Links inside sentences remain inline so text wraps naturally.
 `.article-*` styles the `Article*` components in
 `src/components/content/`. They are static.
 
+Map MDX `pre` elements to `CopyButton.astro` when rendering content. For an
+Astro `Code` component, use its named `code` slot instead. This component owns
+the wrapper, button, styles, and copy behavior.
+
 ## Cards and motion
 
 Each `.content-list` is an independent hover group. Hovering a `.content-row`
