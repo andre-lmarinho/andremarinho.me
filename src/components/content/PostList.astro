@@ -21,7 +21,7 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
             as={titleAs}
             title={post.title}
             id={`post-${post.slug}`}
-            class="text-lg leading-snug font-semibold group-hover:text-accent"
+            class="font-medium group-hover:text-accent"
           />
           {post.tags.length > 0 && (
             <div class="mt-2 flex flex-wrap gap-1.5">
