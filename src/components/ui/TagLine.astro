@@ -1,20 +1,15 @@
 ---
-import Icon from "@/components/ui/Icon.astro";
-
-type Props = { tags: string[]; class?: string };
-const { tags, class: className } = Astro.props;
+type Props = { tags: string[]; class?: string; wrap?: boolean; label?: string };
+const { tags, class: className, wrap = false, label = "Tags" } = Astro.props;
 ---
 
-<div
-  class:list={[
-    "flex min-w-0 items-center gap-2 text-muted-foreground",
-    className,
-  ]}
->
-  <Icon name="tag" class="size-4 shrink-0" aria-hidden="true" />
+<div class:list={["min-w-0 text-muted-foreground", className]}>
   <ul
-    class="flex h-5 min-w-0 flex-wrap content-start gap-1.5 overflow-clip"
-    aria-label="Tags"
+    class:list={[
+      "flex flex-wrap content-start gap-1.5",
+      !wrap && "h-5 overflow-clip",
+    ]}
+    aria-label={label}
   >
     {tags.map((tag) => (
       <li class="shrink-0 rounded-sm bg-muted px-2 py-0.5 text-xs whitespace-nowrap">
