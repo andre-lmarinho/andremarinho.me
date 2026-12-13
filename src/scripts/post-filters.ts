@@ -13,6 +13,8 @@ export function initPostFilters() {
       tags: JSON.parse(row.dataset.postTags ?? "[]") as string[],
     }),
   );
+  filters.hidden = false;
+  const overflow = initFilterOverflow(filters, Array.from(buttons));
   const controller = new AbortController();
   for (const button of buttons) {
     button.addEventListener(
@@ -28,14 +30,13 @@ export function initPostFilters() {
           filter.setAttribute("aria-pressed", String(filter === button));
         }
         status.textContent = `${count} ${count === 1 ? "post" : "posts"}`;
+        overflow?.update();
       },
       { signal: controller.signal },
     );
   }
-  filters.hidden = false;
-  const stopOverflow = initFilterOverflow(filters, Array.from(buttons));
   return () => {
-    stopOverflow?.();
+    overflow?.cleanup();
     controller.abort();
   };
 }
@@ -64,22 +65,22 @@ function initFilterOverflow(
     );
     let used = widths.reduce((sum, buttonWidth) => sum + buttonWidth, 0);
     used += gap * (buttons.length - 1);
-    let visible = buttons.length;
-
     toggle.hidden = used <= width;
+    const collapsed = new Set<HTMLButtonElement>();
     if (!toggle.hidden) {
-      while (visible > 1) {
-        visible--;
-        used -= widths[visible] + gap;
-        toggle.textContent = `${buttons.length - visible} Show all`;
-        if (used + gap + toggle.getBoundingClientRect().width <= width) break;
+      toggle.setAttribute("aria-expanded", "false");
+      used += gap + toggle.getBoundingClientRect().width;
+      for (let i = buttons.length - 1; i > 0 && used > width; i--) {
+        const button = buttons[i];
+        if (button.getAttribute("aria-pressed") === "true") continue;
+        collapsed.add(button);
+        used -= widths[i] + gap;
       }
-      if (expanded) toggle.textContent = "Show fewer";
     }
 
     toggle.setAttribute("aria-expanded", String(expanded && !toggle.hidden));
     if (!expanded) {
-      for (const button of buttons.slice(visible)) {
+      for (const button of collapsed) {
         if (focused === button) toggle.focus();
         button.hidden = true;
       }
@@ -89,7 +90,9 @@ function initFilterOverflow(
 
   const onToggle = () => {
     expanded = !expanded;
+    const firstHidden = buttons.find((button) => button.hidden);
     update();
+    if (expanded) firstHidden?.focus();
   };
   toggle.addEventListener("click", onToggle);
   const observer = new ResizeObserver(() => {
@@ -98,9 +101,12 @@ function initFilterOverflow(
   update();
   observer.observe(row);
   document.fonts.addEventListener("loadingdone", update);
-  return () => {
-    observer.disconnect();
-    toggle.removeEventListener("click", onToggle);
-    document.fonts.removeEventListener("loadingdone", update);
+  return {
+    update,
+    cleanup() {
+      observer.disconnect();
+      toggle.removeEventListener("click", onToggle);
+      document.fonts.removeEventListener("loadingdone", update);
+    },
   };
 }
