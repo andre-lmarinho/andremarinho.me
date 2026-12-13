@@ -1,8 +1,8 @@
 ---
-import ProjectList from "@/components/content/ProjectList.astro";
 import Base from "@/layouts/Base.astro";
 import { projectsMetadata } from "@/lib/metadata";
 import { getProjects } from "@/lib/projects";
+import ProjectList from "@/pages/projects/_components/ProjectList.astro";
 
 const projects = await getProjects();
 const caseStudies = projects.filter(

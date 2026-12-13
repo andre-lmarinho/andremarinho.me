@@ -1,4 +1,4 @@
-import { initPostFilters } from "./post-filters";
+import { initPostFilters } from "@/pages/posts/_components/post-filters";
 
 export function initNotFound() {
   const element = document.querySelector<HTMLElement>("[data-not-found]");

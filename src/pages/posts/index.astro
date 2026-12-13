@@ -1,9 +1,9 @@
 ---
-import PostFilters from "@/components/content/PostFilters.astro";
-import PostList from "@/components/content/PostList.astro";
 import Base from "@/layouts/Base.astro";
 import { postsMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
+import PostFilters from "@/pages/posts/_components/PostFilters.astro";
+import PostList from "@/pages/posts/_components/PostList.astro";
 
 const posts = await getPosts();
 ---

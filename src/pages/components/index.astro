@@ -1,8 +1,8 @@
 ---
-import ComponentList from "@/components/content/ComponentList.astro";
 import Base from "@/layouts/Base.astro";
 import { getComponents } from "@/lib/components";
 import { componentsMetadata } from "@/lib/metadata";
+import ComponentList from "@/pages/components/_components/ComponentList.astro";
 
 const components = await getComponents();
 ---
