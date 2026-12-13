@@ -15,12 +15,12 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
       <a
         href={`/posts/${post.slug}`}
         aria-label={post.title}
-        class="content-row group -mx-1.5 grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-2 rounded-md p-1.5 sm:gap-x-4"
+        class="content-row group -mx-1.5 grid grid-cols-1 items-start rounded-md p-1.5 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-4"
       >
         {post.date && (
           <time
             datetime={post.date}
-            class="col-start-1 row-start-1 flex h-6 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
+            class="col-start-1 row-start-2 flex h-6 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:row-start-1"
           >
             <Icon
               name="calendar"
@@ -30,16 +30,14 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
             {formatDate(post.date)}
           </time>
         )}
-        <div class="col-start-2 row-start-1">
-          <TitleArrow>
-            <MorphTitle
-              as={titleAs}
-              title={post.title}
-              id={`post-${post.slug}`}
-              class="font-medium group-hover:text-primary"
-            />
-          </TitleArrow>
-        </div>
+        <TitleArrow class="col-start-1 row-start-1 sm:col-start-2">
+          <MorphTitle
+            as={titleAs}
+            title={post.title}
+            id={`post-${post.slug}`}
+            class="font-medium group-hover:text-primary"
+          />
+        </TitleArrow>
       </a>
     </li>
   ))}
