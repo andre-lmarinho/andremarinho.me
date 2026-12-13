@@ -1,11 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
 import JsonLd from "@/components/seo/JsonLd.astro";
+import { getComponentMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, componentJsonLd } from "@/components/seo/seo";
 import Base from "@/layouts/Base.astro";
 import ContentLayout from "@/layouts/ContentLayout.astro";
 import { getComponents, toComponent } from "@/lib/components";
-import { getComponentMetadata } from "@/lib/metadata";
-import { breadcrumbJsonLd, componentJsonLd } from "@/lib/seo";
 
 export async function getStaticPaths() {
   return (await getComponents()).map(({ slug }) => ({

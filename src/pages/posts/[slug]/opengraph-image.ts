@@ -1,4 +1,4 @@
-import { createOpenGraphImage } from "@/lib/opengraph";
+import { createOpenGraphImage } from "@/components/seo/opengraph";
 import { getPost, getPosts } from "@/lib/posts";
 
 export async function getStaticPaths() {

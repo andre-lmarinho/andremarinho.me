@@ -2,12 +2,12 @@
 import { getEntry, render } from "astro:content";
 import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
+import { getPostMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, postJsonLd } from "@/components/seo/seo";
 import Base from "@/layouts/Base.astro";
 import ContentLayout from "@/layouts/ContentLayout.astro";
-import { getPostMetadata } from "@/lib/metadata";
 import { getPosts, toPost } from "@/lib/posts";
 import { getProject } from "@/lib/projects";
-import { breadcrumbJsonLd, postJsonLd } from "@/lib/seo";
 import ProjectList from "@/pages/projects/_components/ProjectList.astro";
 
 export async function getStaticPaths() {

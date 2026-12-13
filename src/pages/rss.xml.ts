@@ -1,8 +1,8 @@
 import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
+import { postsMetadata } from "@/components/seo/metadata";
 import { exportMdx } from "@/lib/markdown/export-mdx";
-import { postsMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
 import { siteName, siteUrl } from "@/lib/site";
 

@@ -1,7 +1,7 @@
-import type { Component } from "./components";
-import type { Post } from "./posts";
-import type { Project } from "./projects";
-import { jobTitle, siteDescription, siteName, siteUrl } from "./site";
+import type { Component } from "@/lib/components";
+import type { Post } from "@/lib/posts";
+import type { Project } from "@/lib/projects";
+import { jobTitle, siteDescription, siteName, siteUrl } from "@/lib/site";
 
 type SocialImage = {
   url: string;

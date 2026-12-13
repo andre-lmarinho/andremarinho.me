@@ -124,9 +124,9 @@ for the `.md` exports, RSS, and `llms-full.txt`.
 
 ## Structure
 
-- `src/components/` — content, layout, motion, seo and ui components
-- `src/layouts/` — `Base.astro` page shell
-- `src/lib/` — site config, content helpers, metadata, OpenGraph and SEO utilities
+- `src/components/` — content, motion, seo and ui components
+- `src/layouts/` — page shells and layout components
+- `src/lib/` — site config and content helpers
 - `src/pages/` — routes: index, about, posts, projects, 404, `sitemap.xml`
 - `src/scripts/` — client-side browser script
 - `src/styles/` — `global.css` and fonts
