@@ -3,22 +3,37 @@ import type { HTMLAttributes } from "astro/types";
 
 type Props = HTMLAttributes<"pre"> & {
   text?: string;
+  /** `block` overlays a code block; `inline` is a borderless button beside text. */
+  variant?: "block" | "inline";
+  label?: string;
 };
 
-const { text, ...props }: Props = Astro.props;
-const code = await Astro.slots.render("default");
+const {
+  text,
+  variant = "block",
+  label = "Copy",
+  class: className,
+  ...props
+}: Props = Astro.props;
+const inline = variant === "inline";
+const code = inline ? "" : await Astro.slots.render("default");
 ---
 
 <copy-button
   data-text={text}
   data-state="idle"
-  class="group/copy relative block [&_pre]:m-0"
+  class:list={[
+    "group/copy",
+    inline ? ["inline-flex", className] : "relative block [&_pre]:m-0",
+  ]}
 >
   <button
     type="button"
-    class="absolute top-2 right-2 z-1 grid size-8 cursor-pointer place-items-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
-    aria-label="Copy"
-    title="Copy"
+    class={inline
+      ? "grid size-7 cursor-pointer place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+      : "absolute top-2 right-2 z-1 grid size-8 cursor-pointer place-items-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"}
+    aria-label={label}
+    title={label}
   >
     <svg
       width="16"
@@ -54,11 +69,12 @@ const code = await Astro.slots.render("default");
     </svg>
   </button>
   <span class="sr-only" role="status"></span>
-  {Astro.slots.has("code") ? (
-    <slot name="code" />
-  ) : (
-    <pre {...props} set:html={code} />
-  )}
+  {!inline &&
+    (Astro.slots.has("code") ? (
+      <slot name="code" />
+    ) : (
+      <pre class={className} {...props} set:html={code} />
+    ))}
 </copy-button>
 
 <script>
@@ -75,16 +91,15 @@ class CopyButton extends HTMLElement {
   }
 
   private async copy(button: HTMLButtonElement) {
-    const target = this.querySelector("pre code");
+    const text =
+      this.dataset.text ?? this.querySelector("pre code")?.textContent;
     const status = this.querySelector('[role="status"]');
-    if (!target || !status) return;
+    if (text == null || !status) return;
 
     clearTimeout(this.resetTimer);
     button.disabled = true;
     try {
-      await navigator.clipboard.writeText(
-        this.dataset.text ?? target.textContent ?? "",
-      );
+      await navigator.clipboard.writeText(text);
       this.dataset.state = "done";
       status.textContent = "Copied to clipboard.";
     } catch {
