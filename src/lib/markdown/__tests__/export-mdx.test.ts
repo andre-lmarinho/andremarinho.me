@@ -4,8 +4,8 @@ import article from "@/components/content/__tests__/article.mdx?raw";
 import carousel from "@/content/components/feature-carousel/demo.html?raw";
 import demo from "@/content/projects/turistar/demo.webp";
 import turistar from "@/content/projects/turistar/index.mdx?raw";
-import { exportMdx } from "../markdown/export-mdx";
-import { siteUrl } from "../site";
+import { siteUrl } from "@/lib/site";
+import { exportMdx } from "../export-mdx";
 
 it("preserves the Turistar case evidence in plain Markdown", async () => {
   const body = turistar.replace(/^---\n[\s\S]*?\n---\n/, "");
