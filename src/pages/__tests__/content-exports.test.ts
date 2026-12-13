@@ -1,6 +1,5 @@
 import { expect, it, vi } from "vitest";
 import { siteName, siteUrl } from "@/lib/site";
-import { GET as componentIndexMarkdown } from "@/pages/components/index.md";
 import { GET as fullContext } from "@/pages/llms-full.txt";
 import {
   GET as postMarkdown,
@@ -147,22 +146,4 @@ it("exports the public overview and all content bodies", async () => {
     expect(document).not.toContain("Published:");
   }
   expect(text.split(content.body)).toHaveLength(6);
-});
-
-it("serves the component gallery as Markdown", async () => {
-  const response = await componentIndexMarkdown();
-  const text = await response.text();
-
-  expect(response.status).toBe(200);
-  expect(response.headers.get("content-type")).toBe(
-    "text/markdown; charset=utf-8",
-  );
-  expect(response.headers.get("link")).toContain(
-    `<${siteUrl}/components>; rel="canonical"`,
-  );
-  expect(text.startsWith("# Components\n\n> ")).toBe(true);
-  expect(text).toContain(`[${siteName}](${siteUrl}/about)`);
-  expect(text).toContain(
-    `[Example](${siteUrl}/components/published/index.md): ${content.descriptions.components}`,
-  );
 });

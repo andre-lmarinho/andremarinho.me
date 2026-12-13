@@ -83,15 +83,12 @@ export const projectsMetadata = pageMetadata(
   "/projects",
   "Projects by André Marinho",
 );
-export const componentsMetadata = {
-  ...pageMetadata(
-    `Components - ${siteName}`,
-    "Interface components you can try in the browser and copy into your own site.",
-    "/components",
-    "Components by André Marinho",
-  ),
-  markdown: "/components/index.md",
-};
+export const componentsMetadata = pageMetadata(
+  `Components - ${siteName}`,
+  "Interface components you can try in the browser and copy into your own site.",
+  "/components",
+  "Components by André Marinho",
+);
 
 export function getComponentMetadata(component: Component): PageMetadata {
   const { slug } = component;
