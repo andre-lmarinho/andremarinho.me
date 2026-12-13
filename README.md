@@ -110,7 +110,7 @@ without a date.
 
 Add `src/content/components/<slug>/index.mdx` with `title` and `description`
 in its frontmatter. Keep the standalone example in `demo.html` next to it.
-Import the HTML with `?raw` and pass it to `ComponentLayout` for the preview,
+Import the HTML with `?raw` and pass it to `ComponentPreview` for the preview,
 copy button, and Markdown export. The gallery and sitemap pick up the entry
 automatically.
 

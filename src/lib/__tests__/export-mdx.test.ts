@@ -56,7 +56,7 @@ it("exports the same standalone HTML used in a component preview", async () => {
   const markdown = await exportMdx({
     body: `import code from "./demo.html?raw";
 
-<ComponentLayout title="Feature Carousel" code={code} />
+<ComponentPreview title="Feature Carousel" code={code} />
 
 ## Features`,
     filePath: "src/content/components/feature-carousel/index.mdx",

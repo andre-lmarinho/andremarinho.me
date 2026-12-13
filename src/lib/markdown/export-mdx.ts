@@ -106,7 +106,7 @@ export async function exportMdx({
       case "ArticleSource":
         sections.push(`[${value("title") ?? value("href")}](${value("href")})`);
         break;
-      case "ComponentLayout": {
+      case "ComponentPreview": {
         const code = attributes.get("code");
 
         const path =

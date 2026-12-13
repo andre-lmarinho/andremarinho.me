@@ -4,8 +4,8 @@ import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getPostMetadata } from "@/components/seo/metadata";
 import { breadcrumbJsonLd, postJsonLd } from "@/components/seo/seo";
+import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import Base from "@/layouts/Base.astro";
-import ContentLayout from "@/layouts/ContentLayout.astro";
 import { getPosts, toPost } from "@/lib/posts";
 import { getProject } from "@/lib/projects";
 import ProjectList from "@/pages/projects/_components/ProjectList.astro";
@@ -31,7 +31,7 @@ const project = post.project ? await getProject(post.project) : null;
       { name: post.title, path: `/posts/${slug}` },
     ])}
   />
-  <ContentLayout
+  <ArticleLayout
     Content={Content}
     id={`post-${slug}`}
     title={post.title}
@@ -42,5 +42,5 @@ const project = post.project ? await getProject(post.project) : null;
         <ProjectList projects={[project]} />
       </RelatedContent>
     )}
-  </ContentLayout>
+  </ArticleLayout>
 </Base>
