@@ -3,7 +3,7 @@ title: Turistar
 summary: A shared trip planner with maps and budgets.
 seoDescription: An open-source trip planner I built and maintain, with shared itineraries, maps, budgets, and real-time collaboration.
 date: 2025-10-20
-tags: Next.js, Supabase, Event Sourcing, Leaflet, Playwright
+tags: React, Next.js, PostgreSQL, Real-time, Event Sourcing, Collaboration
 link: https://turistar.me/
 alt: Turistar cover diagram showing a map route next to an itinerary
 ---
@@ -84,25 +84,25 @@ Snapshots keep replay bounded, and a gap in the version sequence triggers a refe
   <title id="fig-event-flow">A board change becomes an immutable versioned event. The originating client applies it optimistically. Supabase Realtime delivers the event to other clients, which apply it when its version is the next one. A version gap triggers a snapshot refetch.</title>
   <defs>
     <marker id="fig-event-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-muted-foreground"/>
     </marker>
   </defs>
   <g class="font-body" text-anchor="middle">
-    <g class="fill-surface-2 stroke-border">
+    <g class="fill-background stroke-muted-foreground">
       <rect x="60" y="28" width="240" height="36" rx="4"/>
-      <rect x="60" y="88" width="240" height="36" rx="4" class="stroke-accent"/>
+      <rect x="60" y="88" width="240" height="36" rx="4" class="stroke-primary"/>
       <rect x="60" y="148" width="240" height="36" rx="4"/>
       <rect x="20" y="210" width="150" height="36" rx="4"/>
       <rect x="190" y="210" width="150" height="36" rx="4" stroke-dasharray="4 3" class="stroke-warning"/>
     </g>
     <g font-size="10" class="fill-foreground">
       <text x="180" y="50">Client applies optimistically</text>
-      <text x="180" y="110" class="fill-accent">Append immutable event</text>
+      <text x="180" y="110" class="fill-primary">Append immutable event</text>
       <text x="180" y="170">Realtime delivers to other clients</text>
       <text x="95" y="232">Apply if next version</text>
       <text x="265" y="232" class="fill-warning">Gap: refetch snapshot</text>
     </g>
-    <g fill="none" marker-end="url(#fig-event-arrow)" class="stroke-faint">
+    <g fill="none" marker-end="url(#fig-event-arrow)" class="stroke-muted-foreground">
       <path d="M180 64 V88"/>
       <path d="M180 124 V148"/>
       <path d="M180 184 V196 H95 V210"/>

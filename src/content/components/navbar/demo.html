@@ -7,13 +7,12 @@
     <style>
     :root {
       color-scheme: light dark;
-      --color-bg: light-dark(#f8fafc, #070a11);
-      --color-surface: light-dark(#f1f5f9, #0c1020);
-      --color-surface-2: light-dark(#e2e8f0, #111827);
-      --color-border: light-dark(#cbd5e1, #1e293b);
-      --color-foreground: light-dark(#0f172a, #e2e8f0);
-      --color-muted: light-dark(#475569, #94a3b8);
-      --color-accent: light-dark(#166534, #22c55e);
+      --color-bg: light-dark(#ffffff, #141414);
+      --color-surface: light-dark(#f7f7f7, #1d1d1c);
+      --color-border: light-dark(#d9d9d9, #323231);
+      --color-foreground: light-dark(#171717, #efede9);
+      --color-muted: light-dark(#525252, #b2afaa);
+      --color-accent: light-dark(#303030, #dcd6ce);
       --step: 3rem;
       --inset: 0.25rem;
     }
@@ -30,7 +29,9 @@
       background: var(--color-bg);
       color: var(--color-foreground);
       font:
-        1rem / 1.5 system-ui,
+        1rem / 1.5 "Instrument Sans",
+        ui-sans-serif,
+        system-ui,
         sans-serif;
     }
 
@@ -38,7 +39,7 @@
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: center;
-      gap: 3rem;
+      gap: clamp(2rem, 8vw, 3rem);
       width: min(100%, 30rem);
       margin-inline: auto;
     }
@@ -103,7 +104,7 @@
       inline-size: var(--step);
       block-size: var(--step);
       border-radius: 0.375rem;
-      background: var(--color-surface-2);
+      background: var(--color-surface);
       pointer-events: none;
       translate: 0 calc(var(--active, 0) * var(--step));
       transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);

@@ -13,6 +13,30 @@ Use this guide when composing UI, changing shared styles or adding interactions.
 `Base.astro` imports the global stylesheet.
 `ContentLayout.astro` imports the editorial stylesheet.
 
+## Color tokens
+
+The palette follows the shadcn naming: each token names a role, not a shade.
+Every token is `light-dark()` and works in both schemes.
+
+| Token                | Role                                       |
+| -------------------- | ------------------------------------------ |
+| `background`         | Page surface.                              |
+| `foreground`         | Primary text.                              |
+| `muted`              | Static fill: chips, inset panels, tracks.  |
+| `muted-foreground`   | Secondary text and icons.                  |
+| `accent`             | Interactive fill: hover, pressed, active.  |
+| `primary`            | Emphasis: links, titles on hover, markers. |
+| `primary-foreground` | Text and icons drawn on `primary`.         |
+| `border`             | Dividers and outlines.                     |
+| `ring`               | Focus indicator.                           |
+
+Separate fill from state on purpose. `accent` is darker than `muted`, so a
+chip using `muted` stays visible inside a hovered row. A state token that
+equals a static fill produces exactly that collision.
+
+Do not add a shade token for a one-off variant. Pick the role that already
+exists, or extend this table when a new role is real.
+
 ## Utilities and shared patterns
 
 Use Tailwind utilities for component-specific presentation, spacing, sizing

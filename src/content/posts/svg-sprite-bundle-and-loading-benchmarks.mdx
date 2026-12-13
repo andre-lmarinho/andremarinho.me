@@ -111,15 +111,15 @@ Total payload includes compressed HTML, CSS, JavaScript, and the SVG sprite when
       <text x="16" y="120">Sprite, 60 icons</text>
       <text x="16" y="170">Sprite, 500 icons</text>
     </g>
-    <rect x="200" y="56" width="308" height="24" rx="3" class="fill-faint"/>
-    <rect x="200" y="106" width="314" height="24" rx="3" class="fill-faint"/>
-    <rect x="200" y="156" width="440" height="24" rx="3" class="fill-accent/50"/>
-    <g font-size="9.5" text-anchor="end" class="font-mono fill-surface-2">
+    <rect x="200" y="56" width="308" height="24" rx="3" class="fill-muted-foreground"/>
+    <rect x="200" y="106" width="314" height="24" rx="3" class="fill-muted-foreground"/>
+    <rect x="200" y="156" width="440" height="24" rx="3" class="fill-primary"/>
+    <g font-size="9.5" text-anchor="end" class="font-mono fill-primary-foreground">
       <text x="500" y="72">51,586</text>
       <text x="506" y="122">52,481</text>
       <text x="632" y="172">73,589</text>
     </g>
-    <text x="16" y="216" font-size="9" class="fill-muted">Scoped sprite: +1.73% against inline · full-catalog sprite: +42.65%</text>
+    <text x="16" y="216" font-size="9" class="fill-muted-foreground">Scoped sprite: +1.73% against inline · full-catalog sprite: +42.65%</text>
   </g>
 </svg>
 
@@ -163,31 +163,31 @@ The first-page median timings were:
 <svg width="660" viewBox="0 0 660 290" role="img" aria-labelledby="fig-lcp-geometry">
   <title id="fig-lcp-geometry">Median first-page timings. Inline SVG: text painted at 796 ms, icons resolved at 791 ms. Sprite with 60 icons: text at 768 ms, icons at 872 ms. Sprite with 500 icons: text at 772 ms, icons at 1,019 ms.</title>
   <g class="font-body">
-    <circle cx="16" cy="24" r="4" class="fill-muted"/>
-    <text x="28" y="28" font-size="9.5" class="fill-muted">Text painted (LCP)</text>
-    <circle cx="170" cy="24" r="4" class="fill-accent"/>
-    <text x="182" y="28" font-size="9.5" class="fill-muted">Icons resolved (geometry)</text>
+    <circle cx="16" cy="24" r="4" class="fill-muted-foreground"/>
+    <text x="28" y="28" font-size="9.5" class="fill-muted-foreground">Text painted (LCP)</text>
+    <circle cx="170" cy="24" r="4" class="fill-primary"/>
+    <text x="182" y="28" font-size="9.5" class="fill-muted-foreground">Icons resolved (geometry)</text>
     <g font-size="10" class="fill-foreground">
       <text x="16" y="74">Inline SVG</text>
       <text x="16" y="144">Sprite, 60 icons</text>
       <text x="16" y="214">Sprite, 500 icons</text>
     </g>
-    <g font-size="9" class="fill-muted">
+    <g font-size="9" class="fill-muted-foreground">
       <text x="16" y="90" class="font-mono">LCP 796 · icons 791</text>
       <text x="16" y="160" class="font-mono">LCP 768 · icons 872</text>
       <text x="16" y="230" class="font-mono">LCP 772 · icons 1,019</text>
     </g>
-    <path d="M516 70 H518" stroke-width="2" fill="none" class="stroke-border"/>
-    <path d="M507 140 H549" stroke-width="2" fill="none" class="stroke-border"/>
-    <path d="M509 210 H608" stroke-width="2" fill="none" class="stroke-border"/>
-    <circle cx="518" cy="70" r="4" class="fill-muted"/>
-    <circle cx="516" cy="70" r="4" class="fill-accent"/>
-    <circle cx="507" cy="140" r="4" class="fill-muted"/>
-    <circle cx="549" cy="140" r="4" class="fill-accent"/>
-    <circle cx="509" cy="210" r="4" class="fill-muted"/>
-    <circle cx="608" cy="210" r="4" class="fill-accent"/>
-    <path d="M200 260 H640" fill="none" class="stroke-border"/>
-    <g font-size="9" text-anchor="middle" class="font-mono fill-muted">
+    <path d="M516 70 H518" stroke-width="2" fill="none" class="stroke-muted-foreground"/>
+    <path d="M507 140 H549" stroke-width="2" fill="none" class="stroke-muted-foreground"/>
+    <path d="M509 210 H608" stroke-width="2" fill="none" class="stroke-muted-foreground"/>
+    <circle cx="518" cy="70" r="4" class="fill-muted-foreground"/>
+    <circle cx="516" cy="70" r="4" class="fill-primary"/>
+    <circle cx="507" cy="140" r="4" class="fill-muted-foreground"/>
+    <circle cx="549" cy="140" r="4" class="fill-primary"/>
+    <circle cx="509" cy="210" r="4" class="fill-muted-foreground"/>
+    <circle cx="608" cy="210" r="4" class="fill-primary"/>
+    <path d="M200 260 H640" fill="none" class="stroke-muted-foreground"/>
+    <g font-size="9" text-anchor="middle" class="font-mono fill-muted-foreground">
       <text x="200" y="276">0 ms</text>
       <text x="400" y="276">500 ms</text>
       <text x="600" y="276">1,000 ms</text>

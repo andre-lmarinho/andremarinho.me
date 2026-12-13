@@ -17,10 +17,10 @@ const image = absoluteUrl(social.image.url);
 <meta name="color-scheme" content="light dark">
 <meta
   name="theme-color"
-  content="#f8fafc"
+  content="#ffffff"
   media="(prefers-color-scheme: light)"
 >
-<meta name="theme-color" content="#070a11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
 {metadata.noindex && <meta name="robots" content="noindex" />}
 {metadata.canonical && (
   <link rel="canonical" href={absoluteUrl(metadata.canonical)} />
@@ -83,20 +83,19 @@ const image = absoluteUrl(social.image.url);
 <meta name="twitter:image:alt" content={social.image.alt}>
 
 <link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
-<link rel="icon" href="/favicon.ico" sizes="256x256" type="image/x-icon">
-{[16, 32, 96].map((size) => (
-  <link
-    rel="icon"
-    href={`/favicon-${size}x${size}.png`}
-    sizes={`${size}x${size}`}
-    type="image/png"
-  />
-))}
 <link
   rel="icon"
-  href="/android-icon-192x192.png"
-  sizes="192x192"
-  type="image/png"
+  href="/logo/favicon.svg"
+  sizes="any"
+  type="image/svg+xml"
+  media="(prefers-color-scheme: light)"
+>
+<link
+  rel="icon"
+  href="/logo/favicon-dark.svg"
+  sizes="any"
+  type="image/svg+xml"
+  media="(prefers-color-scheme: dark)"
 >
 <link
   rel="apple-touch-icon"
@@ -104,8 +103,6 @@ const image = absoluteUrl(social.image.url);
   sizes="180x180"
   type="image/png"
 >
-<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
-
 <link
   rel="preload"
   href={instrumentSans}

@@ -11,13 +11,13 @@ type Props = {
 const { code, title }: Props = Astro.props;
 const id = `example-${crypto.randomUUID()}`;
 const tabClass =
-  "action-link group/tab cursor-pointer justify-center px-3 text-sm text-muted transition-colors hover:text-accent aria-selected:text-foreground focus-visible:outline-none!";
+  "action-link group/tab cursor-pointer justify-center px-3 text-sm text-muted-foreground transition-colors hover:text-primary aria-selected:text-foreground focus-visible:outline-none!";
 const labelClass =
-  "rounded-sm group-focus-visible/tab:outline-2 group-focus-visible/tab:outline-offset-1 group-focus-visible/tab:outline-accent";
+  "rounded-sm group-focus-visible/tab:outline-2 group-focus-visible/tab:outline-offset-1 group-focus-visible/tab:outline-ring";
 ---
 
 <component-preview
-  class="bg-surface my-8 block rounded-md border border-border p-1"
+  class="bg-muted my-8 block rounded-md border border-border p-1"
 >
   <div
     role="tablist"
@@ -50,7 +50,7 @@ const labelClass =
 
     <span
       aria-hidden="true"
-      class="pointer-events-none absolute bottom-0 left-0 z-10 h-0.5 w-[calc(50%-0.25rem)] rounded-full bg-accent transition-transform duration-200 ease-out peer-aria-selected:translate-x-[calc(100%+0.5rem)] motion-reduce:transition-none"
+      class="pointer-events-none absolute bottom-0 left-0 z-10 h-0.5 w-[calc(50%-0.25rem)] rounded-full bg-primary transition-transform duration-200 ease-out peer-aria-selected:translate-x-[calc(100%+0.5rem)] motion-reduce:transition-none"
     ></span>
   </div>
 
@@ -64,7 +64,7 @@ const labelClass =
       title={`${title} interactive preview`}
       srcdoc={code}
       sandbox="allow-scripts"
-      class="block h-72 w-full border-0 bg-surface"
+      class="block h-72 w-full border-0 bg-muted"
     ></iframe>
   </div>
 

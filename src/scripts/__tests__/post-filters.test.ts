@@ -112,9 +112,16 @@ it("reserves room for the toggle, expands and collapses, and responds to resize"
     toggle.click();
     expect(visibleFilters()).toHaveLength(4);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(visibleFilters()[2]);
+
+    const lastFilter = row.querySelector<HTMLButtonElement>(
+      '[data-post-filter="C"]',
+    );
+    lastFilter?.click();
 
     toggle.click();
     expect(visibleFilters()).toHaveLength(2);
+    expect(visibleFilters()[1]).toBe(lastFilter);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
 
     width = 240;

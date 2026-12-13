@@ -1,0 +1,28 @@
+---
+type Props = { start: string; end?: string; class: string };
+const { start, end, class: textClass } = Astro.props;
+
+const formatMonth = (month: string) =>
+  `${month.slice(5, 7)}.${month.slice(0, 4)}`;
+const monthIndex = (month: string) =>
+  Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1;
+
+const currentMonth = new Date().toISOString().slice(0, 7);
+// Count both boundary months, as in the supplied career timeline.
+const totalMonths = monthIndex(end ?? currentMonth) - monthIndex(start) + 1;
+const years = Math.floor(totalMonths / 12);
+const months = totalMonths % 12;
+const duration = `${years}y ${String(months).padStart(2, "0")}m`;
+---
+
+<p
+  class:list={[
+    "font-mono text-xs leading-5 sm:text-right sm:whitespace-nowrap",
+    textClass,
+  ]}
+>
+  <time datetime={start}>{formatMonth(start)}</time>
+  {" – "}
+  {end ? <time datetime={end}>{formatMonth(end)}</time> : "Present"}
+  {" · "}{duration}
+</p>

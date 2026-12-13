@@ -65,7 +65,13 @@ it("uses the site color tokens in the rendered PNG", async () => {
     colors.add(`#${data.subarray(pixel, pixel + 3).toString("hex")}`);
   }
 
-  for (const token of ["bg", "foreground", "muted", "border", "accent"]) {
+  for (const token of [
+    "background",
+    "foreground",
+    "muted-foreground",
+    "border",
+    "primary",
+  ]) {
     const color = declared.get(token);
     expect(color, `global.css is missing --color-${token}`).toBeDefined();
     expect(

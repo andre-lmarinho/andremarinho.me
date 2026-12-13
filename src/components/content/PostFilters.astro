@@ -20,19 +20,21 @@ const filters = [...tagCounts].sort(
 ---
 
 {filters.length > 0 && (
-  <div class="mt-8 mb-5" data-post-filters hidden>
-    <fieldset class="flex min-w-0 flex-wrap gap-2" data-post-filter-row>
+  <div class="mt-5 mb-3" data-post-filters hidden>
+    <fieldset
+      class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+      data-post-filter-row
+    >
       <legend class="sr-only">Filter posts by tag</legend>
 
-      {[["", posts.length] as const, ...filters].map(([tag, count]) => (
+      {["", ...filters.map(([tag]) => tag)].map((tag) => (
         <button
           type="button"
           data-post-filter={tag}
           aria-pressed={tag === "" ? "true" : "false"}
-          class="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-surface-2 px-3 py-1.5 text-sm whitespace-nowrap text-muted hover:text-foreground aria-pressed:bg-foreground aria-pressed:text-bg"
+          class="max-w-full cursor-pointer rounded-md px-3 py-2 text-sm text-muted-foreground wrap-anywhere hover:bg-accent hover:text-foreground aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-border"
         >
           {tag || "All"}
-          <span class="text-xs tabular-nums">{count}</span>
         </button>
       ))}
 
@@ -40,10 +42,27 @@ const filters = [...tagCounts].sort(
         type="button"
         data-post-filter-toggle
         aria-expanded="false"
-        class="inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full bg-surface-2 px-3 py-1.5 text-sm text-muted tabular-nums hover:text-foreground"
+        class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md p-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground"
         hidden
       >
-        Show all
+        <span class="group-aria-expanded:hidden">More tags</span>
+        <span class="hidden group-aria-expanded:inline">Fewer tags</span>
+        <svg
+          aria-hidden="true"
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          class="group-aria-expanded:rotate-180"
+        >
+          <path
+            d="m3 4.5 3 3 3-3"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
       </button>
     </fieldset>
 

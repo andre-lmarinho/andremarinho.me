@@ -1,0 +1,20 @@
+---
+type Props = { tags: string[]; class?: string; wrap?: boolean; label?: string };
+const { tags, class: className, wrap = false, label = "Tags" } = Astro.props;
+---
+
+<div class:list={["min-w-0 text-muted-foreground", className]}>
+  <ul
+    class:list={[
+      "flex flex-wrap content-start gap-1.5",
+      !wrap && "h-5 overflow-clip",
+    ]}
+    aria-label={label}
+  >
+    {tags.map((tag) => (
+      <li class="shrink-0 rounded-sm bg-muted px-2 py-0.5 text-xs whitespace-nowrap">
+        {tag}
+      </li>
+    ))}
+  </ul>
+</div>

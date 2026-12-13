@@ -32,7 +32,7 @@ export async function createOpenGraphImage({
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
-        backgroundColor: "#070a11",
+        backgroundColor: "#141414",
         fontFamily: "Instrument Sans",
         padding: 72,
       },
@@ -47,7 +47,7 @@ export async function createOpenGraphImage({
                 props: {
                   style: {
                     display: "flex",
-                    color: "#e2e8f0",
+                    color: "#efede9",
                     fontWeight: 600,
                     // Keep long titles clear of the description below them.
                     fontSize: title.length > 44 ? 68 : 84,
@@ -63,7 +63,7 @@ export async function createOpenGraphImage({
                     props: {
                       style: {
                         display: "flex",
-                        color: "#94a3b8",
+                        color: "#b2afaa",
                         fontSize: 30,
                         lineHeight: 1.4,
                         maxWidth: 900,
@@ -87,7 +87,7 @@ export async function createOpenGraphImage({
                     display: "flex",
                     height: 1,
                     width: "100%",
-                    backgroundColor: "#1e293b",
+                    backgroundColor: "#323231",
                     marginTop: 44,
                   },
                 },
@@ -98,7 +98,7 @@ export async function createOpenGraphImage({
                   style: {
                     fontFamily: "JetBrains Mono",
                     fontSize: 22,
-                    color: "#22c55e",
+                    color: "#dcd6ce",
                   },
                   children: `andremarinho.me${path}`,
                 },

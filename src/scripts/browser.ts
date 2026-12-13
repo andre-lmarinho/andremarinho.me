@@ -42,6 +42,13 @@ export function initNotFound() {
 }
 
 export function initBrowser() {
+  console.info(
+    "%cAndré Marinho\n%cSoftware Engineer\n\n%cThanks for looking under the hood!\n\nhttps://github.com/andre-lmarinho/me",
+    "font-size: 18px; font-weight: 700;",
+    "font-size: 13px; color: color-mix(in srgb, currentColor 80%, transparent);",
+    "",
+  );
+
   const controller = new AbortController();
   const options = { signal: controller.signal };
   let stopNotFound: (() => void) | undefined;

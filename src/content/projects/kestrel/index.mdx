@@ -3,7 +3,7 @@ title: Kestrel
 summary: An agent for Microsoft email and calendars with approval before changes.
 seoDescription: An agent for Microsoft accounts that shows which actions it can take and asks for approval before sending email, scheduling, or deleting items.
 date: 2026-01-22
-tags: TypeScript, Node.js, MCP, Microsoft Graph, SSE
+tags: TypeScript, AI Agents, MCP, OAuth, Human-in-the-Loop
 alt: Kestrel cover diagram linking an action request to its permission and activity log
 ---
 
@@ -68,29 +68,29 @@ The product gave the agent a defined set of tools instead of a Microsoft Graph t
   <title id="fig-kestrel-boundary">The agent calls defined MCP tools. Each tool applies its policy: Auto runs the call, Ask waits for the person, and Off blocks it. Sensitive actions such as sends, scheduling and deletions require recorded approval before reaching Microsoft Graph.</title>
   <defs>
     <marker id="fig-kestrel-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-muted-foreground"/>
     </marker>
   </defs>
   <g class="font-body" text-anchor="middle">
-    <g class="fill-surface-2 stroke-border">
+    <g class="fill-background stroke-muted-foreground">
       <rect x="60" y="26" width="240" height="34" rx="4"/>
       <rect x="60" y="82" width="240" height="34" rx="4"/>
       <rect x="60" y="138" width="240" height="34" rx="4" class="stroke-warning"/>
-      <rect x="60" y="194" width="240" height="34" rx="4" class="stroke-accent"/>
+      <rect x="60" y="194" width="240" height="34" rx="4" class="stroke-primary"/>
     </g>
     <g font-size="10" class="fill-foreground">
       <text x="180" y="47">Agent</text>
       <text x="180" y="103">MCP tool · policy Auto, Ask or Off</text>
-      <text x="180" y="152" class="fill-warning">Human approval</text><text x="180" y="165" font-size="8.5" class="fill-muted">sends · scheduling · deletions</text>
-      <text x="180" y="215" class="fill-accent">Microsoft Graph</text>
+      <text x="180" y="152" class="fill-warning">Human approval</text><text x="180" y="165" font-size="8.5" class="fill-muted-foreground">sends · scheduling · deletions</text>
+      <text x="180" y="215" class="fill-primary">Microsoft Graph</text>
     </g>
-    <g fill="none" marker-end="url(#fig-kestrel-arrow)" class="stroke-faint">
+    <g fill="none" marker-end="url(#fig-kestrel-arrow)" class="stroke-muted-foreground">
       <path d="M180 60 V82"/>
       <path d="M180 116 V138"/>
       <path d="M180 172 V194"/>
     </g>
-    <text x="180" y="258" font-size="8.5" class="fill-muted">Approval decisions are recorded in the activity timeline.</text>
-    <text x="180" y="276" font-size="8.5" class="fill-muted">Auto runs · Ask waits · Off blocks</text>
+    <text x="180" y="258" font-size="8.5" class="fill-muted-foreground">Approval decisions are recorded in the activity timeline.</text>
+    <text x="180" y="276" font-size="8.5" class="fill-muted-foreground">Auto runs · Ask waits · Off blocks</text>
   </g>
 </svg>
 

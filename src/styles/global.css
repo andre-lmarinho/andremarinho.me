@@ -2,15 +2,16 @@
 @import "./fonts.css";
 
 @theme {
-  --color-bg: light-dark(#f8fafc, #070a11);
-  --color-surface: light-dark(#f1f5f9, #0c1020);
-  --color-surface-2: light-dark(#e2e8f0, #111827);
-  --color-border: light-dark(#cbd5e1, #1e293b);
-  --color-muted: light-dark(#475569, #94a3b8);
-  --color-faint: light-dark(#58677c, #7e8ca3);
-  --color-foreground: light-dark(#0f172a, #e2e8f0);
-  --color-accent: light-dark(#166534, #22c55e);
-  --color-warning: light-dark(#b45309, #f59e0b);
+  --color-background: light-dark(#ffffff, #141414);
+  --color-foreground: light-dark(#171717, #efede9);
+  --color-muted: light-dark(#f7f7f7, #1d1d1c);
+  --color-muted-foreground: light-dark(#525252, #b2afaa);
+  --color-accent: light-dark(#e5e5e5, #2a2a29);
+  --color-primary: light-dark(#303030, #dcd6ce);
+  --color-primary-foreground: light-dark(#ffffff, #141414);
+  --color-border: light-dark(#d9d9d9, #323231);
+  --color-ring: light-dark(#303030, #dcd6ce);
+  --color-warning: light-dark(#92400e, #fbbf24);
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
@@ -32,7 +33,7 @@ html {
 }
 
 :is(a, button):focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-ring);
   outline-offset: 4px;
   transition-property: none;
 }
@@ -47,17 +48,18 @@ html {
 /* The whole row is the link, so the whole row is the focus target. */
 .content-row:focus-visible {
   outline-offset: -2px;
-  background-color: var(--color-surface);
+  background-color: var(--color-accent);
 }
 
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-bg);
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+  fill: var(--color-primary-foreground);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .content-row:hover {
-    background-color: var(--color-surface);
+    background-color: var(--color-accent);
     box-shadow: 0 12px 28px -20px light-dark(rgb(0 0 0 / 15%), rgb(0 0 0 / 80%));
   }
 
@@ -68,19 +70,13 @@ html {
 }
 
 .content-row:active {
-  background-color: var(--color-surface-2);
+  background-color: var(--color-accent);
 }
 
 @layer components {
   .page-container {
-    width: 100%;
-    max-width: 48rem;
+    width: min(calc(100% - 3rem), 48rem);
     margin-inline: auto;
-    padding-inline: 1.5rem;
-
-    @media (width >= 64rem) {
-      padding-inline: 2rem;
-    }
   }
 
   .page-heading {
@@ -92,7 +88,7 @@ html {
   }
 
   .page-description {
-    color: var(--color-muted);
+    color: var(--color-muted-foreground);
     line-height: 1.625;
   }
 
@@ -119,12 +115,12 @@ html {
 
   .prose a,
   .text-link {
-    color: var(--color-accent);
+    color: var(--color-primary);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-decoration-color: color-mix(
       in srgb,
-      var(--color-accent) 45%,
+      var(--color-primary) 45%,
       transparent
     );
     text-underline-offset: 4px;

@@ -1,7 +1,7 @@
 export const codeFormat = {
   themes: {
-    light: "github-light-high-contrast",
-    dark: "github-dark",
+    light: "github-light-default",
+    dark: "github-dark-default",
   },
   defaultColor: "light-dark()",
   wrap: false,
