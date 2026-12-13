@@ -8,15 +8,17 @@ type Props = HTMLAttributes<"svg"> & {
     | "instagram"
     | "mail"
     | "arrow-right"
-    | "calendar";
+    | "calendar"
+    | "tag";
 };
 const { name, ...props }: Props = Astro.props;
-const strokeIcon = name === "mail" || name === "arrow-right";
+const strokeIcon = name === "mail" || name === "arrow-right" || name === "tag";
 const viewBoxes: Partial<Record<Props["name"], string>> = {
   calendar: "0 0 256 256",
   linkedin: "0 0 448 512",
 };
 const paths = {
+  tag: "M6.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592-5.592a2.41 2.41 0 0 0 0-3.408l-7.71-7.71A2 2 0 0 0 11.172 3H6a3 3 0 0 0-3 3Z",
   calendar:
     "M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-68-76a12,12,0,1,1-12-12A12,12,0,0,1,140,132Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,132ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,140,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z",
   github:

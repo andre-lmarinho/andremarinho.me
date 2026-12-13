@@ -1,6 +1,7 @@
 ---
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import Image from "@/components/ui/ResponsiveImage.astro";
+import TagLine from "@/components/ui/TagLine.astro";
 import TitleArrow from "@/components/ui/TitleArrow.astro";
 import type { Project } from "@/lib/projects";
 
@@ -50,12 +51,8 @@ const coverWidths = [320, 360, 480, 640, 720, 960, 1440];
             </TitleArrow>
             <p class="text-sm leading-relaxed text-muted">{project.summary}</p>
             {project.category === "case-study" && project.tags.length > 0 && (
-              <div class="mt-3 flex flex-wrap gap-1.5">
-                {project.tags.map((tag) => (
-                  <span class="rounded-sm bg-surface px-2 py-0.5 text-xs text-muted">
-                    {tag}
-                  </span>
-                ))}
+              <div class="mt-3">
+                <TagLine tags={project.tags} />
               </div>
             )}
           </div>

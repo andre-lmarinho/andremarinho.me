@@ -1,5 +1,6 @@
 ---
 import MorphTitle from "@/components/motion/MorphTitle.astro";
+import TagLine from "@/components/ui/TagLine.astro";
 
 type Props = {
   id: string;
@@ -24,15 +25,7 @@ const { id, title, tags, action } = Astro.props;
 
   {(tags.length > 0 || action?.href) && (
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {tags.length > 0 && (
-        <div class="flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <span class="rounded-sm bg-surface px-2 py-0.5 text-xs text-muted">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
+      {tags.length > 0 && <TagLine tags={tags} />}
 
       {action?.href && (
         <a
