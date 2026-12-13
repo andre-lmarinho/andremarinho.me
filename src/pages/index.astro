@@ -18,7 +18,7 @@ const [featuredProjects, featuredTools, latestPosts] = await Promise.all([
 ]);
 const projects = featuredProjects.filter((project) => project !== null);
 const tools = featuredTools.filter((project) => project !== null);
-const posts = latestPosts.slice(0, 3);
+const posts = latestPosts.slice(0, 6);
 ---
 
 <Base metadata={homeMetadata}>

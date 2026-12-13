@@ -1,6 +1,6 @@
 ---
 import MorphTitle from "@/components/motion/MorphTitle.astro";
-import Icon from "@/components/ui/Icon.astro";
+import TitleArrow from "@/components/ui/TitleArrow.astro";
 import type { Component } from "@/lib/components";
 
 type Props = { components: Component[] };
@@ -12,24 +12,19 @@ const { components } = Astro.props;
     <li>
       <a
         href={`/components/${component.slug}`}
-        class="content-row group flex items-center justify-between gap-5 rounded-md border border-border p-5"
+        class="content-row group block rounded-md border border-border p-5"
       >
-        <div class="min-w-0 flex-1">
+        <TitleArrow>
           <MorphTitle
             as="h2"
             title={component.title}
             id={`component-${component.slug}`}
             class="font-medium group-hover:text-accent"
           />
-          <p class="mt-2 text-sm leading-relaxed text-muted">
-            {component.description}
-          </p>
-        </div>
-        <Icon
-          name="arrow-right"
-          class="size-4 shrink-0 text-accent"
-          aria-hidden="true"
-        />
+        </TitleArrow>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          {component.description}
+        </p>
       </a>
     </li>
   ))}
