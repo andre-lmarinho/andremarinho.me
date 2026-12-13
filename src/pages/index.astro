@@ -33,14 +33,14 @@ const posts = latestPosts.slice(0, 6);
       about what to build and why.
     </p>
 
-    <ul class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 text-xs">
+    <ul class="-mx-3 mt-4 flex flex-wrap items-center text-xs">
       {socials.slice(0, 2).map(({ label, href, icon }) => (
         <li>
           <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            class="action-link gap-x-2 text-muted-foreground transition-colors hover:text-primary"
+            class="action-link gap-x-2 px-3 py-3.5 text-muted-foreground transition-colors hover:text-primary"
           >
             <Icon name={icon} class="h-3.5 w-3.5" aria-hidden="true" />
             {label}
@@ -50,7 +50,7 @@ const posts = latestPosts.slice(0, 6);
       <li>
         <a
           href="/about"
-          class="action-link group gap-x-2 text-muted-foreground transition-colors hover:text-primary"
+          class="action-link group gap-x-2 px-3 py-3.5 text-muted-foreground transition-colors hover:text-primary"
         >
           About me
           <Icon
