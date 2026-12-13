@@ -7,24 +7,23 @@ type Props = { components: Component[] };
 const { components } = Astro.props;
 ---
 
-<ul class="content-list mt-8 flex flex-col gap-4">
+<ul
+  class="mt-8 divide-y divide-border overflow-hidden rounded-md border border-border"
+>
   {components.map((component) => (
     <li>
       <a
         href={`/components/${component.slug}`}
-        class="content-row group block rounded-md border border-border p-5"
+        class="content-row group block px-5 py-4"
       >
         <TitleArrow>
           <MorphTitle
             as="h2"
             title={component.title}
             id={`component-${component.slug}`}
-            class="font-medium group-hover:text-primary"
+            class="text-lg font-medium group-hover:text-primary"
           />
         </TitleArrow>
-        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {component.description}
-        </p>
       </a>
     </li>
   ))}
