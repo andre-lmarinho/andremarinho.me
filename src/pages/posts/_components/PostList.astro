@@ -2,11 +2,18 @@
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import Icon from "@/components/ui/Icon.astro";
 import TitleArrow from "@/components/ui/TitleArrow.astro";
-import { formatDate } from "@/lib/content";
 import type { Post } from "@/lib/posts";
 
 type Props = { posts: Post[]; titleAs?: "h2" | "h3" };
 const { posts, titleAs = "h3" }: Props = Astro.props;
+
+const formatDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 ---
 
 <ol class="content-list mt-4 flex flex-col gap-3 sm:gap-1">

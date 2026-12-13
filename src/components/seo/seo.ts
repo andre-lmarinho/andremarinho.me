@@ -1,8 +1,14 @@
 import portrait from "@/assets/images/me/andre-marinho.webp";
-import type { Component } from "./components";
-import type { Post } from "./posts";
-import type { Project } from "./projects";
-import { jobTitle, siteDescription, siteName, siteUrl, socials } from "./site";
+import type { Component } from "@/lib/components";
+import type { Post } from "@/lib/posts";
+import type { Project } from "@/lib/projects";
+import {
+  jobTitle,
+  siteDescription,
+  siteName,
+  siteUrl,
+  socials,
+} from "@/lib/site";
 
 const author = {
   "@type": "Person",

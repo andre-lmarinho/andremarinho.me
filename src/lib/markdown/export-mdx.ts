@@ -1,7 +1,7 @@
 import type { ImageMetadata } from "astro";
 import { mdxToMdast } from "satteri";
 import { siteUrl } from "../site";
-import { benchmarkSummary } from "./benchmark";
+import { type BenchmarkProps, defaultBenchmarkLabel } from "./benchmark-props";
 
 const images = import.meta.glob<ImageMetadata>(
   "/src/content/**/*.{avif,jpeg,jpg,png,webp}",
@@ -12,6 +12,23 @@ const demos = import.meta.glob<string>("/src/content/components/**/*.html", {
   query: "?raw",
   import: "default",
 });
+
+function benchmarkSummary({
+  label = defaultBenchmarkLabel,
+  before,
+  after,
+  beforeLabel,
+  afterLabel,
+  note,
+}: BenchmarkProps) {
+  const details = [...new Set([beforeLabel, afterLabel])].filter(
+    (value) => value && !/^(before|after)$/i.test(value),
+  );
+  const context = [...details, note].filter(Boolean).join(" · ");
+  const measurement =
+    before || after ? ` ${before || "no data"} → ${after || "no data"}` : "";
+  return `**${label}:**${measurement}${context ? ` (${context})` : ""}`;
+}
 
 export async function exportMdx({
   body,
@@ -106,7 +123,7 @@ export async function exportMdx({
       case "ArticleSource":
         sections.push(`[${value("title") ?? value("href")}](${value("href")})`);
         break;
-      case "ComponentLayout": {
+      case "ComponentPreview": {
         const code = attributes.get("code");
 
         const path =

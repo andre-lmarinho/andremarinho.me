@@ -1,4 +1,4 @@
-import { createOpenGraphImage } from "@/lib/opengraph";
+import { createOpenGraphImage } from "@/components/seo/opengraph";
 import { siteDescription, siteName } from "@/lib/site";
 
 export const GET = () =>

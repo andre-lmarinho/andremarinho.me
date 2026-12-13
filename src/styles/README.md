@@ -11,7 +11,7 @@ Use this guide when composing UI, changing shared styles or adding interactions.
 | `fonts.css`   | Font face declarations.                                              |
 
 `Base.astro` imports the global stylesheet.
-`ContentLayout.astro` imports the editorial stylesheet.
+`ArticleLayout.astro` imports the editorial stylesheet.
 
 ## Color tokens
 
@@ -87,7 +87,7 @@ global pseudo-elements.
 
 ## Editorial content
 
-`ContentLayout.astro` owns the article structure, content header, body
+`ArticleLayout.astro` owns the article structure, content header, body
 spacing and Markdown rendering.
 
 `.prose` defines editorial rhythm and descendant styles for rendered HTML.

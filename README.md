@@ -110,7 +110,7 @@ without a date.
 
 Add `src/content/components/<slug>/index.mdx` with `title` and `description`
 in its frontmatter. Keep the standalone example in `demo.html` next to it.
-Import the HTML with `?raw` and pass it to `ComponentLayout` for the preview,
+Import the HTML with `?raw` and pass it to `ComponentPreview` for the preview,
 copy button, and Markdown export. The gallery and sitemap pick up the entry
 automatically.
 
@@ -124,9 +124,9 @@ for the `.md` exports, RSS, and `llms-full.txt`.
 
 ## Structure
 
-- `src/components/` — content, layout, motion, seo and ui components
-- `src/layouts/` — `Base.astro` page shell
-- `src/lib/` — site config, content helpers, metadata, OpenGraph and SEO utilities
+- `src/components/` — content, motion, seo and ui components
+- `src/layouts/` — page shells and layout components
+- `src/lib/` — site config and content helpers
 - `src/pages/` — routes: index, about, posts, projects, 404, `sitemap.xml`
 - `src/scripts/` — client-side browser script
 - `src/styles/` — `global.css` and fonts

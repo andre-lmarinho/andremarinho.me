@@ -1,14 +1,14 @@
 ---
 import { getEntry, render } from "astro:content";
-import PostList from "@/components/content/PostList.astro";
 import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
+import { getProjectMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, projectJsonLd } from "@/components/seo/seo";
+import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import Base from "@/layouts/Base.astro";
-import ContentLayout from "@/layouts/ContentLayout.astro";
-import { getProjectMetadata } from "@/lib/metadata";
 import { getPosts } from "@/lib/posts";
 import { getProjects, toProject } from "@/lib/projects";
-import { breadcrumbJsonLd, projectJsonLd } from "@/lib/seo";
+import PostList from "@/pages/posts/_components/PostList.astro";
 
 export async function getStaticPaths() {
   return (await getProjects()).map((entry) => ({
@@ -33,7 +33,7 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
       { name: project.title, path: `/projects/${slug}` },
     ])}
   />
-  <ContentLayout
+  <ArticleLayout
     Content={Content}
     id={`project-${slug}`}
     title={project.title}
@@ -45,5 +45,5 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
         <PostList posts={posts} />
       </RelatedContent>
     )}
-  </ContentLayout>
+  </ArticleLayout>
 </Base>

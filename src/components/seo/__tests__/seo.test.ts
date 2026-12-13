@@ -1,18 +1,18 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
+import type { Post } from "@/lib/posts";
+import type { Project } from "@/lib/projects";
+import { siteUrl } from "@/lib/site";
 import {
   getPostMetadata as postMetadata,
   getProjectMetadata as projectMetadata,
 } from "../metadata";
-import type { Post } from "../posts";
-import type { Project } from "../projects";
 import {
   postJsonLd,
   profileJsonLd,
   projectJsonLd,
   websiteJsonLd,
 } from "../seo";
-import { siteUrl } from "../site";
 
 const post: Post = {
   slug: "example",

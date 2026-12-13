@@ -1,11 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
-import Analytics from "@/components/layout/Analytics.astro";
-import Footer from "@/components/layout/Footer.astro";
-import Header from "@/components/layout/Header.astro";
-import PageHead from "@/components/layout/PageHead.astro";
-import type { PageMetadata } from "@/lib/metadata";
-import { websiteJsonLd } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import type { PageMetadata } from "@/components/seo/metadata";
+import PageHead from "@/components/seo/PageHead.astro";
+import { websiteJsonLd } from "@/components/seo/seo";
+import Analytics from "@/layouts/Analytics.astro";
+import Footer from "@/layouts/Footer.astro";
+import Header from "@/layouts/Header.astro";
 import "@/styles/global.css";
 
 type Props = {
@@ -13,7 +14,6 @@ type Props = {
 };
 
 const { metadata } = Astro.props;
-const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -33,7 +33,7 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
   <body
     class="flex min-h-dvh flex-col bg-background font-body text-foreground wrap-anywhere"
   >
-    <script type="application/ld+json" set:html={jsonLd} />
+    <JsonLd data={websiteJsonLd} />
 
     <a
       class="fixed top-3 left-3 z-100 translate-y-[-200%] rounded-sm bg-primary px-3 py-2 text-xs text-primary-foreground focus:translate-y-0"
@@ -61,9 +61,12 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
     ></div>
 
     <script>
-    import { initBrowser } from "@/scripts/browser";
-
-    initBrowser();
+    console.info(
+      "%cAndré Marinho\n%cSoftware Engineer\n\n%cThanks for looking under the hood!\n\nhttps://github.com/andre-lmarinho/me",
+      "font-size: 18px; font-weight: 700;",
+      "font-size: 13px; color: color-mix(in srgb, currentColor 80%, transparent);",
+      "",
+    );
     </script>
   </body>
 </html>

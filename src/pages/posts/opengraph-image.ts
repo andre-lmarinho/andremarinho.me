@@ -1,5 +1,5 @@
-import { postsMetadata } from "@/lib/metadata";
-import { createOpenGraphImage } from "@/lib/opengraph";
+import { postsMetadata } from "@/components/seo/metadata";
+import { createOpenGraphImage } from "@/components/seo/opengraph";
 
 export const GET = () =>
   createOpenGraphImage({

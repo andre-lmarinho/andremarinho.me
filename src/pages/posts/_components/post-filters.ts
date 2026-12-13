@@ -1,8 +1,32 @@
-export function initPostFilters() {
-  const index = document.querySelector("[data-post-index]");
-  const filters = index?.querySelector<HTMLElement>("[data-post-filters]");
+class PostIndex extends HTMLElement {
+  private stopFilters?: () => void;
+
+  connectedCallback() {
+    this.stopFilters = initPostFilters(this);
+    window.addEventListener("pageshow", this.onPageShow);
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener("pageshow", this.onPageShow);
+    this.stopFilters?.();
+    this.stopFilters = undefined;
+  }
+
+  private onPageShow = (event: PageTransitionEvent) => {
+    if (!event.persisted) return;
+    this.stopFilters?.();
+    this.stopFilters = initPostFilters(this);
+  };
+}
+
+if (!customElements.get("post-index")) {
+  customElements.define("post-index", PostIndex);
+}
+
+function initPostFilters(index: HTMLElement) {
+  const filters = index.querySelector<HTMLElement>("[data-post-filters]");
   const status = filters?.querySelector("[data-post-count]");
-  if (!index || !filters || !status) return;
+  if (!filters || !status) return;
 
   const buttons =
     filters.querySelectorAll<HTMLButtonElement>("[data-post-filter]");

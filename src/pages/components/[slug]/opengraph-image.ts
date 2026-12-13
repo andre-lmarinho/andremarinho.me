@@ -1,5 +1,5 @@
+import { createOpenGraphImage } from "@/components/seo/opengraph";
 import { getComponent, getComponents } from "@/lib/components";
-import { createOpenGraphImage } from "@/lib/opengraph";
 
 export async function getStaticPaths() {
   return (await getComponents()).map(({ slug }) => ({
