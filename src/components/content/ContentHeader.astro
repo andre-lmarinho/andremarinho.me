@@ -27,7 +27,7 @@ const { id, title, tags, action } = Astro.props;
       {tags.length > 0 && (
         <div class="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
-            <span class="rounded-sm bg-surface-2 px-2 py-0.5 text-xs text-muted">
+            <span class="rounded-sm bg-surface px-2 py-0.5 text-xs text-muted">
               {tag}
             </span>
           ))}

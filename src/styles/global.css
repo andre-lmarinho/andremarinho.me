@@ -4,7 +4,6 @@
 @theme {
   --color-bg: light-dark(#ffffff, #141414);
   --color-surface: light-dark(#f7f7f7, #1d1d1c);
-  --color-surface-2: light-dark(#eeeeee, #262625);
   --color-border: light-dark(#d9d9d9, #323231);
   --color-muted: light-dark(#525252, #b2afaa);
   --color-faint: light-dark(#666666, #9e9a95);
@@ -68,7 +67,7 @@ html {
 }
 
 .content-row:active {
-  background-color: var(--color-surface-2);
+  background-color: var(--color-surface);
 }
 
 @layer components {

@@ -49,20 +49,20 @@ The generation pipeline follows this structure:
     </marker>
   </defs>
   <g class="font-body" text-anchor="middle">
-    <rect x="100" y="28" width="160" height="32" rx="4" class="fill-surface-2 stroke-border"/>
+    <rect x="100" y="28" width="160" height="32" rx="4" class="fill-surface stroke-border"/>
     <text x="180" y="48" font-size="10" class="fill-foreground">Icon catalog + SVG files</text>
     <path d="M180 60 V92" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
-    <rect x="100" y="92" width="160" height="32" rx="4" class="fill-surface-2 stroke-border"/>
+    <rect x="100" y="92" width="160" height="32" rx="4" class="fill-surface stroke-border"/>
     <text x="180" y="112" font-size="10" class="fill-foreground">Validate and sort</text>
     <path d="M180 124 V156" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
     <rect x="100" y="156" width="160" height="32" rx="4" class="fill-accent/7 stroke-accent"/>
     <text x="180" y="176" font-size="10" class="fill-accent">Validated icons</text>
     <path d="M180 188 V204 H96 V216" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
     <path d="M180 204 H264 V216" fill="none" marker-end="url(#fig-pipeline-arrow)" class="stroke-faint"/>
-    <rect x="16" y="216" width="160" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <rect x="16" y="216" width="160" height="36" rx="4" class="fill-surface stroke-border"/>
     <text x="96" y="232" font-size="9.5" class="fill-foreground">SVG sprite</text>
     <text x="96" y="245" font-size="8.5" class="font-mono fill-muted">public/icons/sprite.svg</text>
-    <rect x="184" y="216" width="160" height="36" rx="4" class="fill-surface-2 stroke-border"/>
+    <rect x="184" y="216" width="160" height="36" rx="4" class="fill-surface stroke-border"/>
     <text x="264" y="232" font-size="9.5" class="fill-foreground">Type names</text>
     <text x="264" y="245" font-size="8.5" class="font-mono fill-muted">src/icon/icon-names.ts</text>
     <text x="180" y="278" font-size="9" class="fill-muted">Both outputs come from the same sorted collection.</text>
@@ -276,7 +276,7 @@ The project uses complementary checks rather than relying on a single successful
   <title id="fig-validation-layers">Five validation layers from top to bottom: TypeScript checks icon names at call sites, generator validation checks inputs, the identifier consistency test checks catalog, names and symbol IDs, the fresh-generation test compares output with committed artifacts, and CI Git checks confirm tracked artifacts stay unchanged.</title>
   <g class="font-body">
     <text x="16" y="24" font-size="9.5" class="fill-muted">Each layer covers one failure mode</text>
-    <g class="fill-surface-2 stroke-border">
+    <g class="fill-surface stroke-border">
       <rect x="16" y="36" width="328" height="44" rx="4"/>
       <rect x="16" y="88" width="328" height="44" rx="4"/>
       <rect x="16" y="140" width="328" height="44" rx="4"/>
