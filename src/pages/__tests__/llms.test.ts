@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { email, siteName, siteUrl } from "@/lib/site";
+import { GET as homeMarkdown } from "@/pages/index.md";
 import { GET } from "@/pages/llms.txt";
 
 const content = vi.hoisted(() => {
@@ -76,4 +77,16 @@ it("serves a professional overview and links to published Markdown", async () =>
       expect(line).toMatch(/^- \[.+\]\((https:\/\/|mailto:).+\): .+/);
     }
   }
+});
+
+it("serves the home page as Markdown with the same content", async () => {
+  const response = await homeMarkdown();
+
+  expect(response.headers.get("content-type")).toBe(
+    "text/markdown; charset=utf-8",
+  );
+  expect(response.headers.get("link")).toContain(
+    `<${siteUrl}/>; rel="canonical"`,
+  );
+  expect(await response.text()).toBe(await (await GET()).text());
 });

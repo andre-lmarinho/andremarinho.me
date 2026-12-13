@@ -41,6 +41,19 @@
       ]
     },
     {
+      "source": "/index.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Link",
+          "value": "<https://andremarinho.me/>; rel=\"canonical\", <https://andremarinho.me/llms.txt>; rel=\"describedby\""
+        }
+      ]
+    },
+    {
       "source": "/posts/:slug/index.md",
       "headers": [
         {
