@@ -40,16 +40,16 @@ The original dependency structure was approximately:
   <title id="fig-login-waterfall">Before, login, session hydration, workspace resolution, billing access, shared state, mounting and screen requests run in a browser-side chain. After, one authenticated server request verifies the session, resolves the workspace, establishes billing access and loads shared state, then returns a snapshot that initializes providers and renders the interface.</title>
   <defs>
     <marker id="fig-login-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-muted-foreground"/>
     </marker>
     <marker id="fig-login-arrow-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-accent"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-primary"/>
     </marker>
   </defs>
   <g class="font-body">
-    <rect x="4" y="4" width="320" height="332" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-border"/>
-    <text x="16" y="24" font-size="10" class="fill-muted">Browser: waits after every mount</text>
-    <g class="fill-surface stroke-border">
+    <rect x="4" y="4" width="320" height="332" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-muted-foreground"/>
+    <text x="16" y="24" font-size="10" class="fill-muted-foreground">Browser: waits after every mount</text>
+    <g class="fill-background stroke-muted-foreground">
       <rect x="32" y="40" width="288" height="28" rx="3"/>
       <rect x="32" y="84" width="288" height="28" rx="3"/>
       <rect x="32" y="128" width="288" height="28" rx="3"/>
@@ -67,7 +67,7 @@ The original dependency structure was approximately:
       <text x="176" y="278">Mount authenticated screens</text>
       <text x="176" y="322">Start screen-specific requests</text>
     </g>
-    <g fill="none" marker-end="url(#fig-login-arrow)" class="stroke-faint">
+    <g fill="none" marker-end="url(#fig-login-arrow)" class="stroke-muted-foreground">
       <path d="M176 68 V84"/>
       <path d="M176 112 V128"/>
       <path d="M176 156 V172"/>
@@ -76,26 +76,26 @@ The original dependency structure was approximately:
       <path d="M176 288 V304"/>
     </g>
 
-    <rect x="336" y="4" width="320" height="332" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-accent"/>
-    <text x="348" y="24" font-size="10" class="fill-accent">Server: resolves before the response</text>
-    <rect x="352" y="40" width="288" height="124" rx="4" class="fill-surface stroke-border"/>
-    <text x="366" y="58" font-size="9" class="fill-muted">authenticated entry request</text>
+    <rect x="336" y="4" width="320" height="332" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-primary"/>
+    <text x="348" y="24" font-size="10" class="fill-primary">Server: resolves before the response</text>
+    <rect x="352" y="40" width="288" height="124" rx="4" class="fill-background stroke-muted-foreground"/>
+    <text x="366" y="58" font-size="9" class="fill-muted-foreground">authenticated entry request</text>
     <g font-size="9.5" class="fill-foreground">
       <text x="366" y="78">1 · verify session</text>
       <text x="366" y="96">2 · resolve authorized workspace</text>
       <text x="366" y="114">3 · establish billing access</text>
       <text x="366" y="132">4 · load authorized shared state</text>
     </g>
-    <path d="M496 164 V180" fill="none" marker-end="url(#fig-login-arrow)" class="stroke-faint"/>
-    <rect x="352" y="180" width="288" height="28" rx="3" class="fill-surface stroke-border"/>
+    <path d="M496 164 V180" fill="none" marker-end="url(#fig-login-arrow)" class="stroke-muted-foreground"/>
+    <rect x="352" y="180" width="288" height="28" rx="3" class="fill-background stroke-muted-foreground"/>
     <text x="496" y="198" font-size="9.5" text-anchor="middle" class="fill-foreground">Bootstrap snapshot</text>
-    <path d="M496 208 V224" fill="none" marker-end="url(#fig-login-arrow)" class="stroke-faint"/>
-    <rect x="352" y="224" width="288" height="28" rx="3" class="fill-surface stroke-border"/>
+    <path d="M496 208 V224" fill="none" marker-end="url(#fig-login-arrow)" class="stroke-muted-foreground"/>
+    <rect x="352" y="224" width="288" height="28" rx="3" class="fill-background stroke-muted-foreground"/>
     <text x="496" y="242" font-size="9.5" text-anchor="middle" class="fill-foreground">Initialize React providers</text>
-    <path d="M496 252 V268" fill="none" marker-end="url(#fig-login-arrow-accent)" class="stroke-accent"/>
-    <rect x="352" y="268" width="288" height="28" rx="3" class="fill-accent/7 stroke-accent"/>
-    <text x="496" y="286" font-size="9.5" text-anchor="middle" class="fill-accent">Render authenticated interface</text>
-    <text x="496" y="318" font-size="9" text-anchor="middle" class="fill-muted">Dependencies preserved · owner changed</text>
+    <path d="M496 252 V268" fill="none" marker-end="url(#fig-login-arrow-accent)" class="stroke-primary"/>
+    <rect x="352" y="268" width="288" height="28" rx="3" class="fill-primary/7 stroke-primary"/>
+    <text x="496" y="286" font-size="9.5" text-anchor="middle" class="fill-primary">Render authenticated interface</text>
+    <text x="496" y="318" font-size="9" text-anchor="middle" class="fill-muted-foreground">Dependencies preserved · owner changed</text>
   </g>
 </svg>
 

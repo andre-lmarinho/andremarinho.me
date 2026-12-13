@@ -71,34 +71,34 @@ Prisma defines the data model, Better Auth uses its adapter, and tRPC with Zod c
   <title id="fig-type-path">A connected type path from database to browser. Prisma defines the data model. Better Auth uses the Prisma adapter for identity. tRPC with Zod carries validated types. React receives those types without a separate client-generation step.</title>
   <defs>
     <marker id="fig-type-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-faint"/>
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-muted-foreground"/>
     </marker>
   </defs>
   <g class="font-body" text-anchor="middle">
-    <g class="fill-surface stroke-border">
+    <g class="fill-background stroke-muted-foreground">
       <rect x="8" y="46" width="132" height="56" rx="4"/>
       <rect x="176" y="46" width="132" height="56" rx="4"/>
       <rect x="344" y="46" width="132" height="56" rx="4"/>
-      <rect x="512" y="46" width="140" height="56" rx="4" class="stroke-accent"/>
+      <rect x="512" y="46" width="140" height="56" rx="4" class="stroke-primary"/>
     </g>
     <g font-size="10" class="fill-foreground">
       <text x="74" y="70">Prisma</text>
       <text x="242" y="70">Better Auth</text>
       <text x="410" y="70">tRPC + Zod</text>
-      <text x="582" y="70" class="fill-accent">React</text>
+      <text x="582" y="70" class="fill-primary">React</text>
     </g>
-    <g font-size="8.5" class="fill-muted">
+    <g font-size="8.5" class="fill-muted-foreground">
       <text x="74" y="86">data model</text>
       <text x="242" y="86">adapter · sessions</text>
       <text x="410" y="86">validated types</text>
       <text x="582" y="86">no client generation</text>
     </g>
-    <g fill="none" marker-end="url(#fig-type-arrow)" class="stroke-faint">
+    <g fill="none" marker-end="url(#fig-type-arrow)" class="stroke-muted-foreground">
       <path d="M140 74 H176"/>
       <path d="M308 74 H344"/>
       <path d="M476 74 H512"/>
     </g>
-    <text x="330" y="132" font-size="9" class="fill-muted">Database to browser: one path, one set of types.</text>
+    <text x="330" y="132" font-size="9" class="fill-muted-foreground">Database to browser: one path, one set of types.</text>
   </g>
 </svg>
 
