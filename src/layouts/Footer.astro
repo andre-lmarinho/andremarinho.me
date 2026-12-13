@@ -1,10 +1,21 @@
 ---
+import { execSync } from "node:child_process";
 import CopyButton from "@/components/ui/CopyButton.astro";
+import Tooltip from "@/components/ui/Tooltip.astro";
 import { email, socials } from "@/lib/site";
 
 const year = new Date().getFullYear();
 const buildDate = new Date().toISOString().slice(0, 10);
-const commit = process.env.VERCEL_GIT_COMMIT_SHA;
+// Vercel provides the deployed commit; locally, read HEAD so the stamp can be checked.
+const commit =
+  process.env.VERCEL_GIT_COMMIT_SHA ??
+  (() => {
+    try {
+      return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+    } catch {
+      return undefined;
+    }
+  })();
 const repo = "https://github.com/andre-lmarinho/andremarinho.me";
 const connect = [
   ...socials.map(({ label, href }) => ({ label, href, external: true })),
@@ -99,18 +110,22 @@ const group =
     >
       <p>© {year} André Marinho</p>
       <p class="font-mono tabular-nums">
-        {commit ? (
-          <a
-            href={`${repo}/commit/${commit}`}
-            {...external}
-            class="transition-colors hover:text-foreground"
-          >
-            {commit.slice(0, 7)}
-          </a>
-        ) : (
-          "local"
-        )}{" "}
-        · {buildDate}
+        {commit && (
+          <>
+            <Tooltip text="View commit on GitHub">
+              <a
+                href={`${repo}/commit/${commit}`}
+                {...external}
+                aria-label={`View commit ${commit.slice(0, 7)} on GitHub`}
+                class="transition-colors hover:text-foreground"
+              >
+                {commit.slice(0, 7)}
+              </a>
+            </Tooltip>{" "}
+            ·{" "}
+          </>
+        )}
+        {buildDate}
       </p>
     </div>
 
