@@ -13,12 +13,12 @@
     :root {
       color-scheme: light dark;
       font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-      --color-bg: light-dark(#f8fafc, #070a11);
-      --color-surface: light-dark(#f1f5f9, #0c1020);
-      --color-border: light-dark(#cbd5e1, #1e293b);
-      --color-muted: light-dark(#475569, #94a3b8);
-      --color-foreground: light-dark(#0f172a, #e2e8f0);
-      --color-accent: light-dark(#166534, #22c55e);
+      --color-bg: light-dark(#ffffff, #141414);
+      --color-surface: light-dark(#f7f7f7, #1d1d1c);
+      --color-border: light-dark(#d9d9d9, #323231);
+      --color-muted: light-dark(#525252, #b2afaa);
+      --color-foreground: light-dark(#171717, #efede9);
+      --color-accent: light-dark(#303030, #dcd6ce);
     }
     body {
       margin: 0;
@@ -45,13 +45,6 @@
     .feature-preview {
       display: grid;
       gap: 10px;
-    }
-    .feature-preview__section h2 {
-      margin: 0;
-      font-size: 17px;
-      line-height: 1.25;
-      font-weight: 600;
-      letter-spacing: -0.02em;
     }
     .feature-preview__grid {
       display: grid;
@@ -81,7 +74,6 @@
     .feature-preview__card-list.is-active {
       border-color: var(--color-accent);
       background: var(--color-surface);
-      box-shadow: inset 2px 0 var(--color-accent);
     }
     .feature-preview__card-content {
       display: grid;
@@ -183,9 +175,6 @@
       .feature-preview {
         gap: 6px;
       }
-      .feature-preview__section h2 {
-        font-size: 15px;
-      }
       .feature-preview__grid {
         display: flex;
         flex-direction: column-reverse;
@@ -228,11 +217,7 @@
   </head>
   <body>
     <main class="page-content">
-      <section
-        class="feature-preview__section feature-preview"
-        aria-labelledby="feature-title"
-      >
-        <h2 id="feature-title">Everything you need</h2>
+      <section class="feature-preview" aria-label="Feature carousel">
         <div class="feature-preview__grid">
           <div class="feature-preview__cards">
             <button
