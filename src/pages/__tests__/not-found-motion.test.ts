@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { initNotFound } from "../browser";
 
-let stopNotFound: (() => void) | undefined;
+const scriptPath = "../404.astro?astro&type=script&index=0&lang.ts";
+await import(scriptPath);
 
 afterEach(() => {
   window.dispatchEvent(new Event("pagehide"));
-  stopNotFound?.();
-  stopNotFound = undefined;
   document.body.replaceChildren();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -15,21 +13,23 @@ afterEach(() => {
 
 describe("404 motion", () => {
   const setup = ({ reduced = false, fine = true } = {}) => {
-    document.body.innerHTML = "<div data-not-found><h1>404</h1></div>";
     vi.stubGlobal(
       "matchMedia",
       vi.fn((query: string) => ({
         matches: query.includes("reduced-motion") ? reduced : fine,
       })),
     );
-    const element = document.querySelector("[data-not-found]") as HTMLElement;
+
+    const element = document.createElement("not-found-motion");
+    document.body.append(element);
+
     vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
       left: 0,
       top: 0,
       width: 200,
       height: 100,
     } as DOMRect);
-    stopNotFound = initNotFound();
+
     const move = (pointerType = "mouse") => {
       const event = Object.assign(
         new MouseEvent("pointermove", {
@@ -39,29 +39,40 @@ describe("404 motion", () => {
         }),
         { pointerType },
       );
+
       element.dispatchEvent(event);
       return event;
     };
+
     return { element, move };
   };
 
   it("moves at most 12px and resets on pointer leave", () => {
     const { element, move } = setup();
+
     move();
     expect(element.style.getPropertyValue("--nf-x")).toBe("12px");
     expect(element.style.getPropertyValue("--nf-y")).toBe("-12px");
+
     element.dispatchEvent(new Event("pointerleave"));
     expect(element.style.cssText).toBe("");
-    stopNotFound?.();
+
+    element.remove();
     move();
     expect(element.style.cssText).toBe("");
+
+    document.body.append(element);
+    move();
+    expect(element.style.getPropertyValue("--nf-x")).toBe("12px");
   });
 
   it("resumes after a document returns from the back-forward cache", () => {
     const { element, move } = setup();
+
     move();
     window.dispatchEvent(new Event("pagehide"));
     expect(element.style.cssText).toBe("");
+
     window.dispatchEvent(new Event("pageshow"));
     move();
     expect(element.style.getPropertyValue("--nf-x")).toBe("12px");

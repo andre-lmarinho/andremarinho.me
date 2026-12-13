@@ -61,9 +61,12 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
     ></div>
 
     <script>
-    import { initBrowser } from "@/scripts/browser";
-
-    initBrowser();
+    console.info(
+      "%cAndré Marinho\n%cSoftware Engineer\n\n%cThanks for looking under the hood!\n\nhttps://github.com/andre-lmarinho/me",
+      "font-size: 18px; font-weight: 700;",
+      "font-size: 13px; color: color-mix(in srgb, currentColor 80%, transparent);",
+      "",
+    );
     </script>
   </body>
 </html>
