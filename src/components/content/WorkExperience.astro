@@ -1,0 +1,156 @@
+---
+import { Image } from "astro:assets";
+import duonorth from "@/assets/experience/duonorth-studio.webp";
+import hemocat from "@/assets/experience/hemocat.webp";
+import TagLine from "@/components/ui/TagLine.astro";
+
+import ExperiencePeriod from "./ExperiencePeriod.astro";
+
+type Role = {
+  title: string;
+  start: string;
+  end?: string;
+  tags: string[];
+};
+
+// Dates and tools match the professional records in my-context.
+const experience: {
+  company: string;
+  logo?: ImageMetadata;
+  roles: [Role, ...Role[]];
+}[] = [
+  {
+    company: "Independent Contractor",
+    roles: [
+      {
+        title: "Full Stack Engineer",
+        start: "2023-07",
+        tags: ["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL"],
+      },
+    ],
+  },
+  {
+    company: "Duonorth Studio",
+    logo: duonorth,
+    roles: [
+      {
+        title: "Web Developer",
+        start: "2020-11",
+        end: "2023-06",
+        tags: ["WordPress", "JavaScript", "PHP", "Laravel", "Python"],
+      },
+      {
+        title: "Business Consultant",
+        start: "2017-08",
+        end: "2020-10",
+        tags: ["Power BI", "Excel", "VBA", "Data Modeling"],
+      },
+    ],
+  },
+  {
+    company: "Grupo Hemocat",
+    // Symbol from the company's logo at hemocat.com.br/img/logo.png.
+    logo: hemocat,
+    roles: [
+      {
+        title: "Logistics Supervisor",
+        start: "2015-08",
+        end: "2017-08",
+        tags: ["Power BI", "Excel", "Sapiens ERP"],
+      },
+      {
+        title: "Finance Assistant",
+        start: "2014-03",
+        end: "2015-07",
+        tags: ["Excel", "SQL", "VBA"],
+      },
+    ],
+  },
+];
+---
+
+<section class="page-container mt-10 sm:mt-12" aria-labelledby="experience">
+  <h2 class="section-heading" id="experience">Experience</h2>
+  <!-- biome-ignore lint/a11y/noRedundantRoles: Safari needs the role when list markers are hidden. -->
+  <ol role="list" class="mt-4 divide-y divide-border">
+    {experience.map(({ company, logo, roles }) => {
+      const [latestRole] = roles;
+      const isSingleRole = roles.length === 1;
+      const oldestRole = roles[roles.length - 1];
+
+      return (
+        <li class="py-4 first:pt-0 last:pb-0 sm:py-5">
+          <div class="flex items-start gap-3">
+            <span
+              class="grid size-7 shrink-0 place-items-center rounded-sm border border-border bg-muted"
+              aria-hidden="true"
+            >
+              {logo ? (
+                <Image
+                  src={logo}
+                  alt=""
+                  width={20}
+                  height={20}
+                  class="rounded-xs object-contain"
+                />
+              ) : (
+                <span class="font-mono text-xs font-semibold">IC</span>
+              )}
+            </span>
+            <div class="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-4">
+              <h3 class="font-semibold leading-7">
+                {isSingleRole ? latestRole.title : company}
+              </h3>
+              {isSingleRole && (
+                <p class="text-sm text-muted-foreground sm:col-start-1 sm:row-start-2">
+                  {company}
+                </p>
+              )}
+              <ExperiencePeriod
+                start={oldestRole.start}
+                end={latestRole.end}
+                class="text-foreground sm:col-start-2 sm:row-start-1"
+              />
+            </div>
+          </div>
+          {isSingleRole ? (
+            <TagLine
+              tags={latestRole.tags}
+              class="mt-2 ms-10"
+              label="Tools and technologies"
+              wrap
+            />
+          ) : (
+            /* biome-ignore lint/a11y/noRedundantRoles: Safari needs the role when list markers are hidden. */
+            <ol role="list" class="mt-2.5">
+              {roles.map(({ title, start, end, tags }) => (
+                <li class="relative flex items-start gap-3 not-last:pb-3 not-last:before:absolute not-last:before:inset-s-3 not-last:before:ms-px not-last:before:top-3 not-last:before:-bottom-3 not-last:before:border-s-2 not-last:before:border-border">
+                  <span
+                    class="relative grid h-6 w-7 shrink-0 place-items-center before:size-2 before:rounded-full before:border-2 before:border-muted-foreground before:bg-background"
+                    aria-hidden="true"
+                  ></span>
+                  <div class="min-w-0 flex-1">
+                    <div class="sm:flex sm:items-baseline sm:justify-between sm:gap-4">
+                      <h4 class="text-sm font-medium leading-6">{title}</h4>
+                      <ExperiencePeriod
+                        start={start}
+                        end={end}
+                        class="text-muted-foreground"
+                      />
+                    </div>
+                    <TagLine
+                      tags={tags}
+                      class="mt-1"
+                      label="Tools and technologies"
+                      wrap
+                    />
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</section>

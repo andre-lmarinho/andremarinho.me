@@ -1,33 +1,11 @@
 ---
 import portrait from "@/assets/images/me/andre-marinho.webp";
+import WorkExperience from "@/components/content/WorkExperience.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import Image from "@/components/ui/ResponsiveImage.astro";
 import Base from "@/layouts/Base.astro";
 import { aboutMetadata } from "@/lib/metadata";
 import { profileJsonLd } from "@/lib/seo";
-
-const experience = [
-  {
-    role: "Full Stack Engineer",
-    company: "Independent Contractor",
-    years: "2023 – now",
-  },
-  {
-    role: "Web Developer",
-    company: "Duonorth Studio",
-    years: "2020 – 2023",
-  },
-  {
-    role: "Business Consultant",
-    company: "Duonorth Studio",
-    years: "2017 – 2020",
-  },
-  {
-    role: "Logistics Supervisor",
-    company: "Grupo Hemocat",
-    years: "2015 – 2017",
-  },
-];
 ---
 
 <Base metadata={aboutMetadata}>
@@ -77,20 +55,5 @@ const experience = [
     </div>
   </section>
 
-  <section aria-labelledby="experience" class="page-container mt-10 sm:mt-12">
-    <h2 class="section-heading" id="experience">Experience</h2>
-    <ol class="mt-5 ms-[0.3rem] border-s border-border">
-      {experience.map(({ role, company, years }) => (
-        <li class="relative py-[0.85rem] ps-5 before:absolute before:inset-s-[-0.3rem] before:top-[1.3rem] before:size-[0.55rem] before:rounded-full before:border-2 before:border-primary before:bg-background sm:flex sm:justify-between sm:gap-4">
-          <h3 class="font-semibold leading-[1.35]">
-            {role}{" "}
-            <span class="font-normal text-muted-foreground">· {company}</span>
-          </h3>
-          <p class="mt-[0.35rem] font-mono text-xs leading-[1.4] whitespace-nowrap text-muted-foreground">
-            {years}
-          </p>
-        </li>
-      ))}
-    </ol>
-  </section>
+  <WorkExperience />
 </Base>
