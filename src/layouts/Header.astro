@@ -37,14 +37,15 @@ const monogram = "M17 63 44 13h10L30 63H17Zm38-31 19 31H59L48 44l7-12Z";
       <span class="sr-only">André Marinho, home</span>
     </a>
 
-    <ul class="hidden gap-x-6 text-sm font-medium sm:flex">
+    <!-- Padding, not gap, spaces the links so every point of the row is a target. -->
+    <ul class="-mr-3 hidden text-sm font-medium sm:flex">
       {routes.map(({ label, href }) => (
         <li>
           <a
             href={href}
             data-astro-prefetch="load"
             aria-current={ariaCurrent(href)}
-            class={`action-link whitespace-nowrap text-foreground transition-opacity ${
+            class={`action-link whitespace-nowrap px-3 text-foreground transition-opacity ${
               indeterminate
                 ? "hover:opacity-60"
                 : isActive(href)
@@ -95,14 +96,14 @@ const monogram = "M17 63 44 13h10L30 63H17Zm38-31 19 31H59L48 44l7-12Z";
     aria-label="Site menu"
     class="flex grow items-center justify-center pb-16"
   >
-    <ul class="flex flex-col items-center gap-y-5 text-2xl font-medium">
+    <ul class="flex flex-col items-center text-2xl font-medium">
       {menuRoutes.map(({ label, href }) => (
         <li>
           <a
             href={href}
             data-astro-prefetch="load"
             aria-current={ariaCurrent(href)}
-            class={`text-foreground ${isActive(href) ? "" : "opacity-50"}`}
+            class={`block px-6 py-2.5 text-foreground ${isActive(href) ? "" : "opacity-50"}`}
           >
             {label}
           </a>
