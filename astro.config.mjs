@@ -3,7 +3,7 @@ import mdx from "@astrojs/mdx";
 import vercel from "@astrojs/vercel";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, sharpImageService } from "astro/config";
-import { codeFormat } from "./src/lib/code-format.ts";
+import { codeFormat } from "./src/lib/markdown/code-format.ts";
 import { siteUrl } from "./src/lib/site.ts";
 
 export default defineConfig({
