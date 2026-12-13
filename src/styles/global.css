@@ -73,14 +73,8 @@ html {
 
 @layer components {
   .page-container {
-    width: 100%;
-    max-width: 48rem;
+    width: min(calc(100% - 3rem), 48rem);
     margin-inline: auto;
-    padding-inline: 1.5rem;
-
-    @media (width >= 64rem) {
-      padding-inline: 2rem;
-    }
   }
 
   .page-heading {

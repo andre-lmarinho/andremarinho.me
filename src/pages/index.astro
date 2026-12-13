@@ -72,10 +72,19 @@ const posts = latestPosts.slice(0, 6);
   </section>
 
   <section id="writing" class="page-container pb-20 md:pb-28">
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+    <a href="/posts" class="group flex items-center justify-between gap-x-6">
       <h2 class="section-heading">Writing</h2>
-      <a href="/posts" class="action-link text-link text-xs">All posts</a>
-    </div>
+      <span
+        class="flex shrink-0 items-center gap-x-2 rounded-sm border border-border bg-muted px-2.5 py-1.5 text-xs text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-primary"
+      >
+        All posts
+        <Icon
+          name="arrow-right"
+          class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </span>
+    </a>
     <PostList posts={posts} />
   </section>
 
