@@ -1,11 +1,16 @@
 ---
 import Icon from "@/components/ui/Icon.astro";
 
-type Props = { tags: string[] };
-const { tags } = Astro.props;
+type Props = { tags: string[]; class?: string };
+const { tags, class: className } = Astro.props;
 ---
 
-<div class="flex min-w-0 items-center gap-2 text-muted-foreground">
+<div
+  class:list={[
+    "flex min-w-0 items-center gap-2 text-muted-foreground",
+    className,
+  ]}
+>
   <Icon name="tag" class="size-4 shrink-0" aria-hidden="true" />
   <ul
     class="flex h-5 min-w-0 flex-wrap content-start gap-1.5 overflow-clip"

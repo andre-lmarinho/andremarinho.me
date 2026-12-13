@@ -40,7 +40,7 @@ const coverWidths = [320, 360, 480, 640, 720, 960, 1440];
               />
             </div>
           )}
-          <div class="min-w-0 flex-1 px-1.5 py-1">
+          <div class="flex min-w-0 flex-1 flex-col px-1.5 py-1">
             <TitleArrow>
               <MorphTitle
                 as={titleAs}
@@ -53,9 +53,7 @@ const coverWidths = [320, 360, 480, 640, 720, 960, 1440];
               {project.summary}
             </p>
             {project.category === "case-study" && project.tags.length > 0 && (
-              <div class="mt-3">
-                <TagLine tags={project.tags} />
-              </div>
+              <TagLine tags={project.tags} class="mt-auto pt-3" />
             )}
           </div>
         </a>
