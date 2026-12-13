@@ -3,42 +3,127 @@ type Props = { pathname: string };
 const { pathname } = Astro.props;
 const path = pathname.replace(/\/$/, "") || "/";
 const routes = [
-  { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Projects", href: "/projects" },
   { label: "Posts", href: "/posts" },
   { label: "Components", href: "/components" },
 ];
+const menuRoutes = [{ label: "Home", href: "/" }, ...routes];
+const isActive = (href: string) =>
+  href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+const ariaCurrent = (href: string) =>
+  isActive(href) ? (path === href ? "page" : "true") : undefined;
+// With no matching route (home, 404), every link stays at full strength.
+const indeterminate = !routes.some(({ href }) => isActive(href));
+const monogram = "M17 63 44 13h10L30 63H17Zm38-31 19 31H59L48 44l7-12Z";
 ---
 
 <header
   class="site-header sticky top-0 z-40 bg-background/82 backdrop-blur-lg backdrop-saturate-140 print:static print:bg-transparent print:backdrop-filter-none"
 >
-  <nav aria-label="Site" class="page-container flex min-h-16 items-center">
-    <ul class="flex flex-wrap gap-x-5 text-sm">
-      {routes.map(({ label, href }) => {
-        const active =
-          href === "/"
-            ? path === "/"
-            : path === href || path.startsWith(`${href}/`);
-        return (
-          <li>
-            <a
-              href={href}
-              data-astro-prefetch="load"
-              aria-current={
-                active ? (path === href ? "page" : "true") : undefined
-              }
-              class={`action-link transition-colors hover:text-primary ${active ? "text-foreground underline decoration-primary underline-offset-8" : "text-muted-foreground"}`}
-            >
-              {label}
-            </a>
-          </li>
-        );
-      })}
+  <nav
+    aria-label="Site"
+    class="page-container flex min-h-16 items-center justify-between"
+  >
+    <a
+      href="/"
+      data-astro-prefetch="load"
+      aria-current={path === "/" ? "page" : undefined}
+      class="-ml-1.5 flex items-center rounded-sm text-foreground"
+    >
+      <svg viewBox="0 0 100 80" class="h-7 w-9" aria-hidden="true">
+        <path fill="currentColor" d={monogram} />
+      </svg>
+      <span class="sr-only">André Marinho, home</span>
+    </a>
+
+    <ul class="hidden gap-x-6 text-sm font-medium sm:flex">
+      {routes.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            data-astro-prefetch="load"
+            aria-current={ariaCurrent(href)}
+            class={`action-link whitespace-nowrap text-foreground transition-opacity ${
+              indeterminate
+                ? "hover:opacity-60"
+                : isActive(href)
+                  ? ""
+                  : "opacity-50 hover:opacity-100"
+            }`}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
     </ul>
+
+    <button
+      type="button"
+      data-menu-toggle
+      aria-label="Open navigation menu"
+      class="-mr-2 inline-flex rounded-sm p-2 text-foreground sm:hidden"
+    >
+      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
+        <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+      </svg>
+    </button>
   </nav>
 </header>
+
+<!-- Outside the header: its backdrop filter would trap a fixed descendant. -->
+<div
+  class="site-menu fixed inset-0 z-50 hidden flex-col bg-background print:hidden"
+>
+  <div class="page-container flex min-h-16 items-center justify-end">
+    <button
+      type="button"
+      data-menu-toggle
+      aria-label="Close navigation menu"
+      class="-mr-2 inline-flex rounded-sm p-2 text-foreground"
+    >
+      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="m19 6.4-1.4-1.4-5.6 5.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <nav
+    aria-label="Site menu"
+    class="flex grow items-center justify-center pb-16"
+  >
+    <ul class="flex flex-col items-center gap-y-5 text-2xl font-medium">
+      {menuRoutes.map(({ label, href }) => (
+        <li>
+          <a
+            href={href}
+            data-astro-prefetch="load"
+            aria-current={ariaCurrent(href)}
+            class={`text-foreground ${isActive(href) ? "" : "opacity-50"}`}
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+// Delegated on document so the listener survives client-side navigation.
+const root = document.documentElement;
+document.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("[data-menu-toggle]")) {
+    root.toggleAttribute("data-menu-open");
+  }
+});
+document.addEventListener("astro:after-swap", () =>
+  root.removeAttribute("data-menu-open"),
+);
+</script>
 
 <style>
 @keyframes header-material-in {
@@ -57,6 +142,17 @@ const routes = [
       animation-range: 0 50px;
       animation-timeline: var(--header-scroll);
     }
+  }
+}
+
+/* Matches Tailwind's sm breakpoint, where the inline links take over. */
+@media (width < 40rem) {
+  :global(html[data-menu-open]) {
+    overflow: hidden;
+  }
+
+  :global(html[data-menu-open]) .site-menu {
+    display: flex;
   }
 }
 </style>
