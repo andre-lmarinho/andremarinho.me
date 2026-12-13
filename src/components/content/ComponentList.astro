@@ -19,10 +19,10 @@ const { components } = Astro.props;
             as="h2"
             title={component.title}
             id={`component-${component.slug}`}
-            class="font-medium group-hover:text-accent"
+            class="font-medium group-hover:text-primary"
           />
         </TitleArrow>
-        <p class="mt-2 text-sm leading-relaxed text-muted">
+        <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
           {component.description}
         </p>
       </a>

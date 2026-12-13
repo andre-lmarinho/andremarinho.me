@@ -12,15 +12,15 @@ const { label = "Figure", meta, caption, width }: Props = Astro.props;
 
 <figure class="article-card overflow-hidden p-0" data-width={width}>
   <div
-    class="flex justify-between gap-4 border-b border-border px-5 py-3 font-mono text-[0.6875rem] leading-[1.4] tracking-[0.12em] text-muted uppercase"
+    class="flex justify-between gap-4 border-b border-border px-5 py-3 font-mono text-[0.6875rem] leading-[1.4] tracking-[0.12em] text-muted-foreground uppercase"
   >
-    <span class="text-accent">{label}</span>
+    <span class="text-primary">{label}</span>
     {meta && <span>{meta}</span>}
   </div>
 
   <section
     class:list={[
-      "overflow-x-auto rounded-sm p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [&>svg]:mx-auto [&>svg]:h-auto",
+      "overflow-x-auto rounded-sm p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&>svg]:mx-auto [&>svg]:h-auto",
       width === "full" ? "[&>svg]:max-w-none" : "[&>svg]:max-w-full",
     ]}
     aria-label={label}
@@ -30,7 +30,7 @@ const { label = "Figure", meta, caption, width }: Props = Astro.props;
   </section>
 
   {caption && (
-    <figcaption class="flex justify-between gap-4 border-t border-border px-5 py-3.5 text-xs leading-[1.6] text-faint">
+    <figcaption class="flex justify-between gap-4 border-t border-border px-5 py-3.5 text-xs leading-[1.6] text-muted-foreground">
       <span>{caption}</span>
       <span class="hidden flex-none font-mono whitespace-nowrap sm:block">
         {new URL(siteUrl).host}

@@ -12,7 +12,7 @@ const routes = [
 ---
 
 <header
-  class="site-header sticky top-0 z-40 bg-bg/82 backdrop-blur-lg backdrop-saturate-140 print:static print:bg-transparent print:backdrop-filter-none"
+  class="site-header sticky top-0 z-40 bg-background/82 backdrop-blur-lg backdrop-saturate-140 print:static print:bg-transparent print:backdrop-filter-none"
 >
   <nav aria-label="Site" class="page-container flex min-h-16 items-center">
     <ul class="flex flex-wrap gap-x-5 text-sm">
@@ -29,7 +29,7 @@ const routes = [
               aria-current={
                 active ? (path === href ? "page" : "true") : undefined
               }
-              class={`action-link transition-colors hover:text-accent ${active ? "text-foreground underline decoration-accent underline-offset-8" : "text-muted"}`}
+              class={`action-link transition-colors hover:text-primary ${active ? "text-foreground underline decoration-primary underline-offset-8" : "text-muted-foreground"}`}
             >
               {label}
             </a>

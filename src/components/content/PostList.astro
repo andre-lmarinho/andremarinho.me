@@ -20,7 +20,7 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
         {post.date && (
           <time
             datetime={post.date}
-            class="col-start-1 row-start-1 flex h-6 items-center gap-1.5 text-xs whitespace-nowrap text-faint tabular-nums"
+            class="col-start-1 row-start-1 flex h-6 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
           >
             <Icon
               name="calendar"
@@ -36,7 +36,7 @@ const { posts, titleAs = "h3" }: Props = Astro.props;
               as={titleAs}
               title={post.title}
               id={`post-${post.slug}`}
-              class="font-medium group-hover:text-accent"
+              class="font-medium group-hover:text-primary"
             />
           </TitleArrow>
         </div>

@@ -81,11 +81,12 @@ const experience = [
     <h2 class="section-heading" id="experience">Experience</h2>
     <ol class="mt-5 ms-[0.3rem] border-s border-border">
       {experience.map(({ role, company, years }) => (
-        <li class="relative py-[0.85rem] ps-5 before:absolute before:inset-s-[-0.3rem] before:top-[1.3rem] before:size-[0.55rem] before:rounded-full before:border-2 before:border-accent before:bg-bg sm:flex sm:justify-between sm:gap-4">
+        <li class="relative py-[0.85rem] ps-5 before:absolute before:inset-s-[-0.3rem] before:top-[1.3rem] before:size-[0.55rem] before:rounded-full before:border-2 before:border-primary before:bg-background sm:flex sm:justify-between sm:gap-4">
           <h3 class="font-semibold leading-[1.35]">
-            {role} <span class="font-normal text-muted">· {company}</span>
+            {role}{" "}
+            <span class="font-normal text-muted-foreground">· {company}</span>
           </h3>
-          <p class="mt-[0.35rem] font-mono text-xs leading-[1.4] whitespace-nowrap text-muted">
+          <p class="mt-[0.35rem] font-mono text-xs leading-[1.4] whitespace-nowrap text-muted-foreground">
             {years}
           </p>
         </li>

@@ -32,7 +32,7 @@ const filters = [...tagCounts].sort(
           type="button"
           data-post-filter={tag}
           aria-pressed={tag === "" ? "true" : "false"}
-          class="max-w-full cursor-pointer rounded-md px-3 py-2 text-sm text-muted wrap-anywhere hover:bg-surface hover:text-foreground aria-pressed:bg-surface aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-border"
+          class="max-w-full cursor-pointer rounded-md px-3 py-2 text-sm text-muted-foreground wrap-anywhere hover:bg-accent hover:text-foreground aria-pressed:bg-accent aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-inset aria-pressed:ring-border"
         >
           {tag || "All"}
         </button>
@@ -42,7 +42,7 @@ const filters = [...tagCounts].sort(
         type="button"
         data-post-filter-toggle
         aria-expanded="false"
-        class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md p-2 text-sm whitespace-nowrap text-muted hover:bg-surface hover:text-foreground"
+        class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md p-2 text-sm whitespace-nowrap text-muted-foreground hover:bg-accent hover:text-foreground"
         hidden
       >
         <span class="group-aria-expanded:hidden">More tags</span>

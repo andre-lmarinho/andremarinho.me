@@ -3,13 +3,13 @@ type Props = { label?: string; title: string };
 const { label = "Engineering decision", title }: Props = Astro.props;
 ---
 
-<aside class="article-card border-l-2 border-l-accent">
+<aside class="article-card border-l-2 border-l-primary">
   <p class="article-eyebrow">{label}</p>
   <p class="mt-3 text-lg leading-[1.4] font-semibold text-balance">
     {title}
   </p>
   <div
-    class="mt-2 text-[0.9375rem] leading-[1.7] text-muted [&>*+*]:mt-[0.75em]"
+    class="mt-2 text-[0.9375rem] leading-[1.7] text-muted-foreground [&>*+*]:mt-[0.75em]"
   >
     <slot />
   </div>

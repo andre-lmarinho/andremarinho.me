@@ -31,25 +31,29 @@ const columns = [
     <div class="mt-4 grid gap-4 sm:grid-cols-2 sm:gap-6">
       {columns.map((column) => (
         <div>
-          <p class="text-xs leading-normal text-muted">{column.label}</p>
+          <p class="text-xs leading-normal text-muted-foreground">
+            {column.label}
+          </p>
 
           <p
             class:list={[
               "mt-1 font-mono text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.02em]",
-              column.tone === "after" && "text-accent",
+              column.tone === "after" && "text-primary",
             ]}
           >
             {column.value}
           </p>
           {column.bar > 0 && (
             <span
-              class="mt-3 block h-1.5 overflow-hidden rounded-full bg-surface"
+              class="mt-3 block h-1.5 overflow-hidden rounded-full bg-muted"
               aria-hidden="true"
             >
               <span
                 class:list={[
                   "block h-full rounded-[inherit]",
-                  column.tone === "after" ? "bg-accent" : "bg-muted",
+                  column.tone === "after"
+                    ? "bg-primary"
+                    : "bg-muted-foreground",
                 ]}
                 style={`width:${column.bar}%`}
               ></span>
@@ -60,7 +64,7 @@ const columns = [
     </div>
   )}
   {note && (
-    <p class="mt-4 border-t border-border pt-3.5 text-xs leading-[1.6] text-faint">
+    <p class="mt-4 border-t border-border pt-3.5 text-xs leading-[1.6] text-muted-foreground">
       {note}
     </p>
   )}

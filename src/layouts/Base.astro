@@ -31,12 +31,12 @@ const jsonLd = JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c");
   </head>
 
   <body
-    class="flex min-h-dvh flex-col bg-bg font-body text-foreground wrap-anywhere"
+    class="flex min-h-dvh flex-col bg-background font-body text-foreground wrap-anywhere"
   >
     <script type="application/ld+json" set:html={jsonLd} />
 
     <a
-      class="fixed top-3 left-3 z-100 translate-y-[-200%] rounded-sm bg-accent px-3 py-2 text-xs text-bg focus:translate-y-0"
+      class="fixed top-3 left-3 z-100 translate-y-[-200%] rounded-sm bg-primary px-3 py-2 text-xs text-primary-foreground focus:translate-y-0"
       href="#main-content"
       data-astro-reload
     >
