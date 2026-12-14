@@ -1,29 +1,252 @@
 ---
-import Icon from "@/components/ui/Icon.astro";
-import { socials } from "@/lib/site";
+import { execSync } from "node:child_process";
+import CopyButton from "@/components/ui/CopyButton.astro";
+import Tooltip from "@/components/ui/Tooltip.astro";
+import { email, monogram, socials } from "@/lib/site";
+
+const year = new Date().getFullYear();
+const buildDate = new Date().toISOString().slice(0, 10);
+// Vercel provides the deployed commit; locally, read HEAD so the stamp can be checked.
+const commit =
+  process.env.VERCEL_GIT_COMMIT_SHA ??
+  (() => {
+    try {
+      return execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
+    } catch {
+      return undefined;
+    }
+  })();
+const shortCommit = commit?.slice(0, 7);
+const repo = "https://github.com/andre-lmarinho/andremarinho.me";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const connect = [
+  ...socials.map(({ label, href }) => ({
+    label,
+    attrs: { href, ...external },
+  })),
+  { label: "Email", attrs: { href: `mailto:${email}` } },
+];
+const colophon = ["Astro", "Tailwind CSS", "Instrument Sans", "JetBrains Mono"];
+const agents = [
+  { label: "llms.txt", href: "/llms.txt" },
+  { label: "llms-full.txt", href: "/llms-full.txt" },
+  { label: "index.md", href: "/index.md" },
+  { label: "RSS", href: "/rss.xml" },
+];
+// Mobile: each group is a row, label beside its items, like the post list dates.
+const group =
+  "grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline border-t border-border py-3 md:block md:border-0 md:py-0";
+const label =
+  "font-mono text-[0.6875rem]/4 tracking-[0.06em] text-muted-foreground uppercase";
+// Padding, not gap, spaces the items so the pointer never rests between links.
+// Hovering one link dims the others.
+const list = "group/links flex flex-wrap text-sm md:mt-2.5 md:flex-col";
+const item = "flex py-[3px] pe-4 has-[a]:p-0 md:pe-0";
+const link =
+  "flex w-fit py-[3px] pe-4 text-foreground transition-opacity md:pe-0 pointer-fine:group-has-[a:hover]/links:not-hover:opacity-50";
 ---
 
-<footer class="my-8">
-  <div
-    class="page-container flex flex-col items-center gap-y-5 py-7 md:flex-row md:justify-between md:gap-x-8"
-  >
-    <p class="text-xs text-muted-foreground">
-      © {new Date().getFullYear()} André Marinho
-    </p>
-    <ul class="flex items-center gap-x-1 md:-mr-3.5">
-      {socials.map(({ label, href, icon }) => (
-        <li>
+<footer class="mt-24 border-t border-border">
+  <div class="page-container">
+    <div
+      class="grid grid-cols-1 gap-x-6 pt-10 pb-6 md:grid-cols-[minmax(0,2.4fr)_repeat(3,minmax(0,1fr))] md:pb-10"
+    >
+      <div class="pb-8 md:pb-0">
+        <a
+          href="/"
+          class="-ml-1.5 inline-flex items-center rounded-sm text-foreground transition-opacity hover:opacity-60"
+        >
+          <svg viewBox="0 0 100 80" class="h-6 w-7.5" aria-hidden="true">
+            <path fill="currentColor" d={monogram} />
+          </svg>
+          <span class="sr-only">André Marinho, home</span>
+        </a>
+        <p class="mt-4 text-sm text-muted-foreground">
+          Software engineer in Salvador, Brazil.
+        </p>
+        <!-- The copy button stays in place but hidden: hovering the email reveals it. -->
+        <div class="group/email flex items-center">
           <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={label}
-            class="inline-flex size-8 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-primary"
+            href={`mailto:${email}`}
+            class="py-0.5 font-medium text-foreground transition-opacity hover:opacity-60"
           >
-            <Icon name={icon} class="h-4 w-4" aria-hidden="true" />
+            {email}
           </a>
-        </li>
-      ))}
-    </ul>
+          <CopyButton
+            variant="inline"
+            text={email}
+            label="Copy email address"
+            class="opacity-0 transition-opacity not-data-[state=idle]:opacity-100 has-focus-visible:opacity-100 pointer-fine:group-hover/email:opacity-45 pointer-fine:hover:opacity-100 [@media(hover:none)]:opacity-45"
+          />
+        </div>
+      </div>
+
+      <div class={group}>
+        <p class={label}>Connect</p>
+        <ul class={list}>
+          {connect.map(({ label: text, attrs }) => (
+            <li class={item}>
+              <a {...attrs} class={link}>
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class={group}>
+        <p class={label}>Colophon</p>
+        <ul class={list}>
+          {colophon.map((name) => (
+            <li class={`${item} text-muted-foreground`}>{name}</li>
+          ))}
+          <li class={item}>
+            <a href={repo} {...external} class={link}> Source </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class={group}>
+        <p class={label}>For agents</p>
+        <ul class={list}>
+          {agents.map(({ label: text, href }) => (
+            <li class={item}>
+              <a href={href} class={link}>
+                {text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div
+      class="flex items-center justify-between gap-x-4 border-t border-border py-5 text-xs text-muted-foreground"
+    >
+      <p>© {year} André Marinho</p>
+      <p class="font-mono tabular-nums">
+        {shortCommit && (
+          <>
+            <Tooltip text="View commit on GitHub">
+              <a
+                href={`${repo}/commit/${commit}`}
+                {...external}
+                aria-label={`View commit ${shortCommit} on GitHub`}
+                class="transition-colors hover:text-foreground"
+              >
+                {shortCommit}
+              </a>
+            </Tooltip>{" "}
+            ·{" "}
+          </>
+        )}
+        {buildDate}
+      </p>
+    </div>
+
+    <svg
+      viewBox="12 13 62 50"
+      class="mt-6 mb-20 block h-40 w-auto overflow-visible sm:h-56"
+      aria-hidden="true"
+    >
+      <defs>
+        <!-- On the path itself: vector-effect does not inherit through <use>, so the
+             outline would scale with the drawing and read several pixels wide. -->
+        <path
+          id="footer-monogram"
+          d={monogram}
+          vector-effect="non-scaling-stroke"
+        />
+        <!-- The project covers' hatch: lines tilted 38°, about 7px apart. -->
+        <pattern
+          id="footer-hatch"
+          width="1.6"
+          height="1.6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(38)"
+        >
+          <path
+            class="stroke-foreground stroke-[0.25] opacity-16"
+            d="M0 0v1.6"
+          />
+        </pattern>
+        <radialGradient
+          id="footer-light"
+          cx="43"
+          cy="38"
+          r="24"
+          gradientUnits="userSpaceOnUse"
+          data-footer-light
+        >
+          <stop stop-color="var(--color-foreground)" />
+          <stop
+            offset="1"
+            stop-color="var(--color-foreground)"
+            stop-opacity="0"
+          />
+        </radialGradient>
+      </defs>
+      <use href="#footer-monogram" fill="url(#footer-hatch)" />
+      <use
+        href="#footer-monogram"
+        class="fill-none stroke-[color-mix(in_oklab,var(--color-foreground)_18%,var(--color-background))] stroke-1"
+      />
+      <use
+        href="#footer-monogram"
+        class="fill-none stroke-1"
+        stroke="url(#footer-light)"
+      />
+    </svg>
   </div>
 </footer>
+
+<script>
+// A light follows the pointer anywhere on the page and catches the monogram's outline,
+// as if the drawing sat under a lamp. It rests at the center on touch screens.
+const X = [12, 74];
+const Y = [13, 63];
+// How fast the light closes the distance, per second: quick, and never past the pointer.
+const RATE = 10;
+
+let controller: AbortController | undefined;
+
+const setup = () => {
+  controller?.abort();
+  const light = document.querySelector("[data-footer-light]");
+  if (!light) return;
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  controller = new AbortController();
+  const at = { x: 43, y: 38 };
+  const target = { ...at };
+  let frame = 0;
+  let last = 0;
+
+  const step = (now: number) => {
+    const ease = 1 - Math.exp((-RATE * (now - last)) / 1000);
+    last = now;
+    at.x += (target.x - at.x) * ease;
+    at.y += (target.y - at.y) * ease;
+    light.setAttribute("cx", at.x.toFixed(2));
+    light.setAttribute("cy", at.y.toFixed(2));
+    const done =
+      Math.abs(target.x - at.x) < 0.01 && Math.abs(target.y - at.y) < 0.01;
+    frame = done ? 0 : requestAnimationFrame(step);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      target.x = X[0] + (event.clientX / innerWidth) * (X[1] - X[0]);
+      target.y = Y[0] + (event.clientY / innerHeight) * (Y[1] - Y[0]);
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    },
+    { signal: controller.signal, passive: true },
+  );
+};
+
+document.addEventListener("astro:page-load", setup);
+</script>

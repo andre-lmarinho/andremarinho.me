@@ -58,12 +58,15 @@ function pageMetadata(
   };
 }
 
-export const homeMetadata = pageMetadata(
-  `${siteName} - ${jobTitle}`,
-  siteDescription,
-  "/",
-  `${siteName} - ${jobTitle}`,
-);
+export const homeMetadata = {
+  ...pageMetadata(
+    `${siteName} - ${jobTitle}`,
+    siteDescription,
+    "/",
+    `${siteName} - ${jobTitle}`,
+  ),
+  markdown: "/index.md",
+};
 export const aboutMetadata = pageMetadata(
   `About - ${siteName}`,
   "About André Marinho, a software engineer in Salvador, Brazil, with a background in business operations, data, and consulting.",

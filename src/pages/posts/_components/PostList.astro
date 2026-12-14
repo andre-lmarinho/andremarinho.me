@@ -16,13 +16,14 @@ const formatDate = (date: string) =>
   });
 ---
 
-<ol class="content-list mt-4 flex flex-col gap-3 sm:gap-1">
+<!-- Transparent borders space the rows: the gap stays clickable, the highlight keeps its size. -->
+<ol class="content-list mt-2.5 flex flex-col sm:mt-3.5">
   {posts.map((post) => (
     <li data-post-tags={JSON.stringify(post.tags)}>
       <a
         href={`/posts/${post.slug}`}
         aria-label={post.title}
-        class="content-row group -mx-1.5 grid grid-cols-1 items-start rounded-md p-1.5 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-4"
+        class="content-row group -mx-1.5 grid grid-cols-1 items-start rounded-md border-y-[6px] border-transparent bg-clip-padding p-1.5 sm:border-y-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-4"
       >
         {post.date && (
           <time

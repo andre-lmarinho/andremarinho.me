@@ -1,64 +1,93 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import Tooltip from "./Tooltip.astro";
 
 type Props = HTMLAttributes<"pre"> & {
   text?: string;
+  /** `block` overlays a code block; `inline` is a borderless button beside text. */
+  variant?: "block" | "inline";
+  label?: string;
 };
 
-const { text, ...props }: Props = Astro.props;
-const code = await Astro.slots.render("default");
+const {
+  text,
+  variant = "block",
+  label = "Copy",
+  class: className,
+  ...props
+}: Props = Astro.props;
+const inline = variant === "inline";
+const code = inline ? "" : await Astro.slots.render("default");
 ---
 
 <copy-button
   data-text={text}
   data-state="idle"
-  class="group/copy relative block [&_pre]:m-0"
+  class:list={[
+    // Feedback stays readable after a click, including on touch screens.
+    "group/copy not-data-[state=idle]:[&_.tooltip-bubble]:translate-y-0 not-data-[state=idle]:[&_.tooltip-bubble]:opacity-100 not-data-[state=idle]:[&_.tooltip-bubble]:delay-0",
+    inline ? ["inline-flex", className] : "relative block [&_pre]:m-0",
+  ]}
 >
-  <button
-    type="button"
-    class="absolute top-2 right-2 z-1 grid size-8 cursor-pointer place-items-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
-    aria-label="Copy"
-    title="Copy"
-  >
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
+  <Tooltip class={inline ? undefined : "absolute! top-2 right-2 z-1"}>
+    <button
+      type="button"
+      class={inline
+        ? "grid size-7 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+        : "grid size-8 place-items-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"}
+      aria-label={label}
     >
-      <g
-        data-copy-icon="idle"
-        class="hidden group-data-[state=idle]/copy:inline"
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
       >
-        <rect x="9" y="9" width="13" height="13" rx="2" />
-        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-      </g>
-      <g
-        data-copy-icon="done"
-        class="hidden group-data-[state=done]/copy:inline"
+        <g
+          data-copy-icon="idle"
+          class="hidden group-data-[state=idle]/copy:inline"
+        >
+          <rect x="9" y="9" width="13" height="13" rx="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </g>
+        <g
+          data-copy-icon="done"
+          class="hidden group-data-[state=done]/copy:inline"
+        >
+          <path d="m20 6-11 11-5-5" />
+        </g>
+        <g
+          data-copy-icon="error"
+          class="hidden group-data-[state=error]/copy:inline"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="m15 9-6 6m0-6 6 6" />
+        </g>
+      </svg>
+    </button>
+    <span slot="content">
+      <span
+        class="group-data-[state=done]/copy:hidden group-data-[state=error]/copy:hidden"
+        >{label}</span
       >
-        <path d="m20 6-11 11-5-5" />
-      </g>
-      <g
-        data-copy-icon="error"
-        class="hidden group-data-[state=error]/copy:inline"
+      <span class="hidden group-data-[state=done]/copy:inline">Copied</span>
+      <span class="hidden group-data-[state=error]/copy:inline"
+        >Couldn't copy</span
       >
-        <circle cx="12" cy="12" r="10" />
-        <path d="m15 9-6 6m0-6 6 6" />
-      </g>
-    </svg>
-  </button>
+    </span>
+  </Tooltip>
   <span class="sr-only" role="status"></span>
-  {Astro.slots.has("code") ? (
-    <slot name="code" />
-  ) : (
-    <pre {...props} set:html={code} />
-  )}
+  {!inline &&
+    (Astro.slots.has("code") ? (
+      <slot name="code" />
+    ) : (
+      <pre class={className} {...props} set:html={code} />
+    ))}
 </copy-button>
 
 <script>
@@ -75,16 +104,15 @@ class CopyButton extends HTMLElement {
   }
 
   private async copy(button: HTMLButtonElement) {
-    const target = this.querySelector("pre code");
+    const text =
+      this.dataset.text ?? this.querySelector("pre code")?.textContent;
     const status = this.querySelector('[role="status"]');
-    if (!target || !status) return;
+    if (text == null || !status) return;
 
     clearTimeout(this.resetTimer);
     button.disabled = true;
     try {
-      await navigator.clipboard.writeText(
-        this.dataset.text ?? target.textContent ?? "",
-      );
+      await navigator.clipboard.writeText(text);
       this.dataset.state = "done";
       status.textContent = "Copied to clipboard.";
     } catch {

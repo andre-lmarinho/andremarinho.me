@@ -31,6 +31,19 @@ it("copies the exact supplied source, including its trailing newline", async () 
   expect(writeText).toHaveBeenCalledExactlyOnceWith("<div>Example</div>\n");
 });
 
+it("copies supplied text when there is no code block", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  document.body.innerHTML = `
+    <copy-button data-state="idle" data-text="hey@example.com">
+      <button aria-label="Copy email address"><svg aria-hidden="true"></svg></button><span role="status"></span>
+    </copy-button>`;
+  const element = document.querySelector("copy-button") as HTMLElement;
+  element.querySelector("button")?.click();
+  await vi.waitFor(() => expect(element.dataset.state).toBe("done"));
+  expect(writeText).toHaveBeenCalledExactlyOnceWith("hey@example.com");
+});
+
 it("copies target text after reconnecting without duplicate listeners", async () => {
   const writeText = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal("navigator", { clipboard: { writeText } });

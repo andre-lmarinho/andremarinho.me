@@ -19,12 +19,32 @@ const { metadata } = Astro.props;
 <!doctype html>
 <html
   lang="en"
-  class="h-full scroll-pb-15 antialiased"
+  class="h-full scroll-pb-15 antialiased max-sm:data-menu-open:overflow-hidden"
   transition:animate="none"
 >
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Before first paint, so a saved theme never flashes the system one. The swap
+         replaces <html> attributes, so the theme is applied again after it. -->
+    <script is:inline>
+    (() => {
+      const dark = matchMedia("(prefers-color-scheme: dark)");
+      // The saved choice, or else the system's, so CSS reads one attribute.
+      const apply = () => {
+        const saved = localStorage.getItem("theme");
+        document.documentElement.dataset.theme =
+          saved === "light" || saved === "dark"
+            ? saved
+            : dark.matches
+              ? "dark"
+              : "light";
+      };
+      apply();
+      document.addEventListener("astro:after-swap", apply);
+      dark.addEventListener("change", apply);
+    })();
+    </script>
     <ClientRouter fallback="swap" />
     <PageHead metadata={metadata} />
     <Analytics />
@@ -62,7 +82,7 @@ const { metadata } = Astro.props;
 
     <script>
     console.info(
-      "%cAndré Marinho\n%cSoftware Engineer\n\n%cThanks for looking under the hood!\n\nhttps://github.com/andre-lmarinho/me",
+      "%cAndré Marinho\n%cSoftware Engineer\n\n%cThanks for looking under the hood!\n\nhttps://github.com/andre-lmarinho/andremarinho.me",
       "font-size: 18px; font-weight: 700;",
       "font-size: 13px; color: color-mix(in srgb, currentColor 80%, transparent);",
       "",
