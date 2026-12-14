@@ -124,7 +124,7 @@ const indeterminate = !routes.some(({ href }) => isActive(href));
 
 <!-- Outside the header: its backdrop filter would trap a fixed descendant. -->
 <div
-  class="site-menu fixed inset-0 z-50 hidden flex-col bg-background print:hidden"
+  class="fixed inset-0 z-50 hidden flex-col bg-background max-sm:in-data-menu-open:flex print:hidden"
 >
   <div class="page-container flex min-h-16 items-center justify-end">
     <button
@@ -220,17 +220,6 @@ document.addEventListener("keydown", (event) => {
       animation-range: 0 50px;
       animation-timeline: var(--header-scroll);
     }
-  }
-}
-
-/* Matches Tailwind's sm breakpoint, where the inline links take over. */
-@media (width < 40rem) {
-  :global(html[data-menu-open]) {
-    overflow: hidden;
-  }
-
-  :global(html[data-menu-open]) .site-menu {
-    display: flex;
   }
 }
 </style>

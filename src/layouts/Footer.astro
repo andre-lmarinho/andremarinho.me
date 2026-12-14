@@ -36,6 +36,14 @@ const agents = [
 // Mobile: each group is a row, label beside its items, like the post list dates.
 const group =
   "grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline border-t border-border py-3 md:block md:border-0 md:py-0";
+const label =
+  "font-mono text-[0.6875rem]/4 tracking-[0.06em] text-muted-foreground uppercase";
+// Padding, not gap, spaces the items so the pointer never rests between links.
+// Hovering one link dims the others.
+const list = "group/links flex flex-wrap text-sm md:mt-2.5 md:flex-col";
+const item = "flex py-[3px] pe-4 has-[a]:p-0 md:pe-0";
+const link =
+  "flex w-fit py-[3px] pe-4 text-foreground transition-opacity md:pe-0 pointer-fine:group-has-[a:hover]/links:not-hover:opacity-50";
 ---
 
 <footer class="mt-24 border-t border-border">
@@ -56,7 +64,8 @@ const group =
         <p class="mt-4 text-sm text-muted-foreground">
           Software engineer in Salvador, Brazil.
         </p>
-        <div class="footer-email flex items-center">
+        <!-- The copy button stays in place but hidden: hovering the email reveals it. -->
+        <div class="group/email flex items-center">
           <a
             href={`mailto:${email}`}
             class="py-0.5 font-medium text-foreground transition-opacity hover:opacity-60"
@@ -67,40 +76,44 @@ const group =
             variant="inline"
             text={email}
             label="Copy email address"
-            class="footer-copy"
+            class="opacity-0 transition-opacity not-data-[state=idle]:opacity-100 has-focus-visible:opacity-100 pointer-fine:group-hover/email:opacity-45 pointer-fine:hover:opacity-100 [@media(hover:none)]:opacity-45"
           />
         </div>
       </div>
 
       <div class={group}>
-        <p class="footer-label">Connect</p>
-        <ul class="footer-links text-sm">
-          {connect.map(({ label, attrs }) => (
-            <li>
-              <a {...attrs}>{label}</a>
+        <p class={label}>Connect</p>
+        <ul class={list}>
+          {connect.map(({ label: text, attrs }) => (
+            <li class={item}>
+              <a {...attrs} class={link}>
+                {text}
+              </a>
             </li>
           ))}
         </ul>
       </div>
 
       <div class={group}>
-        <p class="footer-label">Colophon</p>
-        <ul class="footer-links text-sm">
-          {colophon.map((item) => (
-            <li class="text-muted-foreground">{item}</li>
+        <p class={label}>Colophon</p>
+        <ul class={list}>
+          {colophon.map((name) => (
+            <li class={`${item} text-muted-foreground`}>{name}</li>
           ))}
-          <li>
-            <a href={repo} {...external}>Source</a>
+          <li class={item}>
+            <a href={repo} {...external} class={link}> Source </a>
           </li>
         </ul>
       </div>
 
       <div class={group}>
-        <p class="footer-label">For agents</p>
-        <ul class="footer-links text-sm">
-          {agents.map(({ label, href }) => (
-            <li>
-              <a href={href}>{label}</a>
+        <p class={label}>For agents</p>
+        <ul class={list}>
+          {agents.map(({ label: text, href }) => (
+            <li class={item}>
+              <a href={href} class={link}>
+                {text}
+              </a>
             </li>
           ))}
         </ul>
@@ -133,7 +146,7 @@ const group =
 
     <svg
       viewBox="12 13 62 50"
-      class="footer-signature mt-6 mb-20 block h-40 w-auto overflow-visible sm:h-56"
+      class="mt-6 mb-20 block h-40 w-auto overflow-visible sm:h-56"
       aria-hidden="true"
     >
       <defs>
@@ -152,7 +165,10 @@ const group =
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(38)"
         >
-          <path class="footer-hatch" d="M0 0v1.6" />
+          <path
+            class="stroke-foreground stroke-[0.25] opacity-16"
+            d="M0 0v1.6"
+          />
         </pattern>
         <radialGradient
           id="footer-light"
@@ -171,112 +187,18 @@ const group =
         </radialGradient>
       </defs>
       <use href="#footer-monogram" fill="url(#footer-hatch)" />
-      <use href="#footer-monogram" class="footer-outline" />
-      <use href="#footer-monogram" class="footer-outline footer-lit" />
+      <use
+        href="#footer-monogram"
+        class="fill-none stroke-[color-mix(in_oklab,var(--color-foreground)_18%,var(--color-background))] stroke-1"
+      />
+      <use
+        href="#footer-monogram"
+        class="fill-none stroke-1"
+        stroke="url(#footer-light)"
+      />
     </svg>
   </div>
 </footer>
-
-<style>
-.footer-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted-foreground);
-}
-
-/* Padding, not gap, spaces the items so the pointer never rests between links. */
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.footer-links > li {
-  display: flex;
-  padding-block: 3px;
-  padding-inline-end: 1rem;
-}
-
-.footer-links > li:has(a) {
-  padding: 0;
-}
-
-.footer-links a {
-  display: flex;
-  width: fit-content;
-  padding-block: 3px;
-  padding-inline-end: 1rem;
-  color: var(--color-foreground);
-  transition: opacity 150ms ease;
-}
-
-@media (width >= 48rem) {
-  .footer-links {
-    flex-direction: column;
-    margin-top: 0.625rem;
-  }
-
-  .footer-links > li,
-  .footer-links a {
-    padding-inline-end: 0;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .footer-links:has(a:hover) a:not(:hover) {
-    opacity: 0.5;
-  }
-}
-
-/* Hidden but still in place: hovering the email reveals it, hovering it strengthens it. */
-.footer-email :global(.footer-copy) {
-  opacity: 0;
-  transition: opacity 150ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .footer-email:hover :global(.footer-copy) {
-    opacity: 0.45;
-  }
-
-  .footer-email :global(.footer-copy:hover) {
-    opacity: 1;
-  }
-}
-
-@media (hover: none) {
-  .footer-email :global(.footer-copy) {
-    opacity: 0.45;
-  }
-}
-
-.footer-email :global(.footer-copy:has(:focus-visible)),
-.footer-email :global(.footer-copy:not([data-state="idle"])) {
-  opacity: 1;
-}
-
-.footer-hatch {
-  stroke: var(--color-foreground);
-  stroke-width: 0.25;
-  opacity: 0.16;
-}
-
-.footer-outline {
-  fill: none;
-  stroke: color-mix(
-    in oklab,
-    var(--color-foreground) 18%,
-    var(--color-background)
-  );
-  stroke-width: 1px;
-}
-
-.footer-lit {
-  stroke: url(#footer-light);
-}
-</style>
 
 <script>
 // A light follows the pointer anywhere on the page and catches the monogram's outline,

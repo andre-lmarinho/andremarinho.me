@@ -24,7 +24,8 @@ const code = inline ? "" : await Astro.slots.render("default");
   data-text={text}
   data-state="idle"
   class:list={[
-    "group/copy",
+    // Feedback stays readable after a click, including on touch screens.
+    "group/copy not-data-[state=idle]:[&_.tooltip-bubble]:translate-y-0 not-data-[state=idle]:[&_.tooltip-bubble]:opacity-100 not-data-[state=idle]:[&_.tooltip-bubble]:delay-0",
     inline ? ["inline-flex", className] : "relative block [&_pre]:m-0",
   ]}
 >
@@ -140,12 +141,3 @@ if (!customElements.get("copy-button")) {
   customElements.define("copy-button", CopyButton);
 }
 </script>
-
-<style>
-/* Feedback stays readable after a click, including on touch screens. */
-copy-button:not([data-state="idle"]) :global(.tooltip-bubble) {
-  opacity: 1;
-  translate: -50% 0;
-  transition-delay: 0ms;
-}
-</style>
