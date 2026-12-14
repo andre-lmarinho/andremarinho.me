@@ -11,7 +11,7 @@ type Props = {
 const { code, title }: Props = Astro.props;
 const id = `example-${crypto.randomUUID()}`;
 const tabClass =
-  "action-link group/tab cursor-pointer justify-center px-3 text-sm text-muted-foreground transition-colors hover:text-primary aria-selected:text-foreground focus-visible:outline-none!";
+  "action-link group/tab justify-center px-3 text-sm text-muted-foreground transition-colors hover:text-primary aria-selected:text-foreground focus-visible:outline-none!";
 const labelClass =
   "rounded-sm group-focus-visible/tab:outline-2 group-focus-visible/tab:outline-offset-1 group-focus-visible/tab:outline-ring";
 ---

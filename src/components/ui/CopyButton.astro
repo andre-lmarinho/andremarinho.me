@@ -32,8 +32,8 @@ const code = inline ? "" : await Astro.slots.render("default");
     <button
       type="button"
       class={inline
-        ? "grid size-7 cursor-pointer place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
-        : "grid size-8 cursor-pointer place-items-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"}
+        ? "grid size-7 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground"
+        : "grid size-8 place-items-center rounded-sm border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"}
       aria-label={label}
     >
       <svg
