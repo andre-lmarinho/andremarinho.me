@@ -1,5 +1,6 @@
 ---
 import Tooltip from "@/components/ui/Tooltip.astro";
+import { monogram } from "@/lib/site";
 
 type Props = { pathname: string };
 const { pathname } = Astro.props;
@@ -17,7 +18,6 @@ const ariaCurrent = (href: string) =>
   isActive(href) ? (path === href ? "page" : "true") : undefined;
 // With no matching route (home, 404), every link stays at full strength.
 const indeterminate = !routes.some(({ href }) => isActive(href));
-const monogram = "M17 63 44 13h10L30 63H17Zm38-31 19 31H59L48 44l7-12Z";
 ---
 
 <header

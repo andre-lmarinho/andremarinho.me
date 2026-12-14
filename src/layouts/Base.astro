@@ -41,8 +41,6 @@ const { metadata } = Astro.props;
               : "light";
       };
       apply();
-      if (window.__themeSwap) return;
-      window.__themeSwap = true;
       document.addEventListener("astro:after-swap", apply);
       dark.addEventListener("change", apply);
     })();

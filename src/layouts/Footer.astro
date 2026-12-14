@@ -2,7 +2,7 @@
 import { execSync } from "node:child_process";
 import CopyButton from "@/components/ui/CopyButton.astro";
 import Tooltip from "@/components/ui/Tooltip.astro";
-import { email, socials } from "@/lib/site";
+import { email, monogram, socials } from "@/lib/site";
 
 const year = new Date().getFullYear();
 const buildDate = new Date().toISOString().slice(0, 10);
@@ -16,10 +16,15 @@ const commit =
       return undefined;
     }
   })();
+const shortCommit = commit?.slice(0, 7);
 const repo = "https://github.com/andre-lmarinho/andremarinho.me";
+const external = { target: "_blank", rel: "noopener noreferrer" };
 const connect = [
-  ...socials.map(({ label, href }) => ({ label, href, external: true })),
-  { label: "Email", href: `mailto:${email}`, external: false },
+  ...socials.map(({ label, href }) => ({
+    label,
+    attrs: { href, ...external },
+  })),
+  { label: "Email", attrs: { href: `mailto:${email}` } },
 ];
 const colophon = ["Astro", "Tailwind CSS", "Instrument Sans", "JetBrains Mono"];
 const agents = [
@@ -28,8 +33,6 @@ const agents = [
   { label: "index.md", href: "/index.md" },
   { label: "RSS", href: "/rss.xml" },
 ];
-const monogram = "M17 63 44 13h10L30 63H17Zm38-31 19 31H59L48 44l7-12Z";
-const external = { target: "_blank", rel: "noopener noreferrer" };
 // Mobile: each group is a row, label beside its items, like the post list dates.
 const group =
   "grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline border-t border-border py-3 md:block md:border-0 md:py-0";
@@ -72,11 +75,9 @@ const group =
       <div class={group}>
         <p class="footer-label">Connect</p>
         <ul class="footer-links text-sm">
-          {connect.map(({ label, href, external: isExternal }) => (
+          {connect.map(({ label, attrs }) => (
             <li>
-              <a href={href} {...(isExternal ? external : {})}>
-                {label}
-              </a>
+              <a {...attrs}>{label}</a>
             </li>
           ))}
         </ul>
@@ -111,16 +112,16 @@ const group =
     >
       <p>© {year} André Marinho</p>
       <p class="font-mono tabular-nums">
-        {commit && (
+        {shortCommit && (
           <>
             <Tooltip text="View commit on GitHub">
               <a
                 href={`${repo}/commit/${commit}`}
                 {...external}
-                aria-label={`View commit ${commit.slice(0, 7)} on GitHub`}
+                aria-label={`View commit ${shortCommit} on GitHub`}
                 class="transition-colors hover:text-foreground"
               >
-                {commit.slice(0, 7)}
+                {shortCommit}
               </a>
             </Tooltip>{" "}
             ·{" "}
@@ -282,16 +283,8 @@ const group =
 // as if the drawing sat under a lamp. It rests at the center on touch screens.
 const X = [12, 74];
 const Y = [13, 63];
-
-type Spring = { value: number; velocity: number; target: number };
-
-// Stiffness 300, damping 30, mass 0.1: quick, with no visible overshoot.
-const spring = (s: Spring, dt: number) => {
-  s.velocity += (((s.target - s.value) * 300 - s.velocity * 30) / 0.1) * dt;
-  s.value += s.velocity * dt;
-};
-const settled = (s: Spring) =>
-  Math.abs(s.target - s.value) < 0.01 && Math.abs(s.velocity) < 0.01;
+// How fast the light closes the distance, per second: quick, and never past the pointer.
+const RATE = 10;
 
 let controller: AbortController | undefined;
 
@@ -303,31 +296,28 @@ const setup = () => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   controller = new AbortController();
-  const x: Spring = { value: 43, velocity: 0, target: 43 };
-  const y: Spring = { value: 38, velocity: 0, target: 38 };
+  const at = { x: 43, y: 38 };
+  const target = { ...at };
   let frame = 0;
   let last = 0;
 
   const step = (now: number) => {
-    // Small steps keep the stiff spring stable on slow frames.
-    let dt = Math.min((now - last) / 1000, 1 / 20);
+    const ease = 1 - Math.exp((-RATE * (now - last)) / 1000);
     last = now;
-    while (dt > 0) {
-      const h = Math.min(dt, 1 / 240);
-      spring(x, h);
-      spring(y, h);
-      dt -= h;
-    }
-    light.setAttribute("cx", x.value.toFixed(2));
-    light.setAttribute("cy", y.value.toFixed(2));
-    frame = settled(x) && settled(y) ? 0 : requestAnimationFrame(step);
+    at.x += (target.x - at.x) * ease;
+    at.y += (target.y - at.y) * ease;
+    light.setAttribute("cx", at.x.toFixed(2));
+    light.setAttribute("cy", at.y.toFixed(2));
+    const done =
+      Math.abs(target.x - at.x) < 0.01 && Math.abs(target.y - at.y) < 0.01;
+    frame = done ? 0 : requestAnimationFrame(step);
   };
 
   window.addEventListener(
     "pointermove",
     (event) => {
-      x.target = X[0] + (event.clientX / innerWidth) * (X[1] - X[0]);
-      y.target = Y[0] + (event.clientY / innerHeight) * (Y[1] - Y[0]);
+      target.x = X[0] + (event.clientX / innerWidth) * (X[1] - X[0]);
+      target.y = Y[0] + (event.clientY / innerHeight) * (Y[1] - Y[0]);
       if (frame) return;
       last = performance.now();
       frame = requestAnimationFrame(step);
