@@ -132,10 +132,46 @@ const group =
 
     <svg
       viewBox="12 13 62 50"
-      class="footer-signature mt-6 mb-20 block h-40 w-auto sm:h-56"
+      class="footer-signature mt-6 mb-20 block h-40 w-auto overflow-visible sm:h-56"
       aria-hidden="true"
     >
-      <path d={monogram} />
+      <defs>
+        <!-- On the path itself: vector-effect does not inherit through <use>, so the
+             outline would scale with the drawing and read several pixels wide. -->
+        <path
+          id="footer-monogram"
+          d={monogram}
+          vector-effect="non-scaling-stroke"
+        />
+        <!-- The project covers' hatch: lines tilted 38°, about 7px apart. -->
+        <pattern
+          id="footer-hatch"
+          width="1.6"
+          height="1.6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(38)"
+        >
+          <path class="footer-hatch" d="M0 0v1.6" />
+        </pattern>
+        <radialGradient
+          id="footer-light"
+          cx="43"
+          cy="38"
+          r="24"
+          gradientUnits="userSpaceOnUse"
+          data-footer-light
+        >
+          <stop stop-color="var(--color-foreground)" />
+          <stop
+            offset="1"
+            stop-color="var(--color-foreground)"
+            stop-opacity="0"
+          />
+        </radialGradient>
+      </defs>
+      <use href="#footer-monogram" fill="url(#footer-hatch)" />
+      <use href="#footer-monogram" class="footer-outline" />
+      <use href="#footer-monogram" class="footer-outline footer-lit" />
     </svg>
   </div>
 </footer>
@@ -220,10 +256,85 @@ const group =
   opacity: 1;
 }
 
-.footer-signature path {
+.footer-hatch {
+  stroke: var(--color-foreground);
+  stroke-width: 0.25;
+  opacity: 0.16;
+}
+
+.footer-outline {
   fill: none;
-  stroke: var(--color-border);
+  stroke: color-mix(
+    in oklab,
+    var(--color-foreground) 18%,
+    var(--color-background)
+  );
   stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+}
+
+.footer-lit {
+  stroke: url(#footer-light);
 }
 </style>
+
+<script>
+// A light follows the pointer anywhere on the page and catches the monogram's outline,
+// as if the drawing sat under a lamp. It rests at the center on touch screens.
+const X = [12, 74];
+const Y = [13, 63];
+
+type Spring = { value: number; velocity: number; target: number };
+
+// Stiffness 300, damping 30, mass 0.1: quick, with no visible overshoot.
+const spring = (s: Spring, dt: number) => {
+  s.velocity += (((s.target - s.value) * 300 - s.velocity * 30) / 0.1) * dt;
+  s.value += s.velocity * dt;
+};
+const settled = (s: Spring) =>
+  Math.abs(s.target - s.value) < 0.01 && Math.abs(s.velocity) < 0.01;
+
+let controller: AbortController | undefined;
+
+const setup = () => {
+  controller?.abort();
+  const light = document.querySelector("[data-footer-light]");
+  if (!light) return;
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  controller = new AbortController();
+  const x: Spring = { value: 43, velocity: 0, target: 43 };
+  const y: Spring = { value: 38, velocity: 0, target: 38 };
+  let frame = 0;
+  let last = 0;
+
+  const step = (now: number) => {
+    // Small steps keep the stiff spring stable on slow frames.
+    let dt = Math.min((now - last) / 1000, 1 / 20);
+    last = now;
+    while (dt > 0) {
+      const h = Math.min(dt, 1 / 240);
+      spring(x, h);
+      spring(y, h);
+      dt -= h;
+    }
+    light.setAttribute("cx", x.value.toFixed(2));
+    light.setAttribute("cy", y.value.toFixed(2));
+    frame = settled(x) && settled(y) ? 0 : requestAnimationFrame(step);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      x.target = X[0] + (event.clientX / innerWidth) * (X[1] - X[0]);
+      y.target = Y[0] + (event.clientY / innerHeight) * (Y[1] - Y[0]);
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    },
+    { signal: controller.signal, passive: true },
+  );
+};
+
+document.addEventListener("astro:page-load", setup);
+</script>
