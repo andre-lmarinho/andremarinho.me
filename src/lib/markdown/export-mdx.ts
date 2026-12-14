@@ -1,17 +1,12 @@
 import type { ImageMetadata } from "astro";
 import { mdxToMdast } from "satteri";
-import { siteUrl } from "../site";
+import { siteUrl, sourceUrl } from "../site";
 import { type BenchmarkProps, defaultBenchmarkLabel } from "./benchmark-props";
 
 const images = import.meta.glob<ImageMetadata>(
   "/src/content/**/*.{avif,jpeg,jpg,png,webp}",
   { import: "default" },
 );
-
-const demos = import.meta.glob<string>("/src/content/components/**/*.html", {
-  query: "?raw",
-  import: "default",
-});
 
 function benchmarkSummary({
   label = defaultBenchmarkLabel,
@@ -123,29 +118,11 @@ export async function exportMdx({
       case "ArticleSource":
         sections.push(`[${value("title") ?? value("href")}](${value("href")})`);
         break;
-      case "ComponentPreview": {
-        const code = attributes.get("code");
-
-        const path =
-          code && typeof code === "object"
-            ? imports.get(code.value)
-            : undefined;
-
-        const load =
-          path && filePath
-            ? demos[
-                decodeURI(new URL(path, new URL(filePath, siteUrl)).pathname)
-              ]
-            : undefined;
-
-        if (!load)
-          throw new Error(
-            `Cannot export component preview: ${path ?? "unknown source"}`,
-          );
-
-        sections.push(`\`\`\`html\n${await load()}\n\`\`\``);
+      case "ComponentPreview":
+        sections.push(
+          `[${value("title")} source](${sourceUrl(value("source") ?? "")})`,
+        );
         break;
-      }
       default:
         throw new Error(`No Markdown export for MDX component: ${node.name}`);
     }
