@@ -1,4 +1,6 @@
 ---
+import Tooltip from "@/components/ui/Tooltip.astro";
+
 type Props = { pathname: string };
 const { pathname } = Astro.props;
 const path = pathname.replace(/\/$/, "") || "/";
@@ -37,38 +39,86 @@ const monogram = "M17 63 44 13h10L30 63H17Zm38-31 19 31H59L48 44l7-12Z";
       <span class="sr-only">André Marinho, home</span>
     </a>
 
-    <!-- Padding, not gap, spaces the links so every point of the row is a target. -->
-    <ul class="-mr-3 hidden text-sm font-medium sm:flex">
-      {routes.map(({ label, href }) => (
-        <li>
-          <a
-            href={href}
-            data-astro-prefetch="load"
-            aria-current={ariaCurrent(href)}
-            class={`action-link whitespace-nowrap px-3 text-foreground transition-opacity ${
-              indeterminate
-                ? "hover:opacity-60"
-                : isActive(href)
-                  ? ""
-                  : "opacity-50 hover:opacity-100"
-            }`}
-          >
-            {label}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="flex items-center">
+      <!-- Padding, not gap, spaces the links so every point of the row is a target. -->
+      <ul class="hidden text-sm font-medium sm:flex">
+        {routes.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              data-astro-prefetch="load"
+              aria-current={ariaCurrent(href)}
+              class={`action-link whitespace-nowrap px-3 text-foreground transition-opacity ${
+                indeterminate
+                  ? "hover:opacity-60"
+                  : isActive(href)
+                    ? ""
+                    : "opacity-50 hover:opacity-100"
+              }`}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
 
-    <button
-      type="button"
-      data-menu-toggle
-      aria-label="Open navigation menu"
-      class="-mr-2 inline-flex rounded-sm p-2 text-foreground sm:hidden"
-    >
-      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
-        <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
-      </svg>
-    </button>
+      <!-- Switches light and dark; with no choice saved, the system decides. The icon
+         shows the theme in use, by CSS alone, so it is right before any script runs. -->
+      <Tooltip text="Toggle theme" shortcut="D" side="bottom" class="sm:-mr-2">
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Toggle theme"
+          aria-keyshortcuts="d"
+          class="theme-toggle inline-flex rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <!-- One drawing for both: the sun's core grows into the moon, a shadow slides
+             in to carve the crescent, and the rays turn away. -->
+          <svg viewBox="0 0 24 24" class="size-5" aria-hidden="true">
+            <mask id="theme-icon-shadow">
+              <rect width="24" height="24" fill="white" />
+              <circle
+                cx="17"
+                cy="7"
+                r="6"
+                fill="black"
+                class="translate-x-2.25 -translate-y-2.25 motion-safe:transition-[translate] duration-500 ease-[cubic-bezier(0.2,0,0,1)] dark:translate-x-0 dark:translate-y-0"
+              />
+            </mask>
+            <circle
+              class="origin-center scale-50 transform-fill motion-safe:transition-[scale] duration-500 ease-[cubic-bezier(0.2,0,0,1)] dark:scale-100"
+              cx="12"
+              cy="12"
+              r="8"
+              fill="currentColor"
+              mask="url(#theme-icon-shadow)"
+            />
+            <g
+              class="origin-center transform-fill motion-safe:transition-[rotate,scale,opacity] duration-500 ease-[cubic-bezier(0.2,0,0,1)] dark:-rotate-90 dark:scale-50 dark:opacity-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <path
+                d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4M4.6 19.4 6 18M18 6l1.4-1.4"
+              />
+            </g>
+          </svg>
+        </button>
+      </Tooltip>
+
+      <button
+        type="button"
+        data-menu-toggle
+        aria-label="Open navigation menu"
+        class="-mr-2 inline-flex rounded-sm p-2 text-foreground sm:hidden"
+      >
+        <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
+          <path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+        </svg>
+      </button>
+    </div>
   </nav>
 </header>
 
@@ -124,6 +174,33 @@ document.addEventListener("click", (event) => {
 document.addEventListener("astro:after-swap", () =>
   root.removeAttribute("data-menu-open"),
 );
+
+// The site opens on the system theme. The toggle flips the theme in use, and a
+// choice that matches the system is not saved, so the site follows it again.
+const system = () =>
+  matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+const switchTheme = () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme-switching", "");
+  root.dataset.theme = next;
+  if (next === system()) localStorage.removeItem("theme");
+  else localStorage.setItem("theme", next);
+  // Colors that ease on hover would otherwise trail the switch; only the icon moves.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => root.removeAttribute("data-theme-switching")),
+  );
+};
+document.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("[data-theme-toggle]")) switchTheme();
+});
+// D switches the theme anywhere on the page, except while typing.
+document.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() !== "d" || event.repeat) return;
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  const target = event.target as HTMLElement;
+  if (target.closest("input, textarea, select, [contenteditable]")) return;
+  switchTheme();
+});
 </script>
 
 <style>

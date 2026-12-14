@@ -4,60 +4,40 @@ import type { HTMLAttributes } from "astro/types";
 type Props = HTMLAttributes<"span"> & {
   /** Visual hint only: the trigger must carry its own accessible name. */
   text?: string;
+  /** Below suits triggers at the top of the page, such as the header. */
+  side?: "top" | "bottom";
+  /** A key that triggers the same action, shown as a keycap after the text. */
+  shortcut?: string;
 };
 
-const { text, class: className, ...props }: Props = Astro.props;
+const {
+  text,
+  side = "top",
+  shortcut,
+  class: className,
+  ...props
+}: Props = Astro.props;
 ---
 
-<span class:list={["tooltip relative inline-flex", className]} {...props}>
+<!-- tooltip-bubble stays as a hook: CopyButton holds it open while it reports. -->
+<span class:list={["group/tooltip relative inline-flex", className]} {...props}>
   <slot />
-  <span class="tooltip-bubble" aria-hidden="true">
+  <span
+    class:list={[
+      "tooltip-bubble pointer-events-none absolute left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-sm bg-primary px-2 py-1 font-body text-xs/4 font-medium tracking-normal whitespace-nowrap text-primary-foreground opacity-0 transition-[opacity,translate] duration-120 ease-out motion-reduce:translate-y-0 motion-reduce:transition-opacity",
+      // A short delay keeps the hint from flashing while the pointer passes by.
+      "group-hover/tooltip:translate-y-0 group-hover/tooltip:opacity-100 group-hover/tooltip:delay-300 group-has-focus-visible/tooltip:translate-y-0 group-has-focus-visible/tooltip:opacity-100",
+      side === "top"
+        ? "bottom-[calc(100%+6px)] translate-y-0.5"
+        : "top-[calc(100%+6px)] -translate-y-0.5",
+    ]}
+    aria-hidden="true"
+  >
     {Astro.slots.has("content") ? <slot name="content" /> : text}
+    {shortcut && (
+      <kbd class="-mr-1 inline-grid h-4.5 min-w-4.5 place-items-center rounded-[3px] bg-primary-foreground/16 px-1 font-mono text-[0.6875rem]/none">
+        {shortcut}
+      </kbd>
+    )}
   </span>
 </span>
-
-<style>
-.tooltip-bubble {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 20;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-  background: var(--color-primary);
-  color: var(--color-primary-foreground);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1rem;
-  letter-spacing: normal;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  translate: -50% 2px;
-  transition:
-    opacity 120ms ease,
-    translate 120ms ease;
-}
-
-/* A short delay keeps the hint from flashing while the pointer passes by. */
-@media (hover: hover) and (pointer: fine) {
-  .tooltip:hover > .tooltip-bubble {
-    opacity: 1;
-    translate: -50% 0;
-    transition-delay: 300ms;
-  }
-}
-
-.tooltip:has(:focus-visible) > .tooltip-bubble {
-  opacity: 1;
-  translate: -50% 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tooltip-bubble {
-    translate: -50% 0;
-    transition-property: opacity;
-  }
-}
-</style>

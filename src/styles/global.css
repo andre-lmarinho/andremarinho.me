@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
+/* dark: follows <html data-theme>, which the head script always sets. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-background: light-dark(#ffffff, #141414);
   --color-foreground: light-dark(#171717, #efede9);
@@ -19,6 +22,20 @@
 
 :root {
   color-scheme: light dark;
+}
+
+/* Set before first paint; without JavaScript the system preference decides. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Held for two frames while the theme changes, so every color switches at once. */
+:root[data-theme-switching] *:not(.theme-toggle *) {
+  transition: none !important;
 }
 
 html {
