@@ -1,0 +1,195 @@
+---
+const unsplash = (id: string) =>
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=960&q=80`;
+
+const features = [
+  {
+    title: "Dashboard Analytics",
+    description: "Track performance with charts and reports.",
+    image: unsplash("photo-1470770841072-f978cf4d019e"),
+    alt: "A wooden boathouse on stilts in a clear lake below steep mountains",
+  },
+  {
+    title: "Team Collaboration",
+    description: "Share workspaces, comments, and permissions.",
+    image: unsplash("photo-1441974231531-c6227db76b6e"),
+    alt: "Sunlight falling through tall trees onto a forest path",
+  },
+  {
+    title: "Automation",
+    description: "Trigger actions with custom workflow rules.",
+    image: unsplash("photo-1464822759023-fed622ff2c3b"),
+    alt: "Snow-capped mountains above a forested valley",
+  },
+];
+
+// Below this width the image sits above the cards and the cards swipe too.
+// The script reads the same query from data-narrow.
+const narrow = "(width < 540px)";
+---
+
+<feature-carousel
+  data-narrow={narrow}
+  class="grid w-full max-w-190 gap-2.5 max-[540px]:gap-1.5"
+>
+  <section
+    aria-label="Feature carousel"
+    class="grid grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] gap-3 max-[540px]:flex max-[540px]:flex-col-reverse max-[540px]:gap-2"
+  >
+    <div
+      data-cards
+      class="min-w-0 max-[540px]:touch-pan-y max-[540px]:overflow-hidden"
+    >
+      <div
+        class="grid gap-1.5 will-change-transform max-[540px]:auto-cols-[100%] max-[540px]:grid-flow-col max-[540px]:gap-3"
+      >
+        {features.map(({ title, description }, index) => (
+          <button
+            type="button"
+            aria-pressed={index === 0}
+            class="grid h-full w-full cursor-pointer gap-0.5 rounded-md border border-border px-2.5 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent"
+          >
+            <span class="text-sm leading-tight font-semibold">{title}</span>
+            <span class="text-xs leading-snug text-muted-foreground">
+              {description}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div
+      data-media
+      class="relative min-w-0 touch-pan-y overflow-hidden rounded-lg select-none"
+    >
+      <div class="flex h-full gap-3 will-change-transform">
+        {features.map(({ image, alt }, index) => (
+          <div
+            aria-hidden={index !== 0}
+            class="grid min-w-0 flex-[0_0_100%] cursor-grab items-center overflow-hidden rounded-lg border border-border bg-muted active:cursor-grabbing"
+          >
+            <img
+              src={image}
+              alt={alt}
+              width="960"
+              height="570"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              class="pointer-events-none m-0 block h-48 w-full rounded-none object-cover max-[540px]:h-40"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <fieldset
+    data-dots
+    aria-label="Choose a feature"
+    class="m-0 flex min-w-0 border-0 p-0 items-center justify-end gap-0.5 max-[540px]:justify-center"
+  >
+    {features.map(({ title }, index) => (
+      <button
+        type="button"
+        aria-label={`Show ${title}`}
+        aria-pressed={index === 0}
+        tabindex={index === 0 ? 0 : -1}
+        class="grid h-6 min-w-6 cursor-pointer place-items-center rounded-sm px-1.5 before:block before:size-1.5 before:rounded-full before:bg-muted-foreground before:opacity-55 before:transition-[width,background-color] before:duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:min-w-8.5 aria-pressed:before:w-6 aria-pressed:before:bg-primary aria-pressed:before:opacity-100 motion-reduce:before:transition-none"
+      ></button>
+    ))}
+  </fieldset>
+</feature-carousel>
+
+<script>
+import { SwipeTrack } from "./swipe-track";
+
+class FeatureCarousel extends HTMLElement {
+  #controller?: AbortController;
+
+  connectedCallback() {
+    this.#controller = new AbortController();
+    const { signal } = this.#controller;
+    const narrow = window.matchMedia(this.dataset.narrow ?? "not all");
+    const media = this.querySelector<HTMLElement>("[data-media]");
+    const cardViewport = this.querySelector<HTMLElement>("[data-cards]");
+    if (!media || !cardViewport) return;
+
+    const cards = [...cardViewport.querySelectorAll("button")];
+    const slides = [...(media.firstElementChild?.children ?? [])];
+    const dots = [
+      ...this.querySelectorAll<HTMLButtonElement>("[data-dots] button"),
+    ];
+
+    // Cards, slides and dots always point at the same index.
+    const select = (index: number, animate = true) => {
+      mediaTrack.go(index, animate);
+      cardTrack.go(index, animate);
+      const active = mediaTrack.index;
+      cards.forEach((card, i) => {
+        card.setAttribute("aria-pressed", String(i === active));
+        // On narrow screens only the visible card is reachable by Tab.
+        card.tabIndex = !narrow.matches || i === active ? 0 : -1;
+      });
+      dots.forEach((dot, i) => {
+        dot.setAttribute("aria-pressed", String(i === active));
+        dot.tabIndex = i === active ? 0 : -1;
+      });
+      slides.forEach((slide, i) => {
+        slide.setAttribute("aria-hidden", String(i !== active));
+      });
+    };
+
+    const mediaTrack = new SwipeTrack(
+      media,
+      slides.length,
+      select,
+      () => true,
+      signal,
+    );
+    const cardTrack = new SwipeTrack(
+      cardViewport,
+      cards.length,
+      select,
+      () => narrow.matches,
+      signal,
+    );
+
+    cards.forEach((card, index) => {
+      card.addEventListener("click", () => select(index), { signal });
+    });
+    dots.forEach((dot, index) => {
+      dot.addEventListener("click", () => select(index), { signal });
+      dot.addEventListener(
+        "keydown",
+        (event) => {
+          const next = {
+            ArrowRight: (index + 1) % dots.length,
+            ArrowLeft: (index - 1 + dots.length) % dots.length,
+            Home: 0,
+            End: dots.length - 1,
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          select(next);
+          dots[next].focus();
+        },
+        { signal },
+      );
+    });
+    narrow.addEventListener("change", () => select(mediaTrack.index, false), {
+      signal,
+    });
+
+    select(0, false);
+  }
+
+  disconnectedCallback() {
+    this.#controller?.abort();
+  }
+}
+
+if (!customElements.get("feature-carousel")) {
+  customElements.define("feature-carousel", FeatureCarousel);
+}
+</script>
