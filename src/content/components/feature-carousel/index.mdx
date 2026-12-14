@@ -2,25 +2,27 @@
 title: Feature Carousel
 description: A draggable carousel that keeps feature descriptions and images in sync.
 date: 2026-12-11
-tags:
-  - carousel
-  - html
-  - css
+tags: Carousel, Tailwind, TypeScript
 ---
 
 import ComponentPreview from "@/components/content/ComponentPreview.astro";
-import code from "./demo.html?raw";
+import FeatureCarousel from "./FeatureCarousel.astro";
 
 Drag the cards or the image, or use the dots.
 
-<ComponentPreview title="Feature Carousel" code={code} />
+<ComponentPreview
+  title="Feature Carousel"
+  source="src/content/components/feature-carousel"
+>
+  <FeatureCarousel />
+</ComponentPreview>
 
 ## Features
 
 - Keeps each description and its image on the same index.
 - Snaps to the nearest card from speed and distance when you let go.
 - Stacks the image above the cards on narrow screens and turns the cards into a draggable track.
-- Uses only HTML, CSS, and browser APIs.
+- Uses only browser APIs, with no carousel library.
 - Supports keyboard use, alt text, and reduced motion.
 
 ## Use cases
@@ -31,20 +33,28 @@ Drag the cards or the image, or use the dots.
 
 ## How it works
 
-- The image track is a grid, moved with `translate3d`.
-- A pointer gesture sets the offset. On release, speed and distance choose the next card.
-- One script drives the cards, the track, and the dots.
+The images sit in a flex track inside a clipped viewport. A pointer gesture
+moves the track with `translate3d`, and the release decides where it lands.
+A flick carries on with its speed; a slow drag moves one slide for each slide
+dragged past a fifth of its width, the same in either direction:
 
-## How to use
+```ts
+if (Math.abs(velocity) > SPEED_TRIGGER) {
+  target = Math.round((x + velocity * PROJECTION_MS) / span);
+} else {
+  const shift = (x - startX) / span;
+  const slides = Math.max(0, Math.ceil(Math.abs(shift) - DISPLACEMENT_TRIGGER));
+  target = Math.round(startX / span) + Math.sign(shift) * slides;
+}
+```
 
-- Save the demo as an HTML file. It runs on its own.
-- Or take the markup, the styles, and the script into an existing page.
-- Replace the image `src` values with your own photos.
-- The demo has no dependencies and no build step.
+The track only captures the pointer once it has moved a couple of pixels, so
+a tap on a card still selects it. The cards and the image are two instances
+of the same track, and one `select()` keeps them, and the dots, on one index.
 
 ## Accessibility
 
-- Cards and dots are buttons. `Tab` reaches them, and `Enter` or `Space` selects.
+- Cards and dots are buttons with `aria-pressed`. `Tab` reaches them, and `Enter` or `Space` selects.
 - `ArrowLeft` and `ArrowRight` move between the dots. `Home` and `End` jump to the ends.
 - The active image has alt text, and inactive slides are `aria-hidden`.
 - With `prefers-reduced-motion`, the track jumps instead of sliding.
