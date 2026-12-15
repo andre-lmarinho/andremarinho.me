@@ -11,13 +11,9 @@ import ArticleComparison from "@/components/content/ArticleComparison.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
-When a dashboard needs totals, counts, or time-series data, fetching every underlying record and aggregating it in the application can become expensive.
+A dashboard that shows totals does not need every record behind them. Fetching them all means PostgreSQL has to send them, and the application has to parse them, just to get a few numbers.
 
-The database must read the records, serialize them, and transfer them across the network. The application must then parse the response and calculate the values that the interface actually needs.
-
-I encountered this problem in [LawFlow](/projects/lawflow), a multi-tenant CRM built with PostgreSQL, Supabase, and TypeScript.
-
-I moved revenue aggregation from Node.js into PostgreSQL and extracted a frequently queried acceptance timestamp from JSONB into a typed column.
+That was the case in [LawFlow](/projects/lawflow), a multi-tenant CRM built with PostgreSQL, Supabase, and TypeScript. I moved revenue aggregation from Node.js into PostgreSQL and took the acceptance timestamp out of JSONB into its own column.
 
 In an isolated comparison with approximately 1,000 seeded accepted proposals, the results were:
 
@@ -27,27 +23,13 @@ In an isolated comparison with approximately 1,000 seeded accepted proposals, th
 | `dashboard.get` execution time |                ~600–1,500 ms |              ~50–80 ms |
 | tRPC handler                   |                    212 lines |               10 lines |
 
-With approximately 50 proposals, the recorded performance difference was negligible.
-
-The benefit emerged as the proposal history grew. The application needed summary values, but its original query transferred the documents used to calculate them.
+With approximately 50 proposals, the difference was negligible. The gain grew with the proposal history.
 
 ## Why application-side aggregation becomes expensive
 
-The original dashboard handler selected the `value` and `acceptance_data` fields from accepted proposals.
+The original dashboard handler selected `value` and `acceptance_data` from every accepted proposal. The second field is a JSONB document that includes the acceptance timestamp.
 
-The `acceptance_data` field contained JSONB documents, including the timestamp used to determine when a proposal was accepted.
-
-The application extracted those timestamps, filtered the records, calculated revenue totals, and traversed the proposal history to build a six-month series.
-
-The original processing path is shown in the figure below.
-
-The six-month calculation traversed the proposal history for each reporting month.
-
-For a fixed six-month window, that processing still grows linearly with the number of proposals. The problem was not quadratic complexity. It was repeated traversal combined with the cost of transferring and parsing historical documents.
-
-The interface did not need the underlying acceptance documents. It needed the revenue totals derived from them.
-
-Moving the aggregation into PostgreSQL changed the data boundary.
+The application extracted those timestamps, filtered the records, calculated totals, and went through the whole history again for each of six months.
 
 <ArticleFigure
   label="FIG. 01"
@@ -116,48 +98,32 @@ Moving the aggregation into PostgreSQL changed the data boundary.
 
 </ArticleFigure>
 
-PostgreSQL still reads the relevant proposal records. The optimization removes the need to transfer those records to Node.js for aggregation.
+PostgreSQL still reads the same proposals. It just no longer sends them to Node.js.
 
 ## Extract frequently queried timestamps from JSONB
 
-JSONB is useful for storing structured data that does not always fit a fixed relational schema.
-
-However, when a particular field becomes central to filtering, ordering, indexing, or reporting, a typed column can provide a clearer query contract.
+JSONB works well for data that does not fit a fixed schema. Once a field is used to filter, order, or report, a typed column is clearer.
 
 In LawFlow, the acceptance timestamp was embedded in `acceptance_data`. Extracting it through PostgREST also introduced behavior that varied between versions.
 
-I added an `accepted_at` column and backfilled the existing records.
-
-This is the general shape of such a schema change, using a timestamp with time zone:
+I added an `accepted_at` column and backfilled the existing records. The change has this general shape:
 
 ```sql
 ALTER TABLE proposals
 ADD COLUMN accepted_at timestamptz;
 ```
 
-This example illustrates the column design rather than reproducing the historical migration.
-
-A typed column makes the acceptance instant available without requiring every reporting query to extract and cast a JSON value.
-
-It also creates the opportunity to index that field independently of the rest of the JSONB document.
-
-That does not mean the complete acceptance document needs to become relational columns. Other acceptance fields remain in JSONB in LawFlow.
-
-The change targets the field required by the reporting workload.
+Reporting queries no longer need to extract and cast a JSON value, and the column can have its own index. The other acceptance fields stay in JSONB.
 
 ### Account for incomplete backfills and concurrent writes
 
-Adding a column does not guarantee that every existing row immediately contains a valid value.
+A new column does not fill itself. Old records, application instances still running the previous code, and records created during the backfill can all miss the value.
 
-A migration may need to account for historical records, application instances running older write paths, and records created while a backfill is in progress.
+LawFlow's revenue function therefore reads `accepted_at` first and falls back to the value in `acceptance_data`. Before casting, it checks that the JSON string starts like a timestamp.
 
-The LawFlow revenue function therefore used `accepted_at` as its primary timestamp, with a guarded fallback to the value stored in `acceptance_data`.
+That check does not catch everything. An invalid calendar date can still pass it.
 
-The historical guard checked whether the JSON timestamp began with a timestamp-shaped prefix before attempting the cast.
-
-That check reduces some invalid inputs, but it does not prove that every matching string represents a valid timestamp. Invalid calendar dates or malformed values can still require additional handling.
-
-For a similar migration, useful regression checks would include:
+For a similar migration, I would test:
 
 - Records with a populated typed timestamp.
 - Historical records that require the JSONB fallback.
@@ -165,17 +131,11 @@ For a similar migration, useful regression checks would include:
 - Malformed JSON timestamp values.
 - Records written during the migration.
 
-These are suggested validation scenarios, not additional tests reported as part of the original LawFlow implementation.
-
-The fallback also has a performance cost. Until the typed column is consistently populated, the query may still need to inspect and convert JSONB values.
+The fallback also costs time until the typed column is filled everywhere.
 
 ## Aggregate multiple revenue periods with SQL FILTER
 
-A dashboard commonly needs several totals over the same underlying records.
-
-PostgreSQL supports filtering the input to individual aggregate functions through the `FILTER` clause.
-
-The central part of LawFlow's historical revenue calculation follows this structure:
+PostgreSQL's `FILTER` clause calculates several totals over the same records in one query. LawFlow's revenue calculation follows this structure:
 
 ```sql
 coalesce(sum(value) filter (
@@ -190,19 +150,13 @@ coalesce(sum(value) filter (
 
 The function computes `accepted_local` and the reporting period before applying these expressions.
 
-Each aggregate receives only the rows that match its filter.
-
-`COALESCE` converts a null aggregate result into a numeric zero when no matching records exist.
-
-This lets a query return several summary values without transferring every accepted proposal to the application.
+Each aggregate receives only the rows that match its filter, and `COALESCE` turns an empty result into zero.
 
 PostgreSQL documents this behavior in its [aggregate expression reference](https://www.postgresql.org/docs/current/sql-expressions.html#SYNTAX-AGGREGATES).
 
 ### Build monthly revenue series in PostgreSQL
 
-The same principle applies to time-series data.
-
-The following illustrative query groups accepted proposal values by calendar month. It assumes that `accepted_at` is a populated `timestamptz` column and that the acceptance filter has already been represented by that column.
+This example groups accepted proposals by calendar month. It is not LawFlow's complete `dashboard_revenue` function, which also applies acceptance rules, a reporting interval, and authorization.
 
 ```sql
 SELECT
@@ -218,21 +172,13 @@ GROUP BY 1
 ORDER BY 1;
 ```
 
-This example demonstrates monthly aggregation. It is not a replacement for the complete `dashboard_revenue` function.
-
-An actual dashboard query would also need to apply its acceptance rules, reporting interval, and authorization requirements.
-
 The query returns one row per populated month rather than one row per accepted proposal.
 
-If the interface requires months without revenue to appear as zero, the application can fill those gaps explicitly. Another option is to generate the expected calendar periods in SQL and left join the aggregated results.
-
-The appropriate response shape depends on the dashboard's reporting contract.
+Months without revenue do not appear. The application can fill them with zero, or SQL can generate the calendar and left join the results.
 
 ## Store an instant and report it in the business time zone
 
-A monthly revenue total depends on the time zone used to determine calendar boundaries.
-
-Consider a proposal accepted at:
+A monthly total depends on the time zone that decides where the month ends. Consider a proposal accepted at:
 
 ```text
 2026-07-01 01:30:00 UTC
@@ -244,9 +190,7 @@ In São Paulo, that instant corresponds to:
 2026-06-30 22:30:00
 ```
 
-A report based on UTC assigns the proposal to July. A report based on `America/Sao_Paulo` assigns it to June.
-
-Neither interpretation is inherently incorrect. The reporting requirement determines which one is appropriate.
+A UTC report counts it in July, a São Paulo report in June. Neither is wrong: the business decides which calendar it reports on.
 
 <ArticleComparison
   label="Same instant, two calendars"
@@ -256,9 +200,7 @@ Neither interpretation is inherently incorrect. The reporting requirement determ
   right="The same instant is 2026-06-30 22:30 locally, so it falls in June."
 />
 
-The LawFlow revenue function converts acceptance timestamps to `America/Sao_Paulo` before calculating the calendar periods.
-
-PostgreSQL can express that conversion using `AT TIME ZONE`. For a timestamp with time zone, the following expression returns its corresponding local calendar time:
+LawFlow converts acceptance timestamps to `America/Sao_Paulo` before calculating periods. PostgreSQL can express that with `AT TIME ZONE`:
 
 ```sql
 SELECT
@@ -268,19 +210,11 @@ SELECT
 
 The example returns June 30 at 22:30.
 
-The stored acceptance instant and the business calendar used to classify it are separate decisions.
-
-When calculating monthly or yearly aggregates, use an explicit reporting time zone rather than relying on the database session's default.
-
-Tests around month boundaries, year boundaries, and historical time zone transitions are particularly useful for reporting logic.
+Set the reporting time zone explicitly instead of relying on the session's default, and test month boundaries, year boundaries, and time zone transitions.
 
 ## Consider date ranges and index usage
 
-Applying a function such as `date_part()` directly to a timestamp is convenient for classification. It does not automatically provide an efficient index range condition.
-
-For a bounded reporting query, an alternative is to calculate the beginning and end of the reporting period and compare the stored timestamp against those boundaries.
-
-For example, a June 2026 report in São Paulo could use the following predicate:
+Applying a function such as `date_part()` to a timestamp is convenient, but a plain index on that column cannot serve it as a range. For a bounded report, compare the timestamp with the start and end of the period instead. June 2026 in São Paulo would be:
 
 ```sql
 WHERE accepted_at >= (
@@ -295,32 +229,18 @@ AND accepted_at < (
 
 The inclusive start and exclusive end avoid counting the same boundary instant in two adjacent periods.
 
-A candidate index for a tenant-scoped reporting query could have this structure:
+An index for this query could look like this. I did not add or benchmark it in LawFlow:
 
 ```sql
 CREATE INDEX proposals_workspace_accepted_at_idx
 ON proposals (workspace_id, accepted_at);
 ```
 
-This is an alternative to evaluate, not an index confirmed or benchmarked in the historical LawFlow implementation.
-
-The leading workspace column supports the equality filter. The acceptance timestamp supports the reporting interval.
-
-The benefit depends on the query's selectivity, other filters, existing indexes, and the size of the proposal history.
-
-A query that calculates totals across most of a tenant's records may still benefit from a sequential scan. An aggregate function does not eliminate the work of reading its input rows.
-
-The legacy JSONB fallback can also complicate index usage if the query must derive an acceptance timestamp from either of two sources.
-
-I would evaluate these alternatives with `EXPLAIN (ANALYZE, BUFFERS)` rather than infer database execution improvements from the reduced network payload.
+A query that totals most of a tenant's records may still be better off with a sequential scan, and the JSONB fallback makes the index harder to use. Check with `EXPLAIN (ANALYZE, BUFFERS)`.
 
 ## Expose the aggregate through a Supabase RPC
 
-The LawFlow implementation exposes the revenue calculation through a PostgreSQL function named `dashboard_revenue`.
-
-The repository calls that function and receives the calculated values.
-
-The resulting architecture separates the responsibilities:
+LawFlow exposes the calculation as a PostgreSQL function named `dashboard_revenue`. Each layer now has one job:
 
 | Layer                   | Responsibility                                        |
 | ----------------------- | ----------------------------------------------------- |
@@ -330,31 +250,17 @@ The resulting architecture separates the responsibilities:
 | PostgreSQL function     | Calculate revenue aggregates                          |
 | Pure date-range library | Handle application reporting-period calculations      |
 
-The handler decreased from 212 lines to 10 lines in the implementation diff.
-
-That reduction is not a runtime performance metric. It reflects the relocation of responsibilities from the transport layer into the database function, repository, service, and pure calculation library.
-
-The total application logic did not disappear. It moved to boundaries that were more appropriate for their responsibilities.
-
-The date-range logic also became independently testable without invoking the complete tRPC handler.
+The handler went from 212 lines to 10. The logic did not disappear: it moved into the database function, repository, service, and a calculation library. The date logic can now be tested without calling the tRPC handler.
 
 Supabase's [database functions documentation](https://supabase.com/docs/guides/database/functions) describes exposing PostgreSQL functions through RPC.
 
 ## Preserve tenant authorization when aggregating in PostgreSQL
 
-Returning fewer fields does not make a query authorized.
+Revenue totals are sensitive even without the proposals behind them.
 
-Revenue totals can expose sensitive information even when the response contains no individual proposal documents.
+The LawFlow function receives a workspace ID, filters proposals by it, and runs with `SECURITY DEFINER`. Only `service_role` can execute it.
 
-The historical LawFlow function receives a workspace ID, filters proposals by that ID, and runs with `SECURITY DEFINER`. Its execution permission is restricted to `service_role`.
-
-These details are important in a multi-tenant application.
-
-A `SECURITY DEFINER` function executes with the privileges of its owner. Supabase's service role also has privileges that bypass Row-Level Security.
-
-The server must therefore establish that the authenticated caller may access the requested workspace before invoking the privileged operation.
-
-A workspace ID supplied by the browser does not provide that authorization.
+A `SECURITY DEFINER` function runs with its owner's privileges, and the service role bypasses Row-Level Security. The server must therefore confirm that the caller belongs to the workspace before calling it. An ID sent by the browser is not enough.
 
 The intended boundary is:
 
@@ -374,21 +280,13 @@ For a similar implementation, I would verify that:
 - Privileged credentials remain on the server.
 - The function uses a safe `search_path` and appropriately qualified database objects.
 
-The `SECURITY DEFINER` choice is not a requirement for database-side aggregation. A `SECURITY INVOKER` function may be more appropriate when the caller's database permissions and RLS policies already provide the necessary access control.
+Database-side aggregation does not require `SECURITY DEFINER`. When the caller's permissions and RLS policies already give the right access, `SECURITY INVOKER` may fit better.
 
 See the Supabase documentation on [database functions](https://supabase.com/docs/guides/database/functions) and [Row-Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
-The authorization behavior must be evaluated independently of the performance improvement.
-
 ## PostgreSQL aggregation vs. caching in Node.js
 
-Caching the dashboard result was another possible approach.
-
-A cache could avoid repeating the application-side calculation on subsequent requests, but it would retain the underlying expensive operation whenever a cache miss occurred.
-
-It would also require an invalidation policy when proposals were accepted or changed.
-
-For LawFlow, moving the aggregation to PostgreSQL addressed the underlying data-transfer problem without introducing another cache.
+A cache would avoid repeating the calculation, but every miss would still transfer all the proposals, and it would need invalidation whenever one was accepted or changed. Moving the aggregation removed the transfer itself.
 
 The approaches serve different purposes:
 
@@ -399,11 +297,7 @@ The approaches serve different purposes:
 | Cached application result    | Avoids repeated calculation on cache hits | Requires expiration or invalidation rules      |
 | Materialized summaries       | Can avoid repeated historical aggregation | Requires a refresh or update strategy          |
 
-The LawFlow implementation uses database-side aggregation over the existing proposal data. It does not introduce a materialized view, precomputed revenue table, or background aggregation process.
-
-Those approaches could become useful if repeatedly calculating the aggregates became a database bottleneck.
-
-The original measurement did not establish a need for that additional infrastructure.
+LawFlow calculates the totals on request. A materialized view or precomputed table could help if the calculation itself became slow, but the measurements did not show that need.
 
 ## Measure the boundary the optimization changes
 
@@ -427,23 +321,11 @@ I compared the two implementations in June 2026 using an isolated environment wi
   note="dashboard.get execution · ~1,000 seeded accepted proposals · June 2026 · operation-level timing, not isolated per stage"
 />
 
-The recorded payload reduction was approximately three orders of magnitude or more for the tested workload.
-
-The original implementation transferred proposal values and acceptance documents. The new implementation returned summary values instead.
-
-The operation-level timings also improved, but the measurement does not isolate the contribution of database execution, serialization, network transfer, JSON parsing, and application-side calculations.
-
-With approximately 50 proposals, the performance difference was negligible. The optimization became valuable as the historical dataset grew.
-
-These measurements do not establish production latency percentiles, browser LCP, database CPU savings, or an equivalent improvement for every workspace.
-
-The handler's line count was verified from the implementation diff. Payload and operation time were measured separately.
+These figures come from one isolated environment, not production. The timing covers the whole operation, so I cannot say how much came from the database, the network, or JSON parsing.
 
 ## When should aggregation run in the database?
 
-Database-side aggregation is worth evaluating when the application retrieves many records to produce a much smaller result and the database can express the calculation using its existing query operations.
-
-Typical examples include:
+It is worth considering when the application fetches many records to produce a few values and SQL can express the calculation, such as:
 
 - Revenue totals and financial dashboards.
 - Monthly activity reports.
@@ -451,9 +333,7 @@ Typical examples include:
 - Summary cards derived from historical records.
 - Tenant-specific reporting.
 
-Application-side processing remains reasonable when datasets are small, the records are already needed for other purposes, or the calculation requires logic that is difficult to express and maintain in SQL.
-
-The decision should account for more than database execution time. Network payload, serialization, application CPU work, query maintainability, and authorization boundaries can all affect the outcome.
+Keep it in the application when the dataset is small, the records are needed anyway, or the logic is hard to write and maintain in SQL.
 
 <ArticleDecision
   title="Aggregate in the database when the output is far smaller than the input."
@@ -463,11 +343,7 @@ Revenue totals and monthly series qualify. A calculation that needs most of the 
 
 </ArticleDecision>
 
-I used a related approach in Turistar, where [dashboard summaries replaced full itinerary snapshots](/posts/dashboard-summaries-instead-of-snapshots). That change reduced database API calls and avoided transferring itinerary documents merely to count activities.
-
-In LawFlow, moving revenue aggregation into PostgreSQL reduced the amount of data transferred to Node.js while preserving the dashboard's reporting requirements.
-
-The most useful optimization was not making the application process historical documents faster. It was recognizing that the application did not need those documents in the first place.
+I used a similar approach in Turistar, where [dashboard summaries replaced full itinerary snapshots](/posts/dashboard-summaries-instead-of-snapshots).
 
 ## References
 

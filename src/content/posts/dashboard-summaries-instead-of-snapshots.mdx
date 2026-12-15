@@ -9,25 +9,19 @@ project: turistar
 import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
-Fetching related records in parallel can reduce waiting time, but it does not eliminate the cost of making separate requests or transferring unnecessary data.
+Fetching related records in parallel reduces waiting. It does not reduce the number of requests or the data nobody needs.
 
-The dashboard in [Turistar](/projects/turistar), a collaborative travel planner, shows trip cards and a map of destinations. It needs dates, coordinates, cover images, and activity counts. It was also fetching the itinerary snapshot associated with each destination so the application could count those activities.
+The dashboard in [Turistar](/projects/turistar), a collaborative travel planner, shows trip cards and a map of destinations. To count the activities in each trip, it was downloading the whole itinerary.
 
-I replaced that loading path with a dedicated PostgreSQL read model exposed through one Supabase RPC.
+I replaced that with one Supabase RPC, backed by a PostgreSQL query made for the dashboard.
 
-In a controlled benchmark with 50 plans containing 40 activities each and 30 ms of added database API latency, median data-loading time fell from 129.10 ms to 39.03 ms, a reduction of 69.77%.
+In a controlled benchmark with 50 plans of 40 activities each and 30 ms of added database API latency, median data-loading time fell from 129.10 ms to 39.03 ms, a 69.77% reduction. That covers HTTP requests through parsed JSON, not page rendering.
 
-The change shipped in [PR #518](https://github.com/andre-lmarinho/turistar/pull/518). The dashboard now receives the data it needs to display, while PostgreSQL reads the snapshots required to calculate those values.
-
-The measurements cover HTTP requests through parsed JSON, not complete page rendering.
+The change shipped in [PR #518](https://github.com/andre-lmarinho/turistar/pull/518).
 
 ## Parallel requests do not eliminate the N+1 problem
 
-Before the change, the dashboard loaded plans and destinations through separate paths, including a snapshot request for each destination.
-
-An itinerary snapshot contains the days and activity records used by the planner. Most of that content has no use in a dashboard summary.
-
-The application received and parsed each snapshot to derive an activity count.
+Before the change, the dashboard requested one itinerary snapshot per destination. A snapshot holds every day and activity in the planner, and the application parsed all of it just to get a count.
 
 The [historical repository implementation](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/features/plan/repositories/PlanRepository.ts) already executed those snapshot requests through `Promise.all`.
 
@@ -90,21 +84,11 @@ The loading pattern made one request per destination:
 
 </ArticleFigure>
 
-The snapshot requests ran concurrently rather than sequentially.
-
-However, each request still crossed the database API boundary and transferred its associated snapshot content.
-
-This is an N+1-style access pattern: loading a collection introduces additional requests whose number grows with that collection.
-
-Parallelizing those requests addresses scheduling. It does not remove the individual operations.
+This is an N+1-style pattern: the number of requests grows with the number of trips. Running them in parallel changes when they happen, not how many there are.
 
 ## Design a read model for the dashboard
 
-The planner and the dashboard need different representations of the same underlying data.
-
-The planner needs the complete itinerary because users interact with its days and activities.
-
-The dashboard needs a smaller set of fields describing each trip.
+The planner needs the full itinerary because users edit its days and activities. The dashboard needs a few fields per trip.
 
 | Data                        | Planner   | Dashboard    |
 | --------------------------- | --------- | ------------ |
@@ -114,9 +98,9 @@ The dashboard needs a smaller set of fields describing each trip.
 | Individual activity records | Required  | Not required |
 | Activity count              | Derivable | Required     |
 
-Instead of reconstructing the planner's data model for each dashboard entry, I introduced `get_user_plan_summaries`, a PostgreSQL function dedicated to the dashboard's read requirements.
+I introduced `get_user_plan_summaries`, a PostgreSQL function that returns only what the dashboard shows.
 
-The page now calls `PlanService.getUserDashboard()`. The service receives summary rows once and derives both trip cards and map destinations from them.
+The page now calls `PlanService.getUserDashboard()`, which receives the summary rows once and builds both the trip cards and the map from them.
 
 The resulting loading pattern is:
 
@@ -129,11 +113,7 @@ One summary RPC
   → Build cards and map destinations
 ```
 
-The read model is a query over existing data.
-
-It does not introduce a separate summary table, materialized view, or background synchronization process.
-
-A dedicated read model does not require a separate database or a complete CQRS architecture. It can be a query designed around a specific consumer's requirements.
+This read model is just a query over existing data. There is no summary table, materialized view, or background sync.
 
 ## Implement the read model with a PostgreSQL function
 
@@ -169,13 +149,11 @@ left join public.plan_snapshots ps
 
 The left join allows a plan to remain in the result even if it does not have a stored snapshot.
 
-Instead of returning the snapshot's complete `state`, the function calculates the activity count within PostgreSQL.
+The function counts the activities inside PostgreSQL instead of returning the snapshot's `state`.
 
 ### Count nested JSONB activities without transferring the document
 
-The itinerary snapshot stores days and their activities as JSONB.
-
-The following expression comes from the implemented SQL function:
+The snapshot stores days and their activities as JSONB, and this expression counts them in place:
 
 ```sql
 coalesce((
@@ -198,7 +176,7 @@ coalesce((
 
 The expression expands the array of itinerary days and sums the length of each day's activity array.
 
-The type checks provide defined behavior for incomplete or unexpected snapshot structures:
+The type checks handle incomplete or unexpected snapshots. They do not validate the whole itinerary:
 
 | Snapshot condition              | Count behavior    |
 | ------------------------------- | ----------------- |
@@ -207,19 +185,11 @@ The type checks provide defined behavior for incomplete or unexpected snapshot s
 | Missing or non-array days       | Zero              |
 | Missing snapshot                | Zero              |
 
-These checks handle the expected JSON structures without assuming that every stored value contains a valid array.
-
-They do not constitute complete validation of the itinerary schema.
-
-The application receives `activity_count` alongside the plan's display fields. It no longer needs the complete snapshot to reproduce that traversal.
-
-PostgreSQL still processes the relevant JSONB content. Returning a summary reduces request overhead and transferred data, but it does not make the underlying database work independent of itinerary size.
+PostgreSQL still reads the JSONB to count, so its work grows with the itinerary. What disappears is the transfer.
 
 See the [PostgreSQL JSON functions documentation](https://www.postgresql.org/docs/current/functions-json.html) for `jsonb_array_elements`, `jsonb_array_length`, and `jsonb_typeof`.
 
 ## Preserve Row-Level Security when exposing a Supabase RPC
-
-Combining several requests into one database function must not weaken their authorization boundaries.
 
 The historical function is declared with:
 
@@ -244,25 +214,19 @@ to authenticated;
 
 Because the function uses `SECURITY INVOKER`, its queries execute under the caller's database privileges and applicable Row-Level Security policies.
 
-The function also derives the accessible plan IDs from `auth.uid()` rather than accepting an arbitrary user ID from the client.
-
-The explicit ownership and membership conditions define the intended result set. Row-Level Security remains a separate enforcement boundary.
+The function takes the user from `auth.uid()` and never accepts a user ID from the client. Row-Level Security still applies on top of its own ownership and membership conditions.
 
 The empty `search_path` and qualified table names make the referenced database objects explicit.
-
-The optimization changes how the application retrieves accessible plans. It does not require privileged access that bypasses the caller's existing policies.
 
 See the Supabase documentation on [database functions](https://supabase.com/docs/guides/database/functions) and [Row-Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
 ## One read model can serve consumers with different limits
 
-The dashboard has two consumers of the summary data: trip cards and the destination map.
+The cards show the latest 50 plans. The map needs every destination.
 
-At this revision, the cards display the latest 50 plans. The map needs the complete destination history.
+A `LIMIT 50` in the shared query would remove older destinations from the map.
 
-Adding `LIMIT 50` to their shared SQL query would reduce the result size, but it would also remove older destinations from the map.
-
-The function therefore returns accessible summary rows ordered by their last update time, with the plan ID as a tie-breaker:
+Instead, the function returns every accessible plan ordered by its last update, with the plan ID as a tie-breaker:
 
 ```sql
 order by coalesce(ps.updated_at, p.created_at) desc,
@@ -281,9 +245,7 @@ const destinations = summaries.flatMap(/* destination mapping */);
 return { plans, destinations };
 ```
 
-This abbreviated excerpt illustrates the service's mapping boundary.
-
-A plan without a destination can still produce a card without producing an empty map entry. The service also preserves coordinates and activity counts with a value of zero.
+A plan without a destination still gets a card, with no empty entry on the map.
 
 The resulting behavior is:
 
@@ -292,13 +254,11 @@ The resulting behavior is:
 | Trip cards         | Latest 50 accessible plans                          |
 | Destination map    | All returned plans with a nonempty destination name |
 
-The database query provides a common read model, while the service applies the presentation requirements of each consumer.
-
-The previous `get_user_planners` RPC remained available during rollout so older application instances could continue using it.
+The previous `get_user_planners` RPC stayed available during rollout for older application instances.
 
 ## Benchmark: per-destination snapshots vs. one summary RPC
 
-The controlled comparison used the same workload for both loading paths.
+Both loading paths ran on the same workload:
 
 | Benchmark condition        |                       Value |
 | -------------------------- | --------------------------: |
@@ -330,19 +290,9 @@ The relative reduction was 69.77%:
 (129.10 - 39.03) / 129.10 × 100 = 69.77%
 ```
 
-Both paths use the same modeled data and added API latency.
+The old requests already ran in parallel, so the gain is not dozens of sequential round trips. It combines fewer API requests, less data transferred, and no counting in the application, and the benchmark does not separate them.
 
-The original snapshot requests already ran in parallel. The result should not be interpreted as the elimination of dozens of sequential network round trips.
-
-The change combines several effects: fewer database API requests, less snapshot content transferred to the application, and removal of application-side snapshot traversal for the activity count.
-
-The measurement does not isolate the contribution of each effect.
-
-I also observed a reduction of approximately 70% in dashboard data loading in production. I did not retain the absolute production timings, raw traces, or sampling protocol.
-
-The precise millisecond values belong only to the controlled benchmark.
-
-Neither observation establishes an equivalent improvement in browser LCP, login time, database CPU consumption, or complete page rendering.
+I also saw a reduction of approximately 70% in production, but I did not keep the timings, traces, or sampling method. The exact milliseconds belong only to the benchmark.
 
 ## Test that the smaller read model preserves behavior
 
@@ -363,13 +313,7 @@ expect(fetchUserPlanSummaries).toHaveBeenCalledOnce();
 
 Other service tests cover empty results, plans without destinations, zero coordinates, dates, authentication, and error propagation.
 
-These tests protect the service's mapping and query-orchestration contract.
-
-They do not, by themselves, establish the correctness of PostgreSQL's Row-Level Security policies or the JSONB activity-count expression.
-
-Those behaviors require database-level tests against the actual schema and authenticated roles.
-
-A smaller response would not be an improvement if it lost shared plans, returned incorrect activity counts, or truncated the travel history.
+They do not cover the Row-Level Security policies or the JSONB count. Those need tests against the real schema and authenticated roles.
 
 ## When should an application introduce a dedicated read model?
 
@@ -382,18 +326,6 @@ A query-specific read model is useful when several interface elements depend on 
 | Materialized view          | Repeated expensive reads where refresh behavior is acceptable |
 | Persisted summary table    | Frequent reads that justify additional write-side maintenance |
 
-Turistar uses the second approach. The dashboard summary is calculated from existing data when requested.
+Turistar uses the second approach and calculates the summary on request. The query still grows with the number of trips, because the map needs all of them. If that becomes slow, separate queries, pagination, or stored summaries are the next options.
 
-The query still scales with the accessible plan history and the relevant snapshot content. Returning all map destinations also means the result is not bounded by the 50-card limit.
-
-If that history becomes large enough to create another bottleneck, separate query scopes, pagination, or persisted summaries may become worth evaluating.
-
-The current implementation does not introduce that additional complexity.
-
-I used a related database-side optimization in LawFlow, where [moving revenue aggregation from Node.js to PostgreSQL](/posts/postgres-dashboard-revenue-aggregation) reduced the amount of proposal data transferred to the application.
-
-In Turistar, the primary decision was to stop loading complete planner representations for a dashboard that only needed summaries.
-
-The dedicated read model removed per-destination snapshot requests while preserving the existing authorization and presentation requirements.
-
-The result was a loading path better aligned with the interface it serves.
+I did something similar in LawFlow by [moving revenue aggregation from Node.js to PostgreSQL](/posts/postgres-dashboard-revenue-aggregation).

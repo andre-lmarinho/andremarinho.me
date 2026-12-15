@@ -54,7 +54,7 @@ For the pipeline, I moved the card immediately in the local cache, then reconcil
   note="Time before visible feedback · isolated test with two sequential round trips to Supabase in São Paulo · the server still validates the change"
 />
 
-The complete path from clicking Log in to a rendered CRM initially took ≈7,441ms. Under high server latency, the same path could exceed 15,000ms. Session hydration, workspace resolution, billing, bootstrap, and screen data ran in sequence in the browser. I moved the authorised bootstrap to the server and hydrated the frontend from the resulting snapshot. During implementation, approximate averages for the full flow fell to ≈760ms, an ≈90% reduction. The final raw traces, run count, and measurement tool were not preserved. The [login waterfall article](/posts/removing-login-dashboard-waterfall) explains the dependency changes, authorization boundary and measurement limits.
+Going from the Log in click to a rendered CRM took ≈7,441ms, and more than 15,000ms when the server was slow, because the browser loaded the session, workspace, billing, and screen data one after another. I moved that work to the server, and the average fell to ≈760ms, an ≈90% reduction. The [login waterfall article](/posts/removing-login-dashboard-waterfall) explains the change and the limits of the measurement.
 
 <ArticleBenchmark
   label="Benchmark / LawFlow · login"

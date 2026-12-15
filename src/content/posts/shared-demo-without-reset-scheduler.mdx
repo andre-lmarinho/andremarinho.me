@@ -9,21 +9,15 @@ project: turistar
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
-An interactive SaaS demo needs more than a shared login and a set of example records. Visitors can modify or delete those records, leaving the next visitor with an incomplete product experience.
+An interactive demo with a shared login has an obvious problem: one visitor changes or deletes the examples, and the next one finds them that way.
 
-In [Turistar](/projects/turistar), a collaborative travel planner, I wanted visitors to explore the actual application rather than a separate demonstration interface.
+In [Turistar](/projects/turistar), a collaborative travel planner, I wanted visitors to use the real application. The demo signs them into a shared account where they can move activities, edit budgets, create trips, and delete the examples.
 
-The demo signs visitors into a shared authenticated account. They can move activities, edit budgets, create trips, and delete existing examples through the same application flows available to regular users.
-
-To keep the examples usable, I implemented an on-demand restoration mechanism in PostgreSQL. When the demo account opens its dashboard, the application requests a reset if at least an hour has passed since the previous restoration.
-
-There is no cron job, background worker, or scheduled reset service.
+To keep the examples usable, PostgreSQL restores them on demand. When someone opens the demo dashboard, the application asks for a reset, which runs only if at least an hour has passed since the last one. There is no cron job or background worker.
 
 You can [open the Turistar login page and use its demo button](https://turistar.me/login). Changes are shared with other demo visitors and are temporary.
 
 ## Choose an architecture for the interactive demo
-
-There are several ways to provide an interactive product demonstration.
 
 | Approach                            | Benefit                                    | Trade-off                                |
 | ----------------------------------- | ------------------------------------------ | ---------------------------------------- |
@@ -33,25 +27,15 @@ There are several ways to provide an interactive product demonstration.
 | Shared account with scheduled reset | Reuses the existing application            | Requires scheduled maintenance           |
 | Shared account with on-demand reset | Reuses the application without a scheduler | Visitors share state between resets      |
 
-Turistar uses the last approach.
+Turistar uses the last approach. The demo button signs in through the normal authentication flow, and visitors get the same editor, budget, and authorization rules as everyone else.
 
-The login and signup screens provide a demo entry point. Their sign-in helper authenticates the shared account through the application's existing authentication flow.
-
-Visitors use the same itinerary editor, budget operations, and authorization mechanisms as regular users.
-
-The trade-off is shared state. Two visitors can modify the same itinerary and see each other's changes.
-
-A shared account is appropriate only when visitors understand that their changes are temporary and that the account is not a private workspace.
+The trade-off is shared state: two visitors can edit the same itinerary and see each other's changes. They need to know that the account is not private and that changes are temporary.
 
 The [demo feature documentation](https://github.com/andre-lmarinho/turistar/blob/d442fc13e62347d8e49a59e1173f6c8b7298288f/src/features/demo/README.md) describes the authentication and restoration flows.
 
 ## Reset demo data on demand instead of using a cron job
 
-A scheduled reset runs according to time, regardless of whether anyone is using the demonstration.
-
-Turistar does not require the examples to reset at an exact time. It needs them to return to their baseline when someone enters the demo after the reset interval has elapsed.
-
-That difference allows the dashboard entry request to trigger the maintenance check:
+A scheduled reset runs whether or not anyone is using the demo. Turistar only needs the examples restored when someone enters, so opening the dashboard can trigger the check:
 
 ```text
 Visitor signs into the demo account
@@ -65,11 +49,9 @@ Visitor signs into the demo account
 
 The server calls `resetDemoIfStale`, which invokes the `maybe_reset_demo` database function through a repository.
 
-The database owns the reset interval, the restoration procedure, and the timestamp of the previous reset.
+The database owns the interval, the restoration, and the time of the last reset, so server instances do not have to coordinate.
 
-The application does not need to maintain an independent timer or coordinate reset requests across server instances.
-
-The one-hour interval is a minimum eligibility interval, not a scheduled execution time.
+One hour is the minimum time between resets, not a schedule.
 
 <ArticleFigure
   label="FIG. 02"
@@ -104,19 +86,11 @@ The one-hour interval is a minimum eligibility interval, not a scheduled executi
 
 </ArticleFigure>
 
-An already-open session can remain active beyond the interval without triggering a reset.
-
-There is also no dirty-check. After the interval expires, the function can restore the examples even if no visitor modified them.
-
-This design prioritizes a simple maintenance trigger over exact reset timing.
+A session that is already open can stay active past the hour without a reset. The function also does not check whether anything changed, so it may restore untouched examples.
 
 ## Serialize concurrent reset requests in PostgreSQL
 
-Several visitors can open the dashboard at approximately the same time.
-
-If each application request independently checked the previous reset timestamp and then started restoration, multiple requests could conclude that the demo was eligible.
-
-I moved that decision behind a PostgreSQL row lock.
+Several visitors can open the dashboard at about the same time. If each request checked the last reset on its own, more than one could decide to run it, so I put that decision behind a PostgreSQL row lock.
 
 The [restoration function](https://github.com/andre-lmarinho/turistar/blob/d442fc13e62347d8e49a59e1173f6c8b7298288f/supabase/migrations/20261014095433_restore_demo_examples.sql) first ensures that a shared bookkeeping row exists:
 
@@ -139,9 +113,7 @@ if last_reset > now() - interval '1 hour' then
 end if;
 ```
 
-Concurrent restoration requests contend for the same row.
-
-For example, when two visitors enter after the reset interval has expired:
+When two visitors enter after the hour has passed, one waits for the other:
 
 <ArticleFigure
   label="FIG. 01"
@@ -188,25 +160,15 @@ For example, when two visitors enter after the reset interval has expired:
 
 </ArticleFigure>
 
-The timestamp check occurs after acquiring the lock. This prevents the competing request from making its decision based on the previous reset timestamp.
+The timestamp is read after acquiring the lock, so the second request never decides based on the old value.
 
-The function also locks existing example snapshots in the same order as the itinerary writer before restoring the plans.
-
-That lock ordering helps coordinate restoration with the application's existing persistence flow.
-
-Serializing resets does not isolate visitors from each other or prevent every concurrent modification to demo data. It specifically coordinates competing restoration operations.
+The function also locks the example snapshots in the same order as the code that saves itineraries. This coordinates resets with each other. It does not isolate visitors or prevent every concurrent edit.
 
 See PostgreSQL's [explicit locking documentation](https://www.postgresql.org/docs/current/explicit-locking.html) for the underlying row-lock semantics.
 
 ## Restore the complete demo dataset, not just individual records
 
-A useful product demonstration consists of related data.
-
-In Turistar, restoring only the itinerary JSON would not recover a deleted trip, its original URL, its budget, or the memberships required to access it.
-
-The saved baseline includes plan metadata, itinerary snapshots, and budget entries.
-
-The reset restores the relationships that make each example usable:
+Restoring only the itinerary JSON would not bring back a deleted trip, its URL, its budget, or the memberships needed to open it. The baseline therefore covers all the related data:
 
 | Data               | Restoration behavior                                             |
 | ------------------ | ---------------------------------------------------------------- |
@@ -220,27 +182,15 @@ The reset restores the relationships that make each example usable:
 | Extra demo plans   | Remove plans created under the demo account outside the baseline |
 | Demo profile       | Restore its original display identity                            |
 
-The original plan ID and public slug are particularly important.
+Keeping the original plan ID and slug means a shared demo link still works after a visitor deletes the trip.
 
-A demonstration link should remain useful even after a previous visitor deletes the example it references.
+The function inserts missing plans and restores existing ones. If a baseline plan belongs to another account, it fails instead of continuing.
 
-The function uses an insert with conflict handling to recreate missing plans or restore existing ones.
-
-It also checks whether any baseline plan currently belongs to another account. If that condition is detected, the restoration fails rather than proceeding with the ownership mismatch.
-
-The reset runs inside one database function. Its data modifications and reset timestamp update participate in the same transaction.
-
-If an operation raises an unhandled database error, the transaction does not retain a partially completed restoration.
-
-This keeps the saved baseline separate from the mutable data visitors interact with.
+Everything runs in one transaction, including the reset timestamp, so an error never leaves a half-restored demo.
 
 ## Keep demonstration dates relevant
 
-Static example dates eventually become outdated.
-
-A travel planner should demonstrate both ongoing and upcoming trips. A trip dated several years in the past is less useful for exploring those features.
-
-Turistar maintains relative start dates for two curated examples:
+A travel planner should show ongoing and upcoming trips, and fixed example dates go stale. Two curated examples use relative dates instead:
 
 | Example | Start date         |
 | ------- | ------------------ |
@@ -259,21 +209,13 @@ It then calculates the new start date:
 start_day := today + (b.plan->>'start_offset_days')::integer;
 ```
 
-The function shifts the itinerary's day identifiers and labels while preserving the relative spacing between its days.
-
-Activity IDs and activity content remain unchanged.
-
-The restored plan's start and end dates are derived from the resulting calendar so that the plan metadata and itinerary agree.
-
-This avoids a maintenance task that would otherwise require periodically editing demonstration content.
-
-It also illustrates a useful distinction between static seed data and a reusable demo baseline. The baseline preserves the example's structure, while restoration can adapt selected values to the current environment.
+The function shifts the itinerary's days and keeps the spacing between them. Activities stay the same, and the plan's start and end dates come from the resulting calendar.
 
 ## Protect demo maintenance data with Supabase authorization
 
-The demo account needs permission to modify its own product data. It must not have permission to modify the baseline used to restore that data.
+The demo account can modify its own product data, but not the baseline used to restore it. Otherwise a visitor could replace the saved examples or change the reset timestamp.
 
-The maintenance tables therefore have Row-Level Security enabled and direct privileges revoked from visitor roles:
+The maintenance tables have Row-Level Security enabled and direct privileges revoked from visitor roles:
 
 ```sql
 alter table public.demo_baseline
@@ -288,8 +230,6 @@ revoke all on
 from anon, authenticated;
 ```
 
-Without this separation, a visitor could replace the saved examples or manipulate the timestamp that controls restoration eligibility.
-
 The database function uses `SECURITY DEFINER`, an empty `search_path`, and qualified table names:
 
 ```sql
@@ -300,24 +240,9 @@ security definer
 set search_path = ''
 ```
 
-Because the function runs with its owner's privileges, it must establish which callers are allowed to perform restoration.
+Because the function runs with its owner's privileges, it checks who is calling. Only the demo account and the database maintenance roles used in setup can restore the examples. Other accounts and anonymous callers cannot.
 
-The implementation resolves the demo identity and checks the authenticated caller inside the function.
-
-It allows the demo identity to restore its own examples and permits the defined database maintenance roles to run restoration during setup.
-
-Another authenticated account cannot initiate a restoration merely by invoking the RPC.
-
-Anonymous execution is also restricted.
-
-This separates two kinds of access:
-
-- Product permissions allow the demo account to explore ordinary application operations.
-- Maintenance permissions protect the baseline and control its restoration.
-
-A shared demo account also requires a broader security review. Operations involving billing, account ownership, credentials, external integrations, and real-world side effects may need separate restrictions.
-
-The restoration mechanism does not establish that every application feature is appropriate for unrestricted demo use.
+The reset does not make every feature safe in a shared account. Billing, account ownership, credentials, and external integrations may need their own restrictions.
 
 See the Supabase documentation on [database functions](https://supabase.com/docs/guides/database/functions) and [Row-Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
@@ -335,11 +260,9 @@ export async function resetDemoIfStale(): Promise<void> {
 }
 ```
 
-The excerpt preserves the historical behavior while shortening its comments.
+The comments are shortened here.
 
-If restoration fails, the dashboard continues loading.
-
-This is a deliberate availability decision. A modified example is less desirable than the curated baseline, but blocking the entire demonstration would also prevent the visitor from exploring the product.
+If restoration fails, the dashboard still loads. An example someone has edited is worse than a fresh one, but better than no demo.
 
 <ArticleDecision
   title="A stale demo beats a blocked demo."
@@ -349,21 +272,13 @@ Restoration runs on dashboard entry, and its failure never blocks the visitor. T
 
 </ArticleDecision>
 
-The trade-off is that maintenance failures can remain unnoticed until another entry attempts restoration. The historical helper does not report the failure.
-
-For a demonstration with stricter availability requirements, I would add failure reporting and evaluate whether restoration should remain on the dashboard's critical path.
-
-The current implementation does not provide scheduled recovery or automatic refresh of already-open sessions.
+For a demo with stricter requirements, I would report those failures and reconsider whether the reset should run while the dashboard loads.
 
 ## Verify restoration with database integration tests
 
-The restoration mechanism modifies several related tables and executes through a privileged database function.
+The reset changes several related tables through a privileged function. A mocked repository could not show that the permissions, transaction, and SQL work together.
 
-Mocking the repository would not establish that its authorization rules, transaction behavior, and database operations work together.
-
-The [integration tests](https://github.com/andre-lmarinho/turistar/blob/d442fc13e62347d8e49a59e1173f6c8b7298288f/src/features/demo/repositories/DemoRepository.integration-test.ts) exercise the function against a local Supabase database.
-
-They cover several failure modes:
+The [integration tests](https://github.com/andre-lmarinho/turistar/blob/d442fc13e62347d8e49a59e1173f6c8b7298288f/src/features/demo/repositories/DemoRepository.integration-test.ts) run the function against a local Supabase database. They cover:
 
 | Scenario                                   | Expected result checked by the tests  |
 | ------------------------------------------ | ------------------------------------- |
@@ -393,8 +308,6 @@ expect(results.map(({ data }) => data).sort()).toEqual([false, true]);
 
 It also checks that a subsequent request within the reset interval returns `false` without changing the reset timestamp.
 
-The tests cover the restoration procedure and specific database access boundaries. They do not establish isolation between individual visitors sharing the same authenticated identity.
-
 To run the suite against a disposable local Supabase stack:
 
 ```sh
@@ -405,7 +318,7 @@ The suite modifies seeded examples and restores them during cleanup. It should n
 
 ## When an on-demand demo reset is appropriate
 
-A shared demonstration with on-demand restoration is useful when:
+It works well when:
 
 - Visitors need to explore real application operations.
 - Example data can be restored without affecting regular accounts.
@@ -413,15 +326,7 @@ A shared demonstration with on-demand restoration is useful when:
 - The demonstration does not require exact reset times.
 - A restoration check on entry fits the application's loading path.
 
-A scheduled reset becomes more appropriate when the data must return to a baseline independently of visitor activity.
-
-Temporary accounts or isolated environments become more appropriate when each visitor needs private state or when shared operations create unacceptable interference.
-
-Turistar's restoration mechanism avoids a separate demonstration application and background scheduler while retaining the existing product experience.
-
-The important decision was not merely how often to reset the data. It was defining what must be restored, who can trigger restoration, how concurrent requests are coordinated, and which failures should block access.
-
-A useful interactive demo needs a reproducible starting state and an explicit maintenance boundary. It does not necessarily need a separate application or a scheduled job.
+Use a scheduled reset when the data must return to its baseline even without visitors. Use temporary accounts when each visitor needs private state.
 
 ## References
 

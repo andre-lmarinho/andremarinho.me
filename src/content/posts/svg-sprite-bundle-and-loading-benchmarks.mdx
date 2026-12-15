@@ -8,22 +8,18 @@ project: typed-svg-sprite
 
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
-Do SVG sprites improve React application performance? They can reduce JavaScript bundle size and allow icon definitions to be reused across pages. However, a smaller JavaScript bundle does not necessarily mean a smaller download or earlier icon rendering.
+Moving icons out of JavaScript and into an SVG sprite makes the bundle smaller. It does not always make the download smaller or the icons appear sooner.
 
-In a controlled benchmark, a shared SVG sprite reduced gzip JavaScript by 6.45%, while increasing the first page's total compressed payload by 1.73%. The page's text painted earlier, but its icons resolved later.
+In my benchmark, a shared SVG sprite reduced gzip JavaScript by 6.45% and increased the first page's total compressed payload by 1.73%. The text painted earlier, but the icons resolved later.
 
-I built [typed-svg-sprite](/projects/typed-svg-sprite) to generate an SVG sprite and TypeScript icon names from a single validated catalog. Type safety solves a development problem. Whether the delivery strategy improves runtime performance requires a separate measurement.
-
-To investigate that question, I ran two reproducible benchmarks:
+I built [typed-svg-sprite](/projects/typed-svg-sprite) to generate a sprite and its TypeScript icon names from one catalog. Type safety solves a development problem, so I measured runtime performance separately, with two benchmarks:
 
 - A synthetic React dashboard comparing inline icons with scoped and full-catalog SVG sprites.
 - An isolated extraction of the icon components and SVG sprite from Cal.diy, the project that inspired the approach.
 
-Together, the experiments produced 375 measured browser navigations.
+Together they produced 375 measured browser navigations.
 
 ## SVG delivery strategies in React
-
-The experiments compare three ways of delivering the same SVG artwork.
 
 | Strategy              | Delivery mechanism                                                                                                          |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -55,15 +51,13 @@ Runtime injection uses a document-local reference:
 
 In the third strategy, a separate loader fetches the sprite and inserts its symbol definitions into the document.
 
-These examples illustrate the delivery mechanisms. They omit presentation and accessibility attributes that a complete icon component may require.
-
-The strategies differ in JavaScript requirements, resource discovery, caching, and the amount of SVG artwork delivered to the browser.
+These examples leave out the presentation and accessibility attributes a complete icon component may need.
 
 ## Benchmark 1: Inline React icons vs. external SVG sprites
 
 The first experiment uses the same Lucide artwork, React runtime, and production Vite builds.
 
-The inline baseline imports only the icons required by each page. Overlapping glyph modules are shared between routes. It is a controlled implementation of inline React components, rather than a benchmark of the exact `lucide-react` package.
+The inline baseline imports only the icons each page needs and shares the overlapping ones between routes. It is my own implementation, not the `lucide-react` package.
 
 Alongside a small 12-icon demo, I created a synthetic dashboard with a catalog of 500 icons.
 
@@ -133,13 +127,9 @@ Relative to inline components:
 | First-page total payload |         +1.73% |         +42.65% |
 | Two-page total payload   |         −1.87% |         +36.72% |
 
-The scoped sprite moved 3,230 gzip bytes out of JavaScript but added 895 bytes to the initial download.
+The scoped sprite moved 3,230 gzip bytes out of JavaScript but added 895 bytes to the initial download. The full catalog gave the same JavaScript reduction and added 22,003 bytes. The drawings still have to be delivered somehow.
 
-The full-catalog sprite produced the same JavaScript reduction while adding 22,003 bytes to the initial payload.
-
-The distinction matters: moving icon definitions out of JavaScript does not remove the need to deliver those definitions.
-
-Rendering an icon repeatedly also does not mean repeatedly shipping its JavaScript definition. The inline baseline reuses imported components.
+Using an icon many times does not ship it many times either: the inline version reuses the imported component.
 
 ### Does a smaller JavaScript bundle improve LCP?
 
@@ -199,11 +189,9 @@ The first-page median timings were:
 
 The scoped sprite improved median LCP by 28 ms, while the icon geometry measurement increased by 81 ms.
 
-The LCP element was the dashboard heading, not an icon. Text could paint while the icons still waited for their external resource.
+The LCP element was the dashboard heading, not an icon, so the text could paint while the icons were still loading. LCP alone does not tell you when icons are ready.
 
-This is a limitation of using LCP alone to evaluate icon delivery. An improvement in the page's largest contentful paint does not establish earlier availability of every visual element.
-
-I used a custom `geometryReady` measurement to investigate that difference. After React commits, the benchmark polls `getBBox()` until every rendered icon has a nonempty bounding box, then records the following animation frame.
+I added a custom `geometryReady` measurement for that. After React commits, the benchmark polls `getBBox()` until every icon has a nonempty bounding box, then records the next animation frame.
 
 This measurement:
 
@@ -211,15 +199,11 @@ This measurement:
 - Measures resolved SVG geometry rather than exact pixel visibility.
 - Can itself trigger layout through polling.
 
-It is a diagnostic measurement, not a standardized Web Vital.
-
-Screenshots taken after measurement had identical pixels across the variants at the recorded viewport. That supports eventual visual equivalence, without establishing when each icon first became visible.
+It is a diagnostic, not a standardized Web Vital. Screenshots taken after measurement, at the recorded viewport, were pixel-identical across the variants.
 
 ### How browser caching changes the comparison
 
-The inline baseline and both sprite alternatives use the same HTTP cache policy for static resources.
-
-Each benchmark journey starts with an empty HTTP cache, followed by a repeat visit to the first page and a visit to the second page.
+All three variants use the same HTTP cache policy. Each run starts with an empty cache, visits the first page twice, and then opens the second page.
 
 | Strategy               | First visit A (B) | Repeat A (B) | New page B (B) |
 | ---------------------- | ----------------: | -----------: | -------------: |
@@ -227,11 +211,11 @@ Each benchmark journey starts with an empty HTTP cache, followed by a repeat vis
 | SVG sprite (60 icons)  |            52,481 |          570 |          1,193 |
 | SVG sprite (500 icons) |            73,589 |          574 |          1,194 |
 
-The scoped sprite recovered its initial payload overhead when the browser visited the second distinct page. Across the A-to-B journey, it transferred 1.87% fewer compressed bytes than inline components.
+The scoped sprite made up for its extra bytes on the second page. Across both pages, it transferred 1.87% fewer compressed bytes than inline components.
 
-Repeating the first page did not produce the same advantage. The inline version also reused its cached JavaScript, CSS, and icon modules.
+Repeating the first page gave it no advantage, because the inline version also reused its cached JavaScript and CSS.
 
-Less transferred data did not necessarily produce earlier icon availability on subsequent visits:
+Fewer bytes did not make the icons ready sooner on later visits either:
 
 | Strategy               | Repeat A geometry (ms) | New page B geometry (ms) |
 | ---------------------- | ---------------------: | -----------------------: |
@@ -239,19 +223,15 @@ Less transferred data did not necessarily produce earlier icon availability on s
 | SVG sprite (60 icons)  |                    376 |                      529 |
 | SVG sprite (500 icons) |                    390 |                      534 |
 
-These were ordinary document navigations with retained HTTP cache, not client-side SPA route changes.
-
-Caching is a property of the delivery policy. It is not an advantage exclusive to SVG sprites.
+These were full document navigations with the HTTP cache kept, not client-side route changes.
 
 ## Benchmark 2: SVG injection vs. inline and native external references
 
 The second experiment uses the icon implementation from Cal.diy at [commit `56da01b`](https://github.com/calcom/cal.diy/tree/56da01b4b1664894b784aca636eccab0c56cc141).
 
-I extracted its actual `Icon`, `IconSprites`, `classNames`, `IconGrid`, and checked-in SVG sprite into temporary Vite fixtures. The relevant runtime dependencies were pinned to versions from the source lockfile.
+I extracted its actual `Icon`, `IconSprites`, `classNames`, `IconGrid`, and checked-in SVG sprite into temporary Vite fixtures, with the relevant dependencies pinned to its lockfile.
 
-The source checkout remained unchanged.
-
-Cal.diy's implementation differs from my reference project. It uses `react-inlinesvg` to fetch the sprite and inject symbols into the document. Its icon component references those symbols through document-local fragment identifiers.
+Cal.diy works differently from my project: it uses `react-inlinesvg` to fetch the sprite and inject the symbols into the document, where its icon component references them.
 
 I compared:
 
@@ -261,7 +241,7 @@ I compared:
 | Inline SVG         | Generated React components using the same SVG artwork.                      |
 | Native external    | A copied component modified to reference the same external sprite directly. |
 
-The native external variant was an experimental alternative. I did not deploy a change to Cal.diy.
+The native external variant was an experiment. I did not deploy a change to Cal.diy.
 
 ### Compare the complete 156-icon showcase
 
@@ -281,7 +261,7 @@ The original injection strategy shipped 1.38% less JavaScript than inline compon
 
 Using native external references instead removed 7,312 gzip bytes from the original JavaScript path, a reduction of 11.99%.
 
-Both sprite strategies delivered the same SVG file. The JavaScript difference includes the removed loader path and resulting bundling changes. It is not an isolated measurement of the published size of `react-inlinesvg`.
+Both sprite strategies delivered the same SVG file. The JavaScript difference includes the loader and the resulting bundling changes, so it is not the size of `react-inlinesvg`.
 
 ### Compare loading behavior
 
@@ -293,9 +273,7 @@ First-visit median timings, measured from navigation start:
 | Inline SVG         |      844 |                      836 |
 | Native external    |      772 |                      913 |
 
-The original injection implementation painted text earlier than inline components but resolved icon geometry 284 ms later.
-
-The native external alternative resolved geometry earlier than runtime injection, while remaining slower than inline components for this measurement.
+The original injection painted text earlier than inline components but resolved icon geometry 284 ms later. Native external references were faster than injection and slower than inline.
 
 The difference also persisted with warm HTTP cache:
 
@@ -305,21 +283,13 @@ The difference also persisted with warm HTTP cache:
 | Inline SVG         |                   320 |                      315 |
 | Native external    |                   352 |                      352 |
 
-Only HTML response bodies transferred during these repeat visits. The JavaScript runtime still restarted as part of document navigation.
+Only HTML was transferred during these repeat visits, but the JavaScript still restarted with each navigation.
 
-These measurements describe the combined delivery and rendering paths. They do not isolate the CPU cost of the injection library.
-
-The original library made one sprite request, despite the two mounts, but inserted 312 symbol elements representing two copies of the 156-symbol catalog.
-
-Request caching avoided a second download. It did not remove the second injected SVG tree in this fixture.
-
-The DOM counts do not establish a memory or rendering-cost improvement for another strategy.
+The original library requested the sprite once despite the two mounts, but it inserted 312 symbols: two copies of the 156-symbol catalog. I did not measure what that costs in memory or rendering.
 
 ## Why the number of icons in a sprite matters
 
-A large application repository does not necessarily require a large icon catalog on every route.
-
-To investigate catalog scope, I used a TypeScript AST inventory to identify direct `Icon` calls in the Cal.diy source.
+A large application does not need a large icon catalog on every route. I used a TypeScript AST inventory to find direct `Icon` calls in the Cal.diy source:
 
 | Inventory                   | Count |
 | --------------------------- | ----: |
@@ -329,11 +299,9 @@ To investigate catalog scope, I used a TypeScript AST inventory to identify dire
 | Dynamic or other callsites  |    32 |
 | Distinct literal icon names |    22 |
 
-Dynamic expressions and wrapper props such as `StartIcon` and `EndIcon` were outside the inventory's complete resolution.
+The inventory does not resolve dynamic names or wrapper props such as `StartIcon` and `EndIcon`, so the 22 names are only part of Cal.diy's icon usage.
 
-The 22 names therefore represent a diagnostic subset, rather than Cal.diy's complete icon usage or the footprint of a measured application route.
-
-I used those names in a separate workload. The inline implementation includes only the 22 selected drawings, while the sprite implementations still load all 156 symbols.
+I used those names in a separate workload. The inline version includes only the 22 drawings, while the sprite versions still load all 156 symbols.
 
 | Strategy           | Gzip JavaScript (B) | Total gzip payload (B) |
 | ------------------ | ------------------: | ---------------------: |
@@ -341,13 +309,9 @@ I used those names in a separate workload. The inline implementation includes on
 | Inline SVG         |              54,326 |                 55,121 |
 | Native external    |              53,034 |                 61,761 |
 
-In this workload, the original injection strategy transferred 11.03% more JavaScript and 25.26% more total bytes than inline components.
+Here the original injection transferred 11.03% more JavaScript and 25.26% more total bytes than inline components. Even the native external version transferred more in total, despite its smaller bundle.
 
-Even the native external alternative transferred more total bytes than inline components, despite having a smaller JavaScript bundle.
-
-The workload demonstrates how the ratio between the available catalog and the icons actually needed by a page can change the comparison.
-
-It does not establish that Cal.diy users experience these differences in production.
+What changes the result is how much of the catalog the page uses. This does not show what Cal.diy users experience in production.
 
 ## Benchmark methodology and reproduction
 
@@ -372,9 +336,7 @@ The first experiment produced 195 measured navigations. The second produced 180.
 
 Fixture order reversed on alternate rounds. Each fixture began with a fresh browser context, followed by the relevant repeat and next-page navigations.
 
-HTML responses used `Cache-Control: no-store`. Static JavaScript and SVG resources used the same one-year immutable cache policy.
-
-A production deployment would require versioned asset URLs before applying an immutable cache policy to assets that change between releases.
+HTML responses used `Cache-Control: no-store`. Static JavaScript and SVG files used the same one-year immutable cache policy, which in production requires versioned asset URLs.
 
 The runners verify resource lists, response sizes, cache reuse, icon counts, geometry, and the absence of runtime or resource errors. The Cal.diy extraction also verifies dependency versions, source hashes, and the unchanged source checkout.
 
@@ -399,9 +361,7 @@ The browser measurements require the pinned Playwright installation described in
 
 ## What these benchmarks do not establish
 
-These are descriptive measurements without a statistical significance test.
-
-The experiments do not measure:
+I did not run a statistical significance test. The experiments also do not measure:
 
 - Complete Next.js application builds, server rendering, hydration, or React Server Component payloads.
 - Production CDN delivery or HTTP/2 and HTTP/3 behavior.
@@ -409,13 +369,11 @@ The experiments do not measure:
 - Memory consumption or isolated JavaScript parsing and compilation costs.
 - Production user navigation patterns or deployment cache invalidation.
 
-The two experiments also use different artwork and runtime inputs. Their absolute values should not be combined into a single A/B comparison.
-
-The results describe the measured fixtures and extracted components under the recorded conditions.
+The two experiments use different artwork and runtimes, so their absolute values should not be compared with each other.
 
 ## When should a React application use SVG sprites?
 
-The measurements suggest different candidates depending on the application's workload.
+As a starting point:
 
 | Application characteristics                             | Strategy worth evaluating                            |
 | ------------------------------------------------------- | ---------------------------------------------------- |
@@ -424,19 +382,9 @@ The measurements suggest different candidates depending on the application's wor
 | Existing runtime sprite injection                       | Native external references as a comparative baseline |
 | Large catalog with limited route-level usage            | Inline components or smaller sprites                 |
 
-These are starting points for an application-specific evaluation, not universal recommendations.
+Before choosing, I would measure the real compiled routes and common journeys: total compressed bytes, JavaScript size, initial rendering, icon readiness, and repeat navigation. A bundle analyzer shows only one of those.
 
-For an adoption decision, I would measure actual compiled routes and common navigation journeys while preserving the current baseline's tree shaking, code splitting, and cache behavior.
-
-The comparison should include total compressed bytes, JavaScript size, initial rendering, icon readiness, and repeat navigation. A bundle analyzer alone cannot establish the complete loading benefit.
-
-Type safety is also a separate consideration. Generating a TypeScript icon-name union and an SVG sprite from one catalog improves consistency, but TypeScript types are erased during compilation.
-
-I describe that implementation in [generating and validating type-safe SVG sprites](/posts/validating-generated-svg-sprites-in-ci).
-
-The measured performance benefit of SVG sprites remains conditional. A scoped sprite can reduce JavaScript and recover its initial download cost across pages. A full-catalog sprite can increase total network traffic, and earlier text rendering can coexist with later icon availability.
-
-Choosing an icon delivery strategy requires measuring the workload the application actually ships.
+Type safety is a separate reason to use a sprite, and I describe it in [generating and validating type-safe SVG sprites](/posts/validating-generated-svg-sprites-in-ci).
 
 ## References
 
