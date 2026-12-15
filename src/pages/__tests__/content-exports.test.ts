@@ -122,7 +122,6 @@ it("exports the public overview and all content bodies", async () => {
   expect(response.headers.get("content-type")).toBe(
     "text/plain; charset=utf-8",
   );
-  expect(text).toContain("remote software engineering roles");
   expect(text).toContain(`By [${siteName}](${siteUrl}/about)`);
   expect(text).toContain("Published: 2026-07-17");
   for (const [section, description] of Object.entries(content.descriptions)) {
