@@ -92,8 +92,6 @@ The resulting lifecycle is:
 
 </ArticleFigure>
 
-Procedures share the result within a request. Separate HTTP requests do not share the cached promise.
-
 Each procedure needs an authorized workspace ID before accessing tenant data. Without a shared lookup, each one can run the same membership query.
 
 ## Why caching the resolved value is not enough
@@ -130,7 +128,7 @@ Query C resolves
   right="The first caller stores the pending operation immediately, so concurrent callers await the same result."
 />
 
-Caching the promise instead of the resolved value closes that window. The first caller starts the lookup and stores its promise immediately. Subsequent callers await the same operation.
+Caching the promise closes that window, because there is something to await from the first call on.
 
 <ArticleFigure
   label="FIG. 02"
@@ -281,9 +279,7 @@ If one request can resolve several users or workspaces, the cache needs a key th
 
 ## Promise memoization versus DataLoader
 
-DataLoader addresses a related problem: repeated and overlapping data lookups within a request.
-
-Both approaches can deduplicate asynchronous operations, but they serve different lookup patterns.
+DataLoader also removes repeated lookups within a request, but it fits a different pattern:
 
 | Approach                           | Appropriate use                                                                               |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- |

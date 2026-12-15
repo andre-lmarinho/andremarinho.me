@@ -34,7 +34,7 @@ Posts and projects were already Markdown. I kept the files and moved them into A
 
 Posts, projects, and their metadata are prepared during the build. View counters and telemetry are still live, so they stay apart from the page content.
 
-## Preserve the ways a reader reaches the content
+## Keep URLs, previews, and exports working
 
 A migrated article can look right and still break its other entry points. I carried over canonical metadata, Open Graph and Twitter images, structured data, the sitemap, and Markdown exports.
 
@@ -44,7 +44,7 @@ I kept the existing URLs. Shared helpers supply titles and canonical addresses, 
 
 The [migration revision](https://github.com/andre-lmarinho/andremarinho.me/commit/1938d1bcbdf1700c7090099d954c16c9adabe2e1) includes the static page routes and metadata exports. The full-content RSS feed arrived in a later change.
 
-## Keep the browser behavior that earns its cost
+## Keep client navigation and interactions working
 
 I kept client navigation through Astro's `ClientRouter`, and the browser still runs code for page interactions, so this is not a zero-JavaScript site.
 
@@ -62,7 +62,7 @@ They keep the layout steady while the page loads. Without them, an image can pus
 
 Images, interactions, and styles have changed again since then, so the current site is not only the result of this migration.
 
-## Match verification to the contract
+## What each check covers
 
 The repository now runs Astro's checker alongside lint, tests, and the production build, and CI runs Lighthouse on pull requests. The migration also added tests for content exports, project links, metadata, and browser initialization.
 

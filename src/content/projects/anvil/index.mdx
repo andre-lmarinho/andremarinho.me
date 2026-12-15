@@ -46,7 +46,9 @@ Conversation, files, code, process output, and preview share one workspace, so t
 
 ### Treat live output as product state
 
-Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker. Project data, sessions, tool calls, and checkpoints were persisted, while WebSockets carried terminal output, file events, and agent updates.
+Terminal output, file events, and agent updates reached the workspace over WebSockets as they happened, while project data, sessions, tool calls, and checkpoints were persisted.
+
+Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker.
 
 <ArticleFigure
   label="FIG. 01"
