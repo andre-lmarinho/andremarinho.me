@@ -42,11 +42,9 @@ I built the workspace interface: the agent conversation, file tree, editor, term
 
 ### Keep the development loop in one frame
 
-Conversation, files, code, process output, and preview belonged in the same workspace because each explains the state of the others. Moving them into separate pages would make the user reconstruct that state mentally.
+Conversation, files, code, process output, and preview share one workspace, so the developer can follow a change from request to running app without switching pages.
 
 ### Treat live output as product state
-
-The interface had to keep file events, terminal output, and agent progress in sync so that a stale panel would not contradict another.
 
 Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker. Project data, sessions, tool calls, and checkpoints were persisted, while WebSockets carried terminal output, file events, and agent updates.
 

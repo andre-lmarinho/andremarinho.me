@@ -10,11 +10,9 @@ import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
-When parallel asynchronous operations have side effects, the first failure does not necessarily mark the end of the work. A database operation can fail while an external API request continues running. If the error handler starts cleanup before that request settles, it may miss a resource created after the failure.
+When two operations run in parallel, the first failure is not the end of the work. A database write can fail while an external API request is still running. If cleanup starts before that request finishes, it can miss a resource created afterward.
 
-I encountered this problem while optimizing paid account onboarding in LawFlow, a multi-tenant CRM. By overlapping payment customer creation with local account setup, I reduced the recorded median onboarding time from 5.4 to 4.4 seconds in payment-provider sandbox runs.
-
-The optimization required more than changing the order of the asynchronous operations. It introduced intermediate states that the existing rollback mechanism needed to handle.
+I ran into this while speeding up paid signup in LawFlow, a multi-tenant CRM. Creating the payment customer while the local account was being set up cut the median from 5.4 to 4.4 seconds in payment-provider sandbox runs. It also created in-between states that the rollback had to handle.
 
 ## Identify independent operations before introducing concurrency
 
@@ -22,9 +20,7 @@ The original onboarding flow executed six operations in sequence.
 
 Creating a payment customer required only the billing information supplied during signup. It did not depend on the local user, workspace, or membership records.
 
-The billing account was the first operation that required both the workspace and the external customer ID.
-
-That single fact determines where the flow can split:
+The billing account was the first operation that needed both the workspace and the external customer ID, so that is where the two paths have to meet.
 
 <ArticleFigure
   label="FIG. 01"
@@ -103,11 +99,9 @@ That single fact determines where the flow can split:
 
 </ArticleFigure>
 
-I separated the billing service into two operations: one that creates the customer through the payment provider and another that persists the billing account locally. The existing composed operation remained available to callers that did not require concurrent execution.
+I split the billing service in two: one operation creates the customer at the payment provider, and the other saves the billing account locally. Callers that did not need concurrency kept the original combined operation.
 
-The onboarding flow could then start the external request, complete the local account setup, and wait for the customer ID before persisting the billing account.
-
-The dependency remained intact. The network request simply started earlier.
+The flow could then start the external request, finish the local setup, and wait for the customer ID before saving the billing account.
 
 <ArticleDecision
   title="Overlap the request, keep the dependency."
@@ -128,17 +122,13 @@ Consider an onboarding flow with two concurrent branches:
 3. The error handler starts rollback without a customer ID.
 4. The payment provider completes its request and creates the customer.
 
-The application has already attempted cleanup, but the external customer now exists without a corresponding local account.
+Cleanup has already run, but the external customer now exists without a local account.
 
-Replacing `Promise.all()` with `Promise.allSettled()` allows the application to wait for both outcomes. However, waiting for completion is only part of the solution. The application must also track which resources were created and determine how to compensate for each successful operation.
-
-This distinction matters whenever concurrent operations write to different systems.
+`Promise.allSettled()` lets the application wait for both outcomes. It still has to track what was created and know how to undo each part.
 
 ## Track the external promise until it settles
 
-The approach I used starts customer creation before the local account setup, captures its outcome, and waits for that outcome even when the local branch fails.
-
-The following simplified TypeScript example illustrates the orchestration. Application-specific service calls and rollback details are omitted.
+I start customer creation first, capture its outcome, and wait for that outcome even when the local setup fails. This simplified example leaves out the service calls and rollback details:
 
 ```ts
 type CustomerResult =
@@ -196,19 +186,15 @@ Capturing the rejection when the external operation starts serves two purposes:
 - A rejection can be handled at the point where the branches join, even if it occurs while local account creation is still running.
 - The error handler can recover a customer ID when the external operation succeeds after a local failure.
 
-The promise can be awaited more than once without repeating the API request. Both paths observe the outcome of the same operation.
+Awaiting the promise twice does not repeat the API request.
 
-There is a trade-off. If local account creation fails quickly but the external request is still running, the error handler must wait for that request to settle before it can determine the appropriate compensation.
-
-Concurrency reduces waiting on the successful path. Correct cleanup may require additional waiting on the failure path.
+The trade-off is on the failure path. If local setup fails quickly, the error handler still has to wait for the external request before it knows what to clean up.
 
 ## Compensating transactions across database and API boundaries
 
-A database transaction cannot atomically roll back an HTTP request to a payment provider. External side effects require their own recovery operations, commonly called compensating transactions.
+A database transaction cannot roll back an HTTP request to a payment provider. External side effects need their own undo operations, commonly called compensating transactions.
 
-Before the optimization, customer creation and billing account persistence were part of the same operation. Separating them introduced a new intermediate state: an external customer could exist before the local billing account.
-
-The rollback mechanism needed to account for that state.
+Customer creation and billing account persistence used to be one operation. Splitting them meant an external customer could exist before the local billing account, so the rollback had to cover that state:
 
 | State when onboarding fails                             | Compensation                                         |
 | ------------------------------------------------------- | ---------------------------------------------------- |
@@ -222,33 +208,23 @@ The billing persistence operation also attempts to delete the newly created cust
 
 The onboarding tests covered the additional rollback states introduced by the optimization.
 
-However, a compensation attempt is not a guarantee of successful cleanup. The deletion requests can fail, and the implementation catches those errors. Recovering from failed compensation requires additional operational controls.
+Cleanup can fail too. The implementation catches errors from the deletion requests, and recovering from them needs additional controls.
 
 ## Handle ambiguous failures with idempotency and reconciliation
 
-Waiting for a promise to settle addresses the case where an external operation returns a result after another operation fails.
+A payment provider can create a customer and the response can still time out. The application sees a failure, the provider sees a success, and without the customer ID the application may have no direct way to delete it.
 
-It does not resolve every possible distributed failure.
+Two mechanisms help here. Neither is part of the change described in this post.
 
-For example, a payment provider might successfully create a customer, but the application might receive a network timeout instead of the customer ID. From the application's perspective, the promise rejected. From the provider's perspective, the operation succeeded.
+**Idempotency.** If the provider supports it, a stable idempotency key ties repeated requests to the same operation, so retrying after a timeout does not create a second customer.
 
-Without the customer ID, direct compensation may not be possible.
-
-Two mechanisms can address this class of failure:
-
-**Idempotency.** When supported by the payment provider, a stable idempotency key can associate repeated requests with the same logical operation. Retrying after a timeout should not create another customer simply because the original response was lost.
-
-**Reconciliation.** A recovery process can identify external resources without corresponding local records, investigate incomplete onboarding operations, and retry failed compensations.
+**Reconciliation.** A recovery process can find external resources without local records, investigate incomplete signups, and retry failed cleanups.
 
 Compensating operations should also be safe to retry where the underlying API permits it.
 
-These mechanisms address risks beyond the rollback improvement described here. The implementation and measurements in this case study do not establish that ambiguous provider responses or failed compensations are automatically recovered.
-
-The distinction is important when designing onboarding flows that span a database and an external service.
-
 ## Measure the critical path, not the number of concurrent operations
 
-The optimization reduced the successful onboarding path by overlapping independent work. It did not remove any required operation.
+The gain came from overlapping independent work. No required operation was removed.
 
 | Measurement                  |     Recorded result |
 | ---------------------------- | ------------------: |
@@ -269,28 +245,18 @@ The optimization reduced the successful onboarding path by overlapping independe
 
 The recorded runs ranged from 4.2 to 5.0 seconds, with a 9-second outlier.
 
-These measurements came from real requests to a payment-provider sandbox. They do not establish production latency percentiles, user-perceived performance across different networks, or equivalent results with other payment providers.
+These were real requests to a payment-provider sandbox, not production traffic.
 
-Subscription creation remained a significant part of the critical path because it depended on the preceding operations.
-
-Moving it to a background job could shorten the synchronous response further, but that would change the onboarding contract. The application would need to represent a pending subscription, handle subsequent failures, and define when an account becomes ready for use.
-
-I kept the optimization within the existing onboarding saga rather than introducing a new asynchronous contract.
+Subscription creation still took a significant part of the time because it depends on the earlier steps. A background job could shorten the response, but the application would then need a pending state, handling for later failures, and a rule for when an account is ready. I kept it inside the existing flow.
 
 ## When to use this approach
 
-This approach is useful when a workflow contains independent asynchronous operations that create resources in separate systems and later converge at a shared dependency.
+This fits a workflow where independent operations create resources in separate systems and later meet at a shared dependency.
 
-Before introducing concurrency into such a workflow, determine:
+Before running them in parallel, determine:
 
 - Which operations can start independently.
 - Which subsequent operations require their results.
 - Which resources may exist after each possible failure.
 - Whether another operation can still succeed after the first failure.
 - How to compensate for successful operations and recover from failed compensation.
-
-In LawFlow, overlapping customer creation with local account setup reduced the measured onboarding time by 18.5% while extending the rollback mechanism to cover the newly introduced intermediate states.
-
-The remaining reliability concerns, including ambiguous external responses and failed compensations, require separate recovery mechanisms.
-
-The central engineering consideration is the lifecycle of every operation that can produce a side effect. Starting operations concurrently changes both the successful execution path and the states the application must handle when something fails.
