@@ -1,7 +1,7 @@
 ---
 title: LawFlow
 summary: A CRM for law firms to manage leads and proposals.
-seoDescription: A CRM I built from architecture to deployment for law firms to manage leads, follow-ups, proposals, and client acceptance.
+seoDescription: A CRM for law firms, in production with paying subscribers, that I built as the sole developer from architecture to deployment, covering leads, follow-ups, proposals, client acceptance, and billing.
 date: 2026-06-15
 tags: Next.js, PostgreSQL, tRPC, SaaS, Multi-tenancy, Billing
 link: https://www.lawflowhub.com/
@@ -26,25 +26,24 @@ _The sales pipeline shows where each contact stands. Contact names are masked._
 
 When leads live across messages, notes, and individual follow-ups, opportunities disappear without anyone deciding to lose them. LawFlow puts that work in one flow, from intake and qualification to proposal, acceptance, and follow-up.
 
-## My role
+Firms pay a monthly subscription, so onboarding, billing, and team access belong to the product too.
 
-I was the sole developer responsible for the implementation now in production, from architecture and product workflows to the interface, API, data model, authentication, tenant isolation, billing, tests, and deployment.
+I was the sole developer of the version now in production, from the architecture and interface to the API, data model, authentication, billing, tests, and deployment.
 
-The work spanned two engagements. I delivered the backend and deployment in the first. In the second, I took responsibility for the complete product, reworking the interface and extending the backend into the production system described here.
+## Key features
 
-## Scope
-
-- A drag-and-drop commercial pipeline that derives client status from each stage.
-- Client records with legal area, lead source, urgency, owner, and interaction history.
-- Scheduled activities and in-app reminders.
-- Proposals created in the CRM, exported to PDF, and shared through a public page where the client can accept without an account.
-- Reusable message templates and a fee simulator based on costs, taxes, billable hours, and target margin.
-- Team invitations, owner-only settings, guided onboarding, and subscription management.
-- Two Next.js applications in one Turborepo: the authenticated product and its marketing site.
+- **Sales pipeline:** Drag-and-drop board that sets each client's status by stage
+- **Client records:** Legal area, lead source, urgency, owner, and interaction history
+- **Follow-ups:** Scheduled activities with in-app reminders
+- **Proposals:** Created in the CRM, exported to PDF, or shared by link
+- **Online acceptance:** Clients accept on a public page, without an account
+- **Fee simulator:** Fees based on costs, taxes, billable hours, and target margin
+- **Message templates:** Reusable messages for client contact
+- **Team and billing:** Invitations, owner-only settings, guided onboarding, and subscription management
 
 ## Performance and testing
 
-For the pipeline, I moved the card immediately in the local cache, then reconciled with the server, using a snapshot, rollback, and refetch to recover from failures. In an isolated test with two sequential round trips to Supabase in São Paulo, this removed roughly 350–700 milliseconds of waiting before visible feedback. The card moved within one frame while the server processed the change. A failed update still rolls back without an explanatory notification.
+For the pipeline, I moved the card immediately in the local cache, then reconciled with the server, using a snapshot, rollback, and refetch to recover from failures. In an isolated test with two sequential round trips to Supabase in São Paulo, this removed roughly 350–700 milliseconds of waiting before visible feedback. The card moved within one frame while the server processed the change.
 
 <ArticleBenchmark
   label="Benchmark / LawFlow · pipeline"
@@ -69,6 +68,10 @@ The complete path from clicking Log in to a rendered CRM initially took ≈7,441
 The end-to-end suite covers the paths whose failure would affect the operation directly: authentication, pipeline, proposals, the public acceptance page, and subscription billing.
 
 ## Decisions
+
+### Price on the differences firms would notice
+
+The client planned four plans, each billed monthly, quarterly, or annually. When we compared what each plan would change for a law firm, the product did not have enough real differences to justify twelve combinations. We reduced the offer to two monthly plans, so each plan stands for a difference a buyer can see.
 
 ### Keep tenant boundaries explicit
 
@@ -131,7 +134,3 @@ Reminder calculations return candidate rows, which the repository inserts in one
 ### Page through notification history by position
 
 Read notifications use a timestamp-and-ID cursor with a stable descending order. The [pagination article](/posts/postgres-cursor-timestamp-and-id) covers timestamp ties, the extra row used to detect another page and the limits of the available indexes.
-
-## Disclosure
-
-LawFlow is a [live, client-owned product](https://www.lawflowhub.com/) with subscription-based access. The production implementation described here is my work. Subscriber and revenue figures remain private.

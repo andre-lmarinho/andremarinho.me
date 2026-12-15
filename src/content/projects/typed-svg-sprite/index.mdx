@@ -28,17 +28,16 @@ An SVG sprite needs an agreement between the IDs in the asset and the names acce
 
 I built typed-svg-sprite as an open-source reference implementation of that agreement, with a React and Vite showcase. The repository can be copied and adapted; it is not a published npm package. The approach was inspired by [calcom/cal.diy](https://github.com/calcom/cal.diy), and I wrote this implementation independently.
 
-## My role
+I built the Node.js generator, React component, showcase, and tests, along with the benchmarks described below.
 
-I implemented the Node.js generator, React component, showcase and tests, along with the GitHub Pages deployment and CI checks for generated artifacts. I also built the benchmark runners, including an isolated extraction of Cal.diy's actual icon components and sprite. That experiment did not modify or deploy the upstream application.
+## Key features
 
-## Scope
-
-- Select Lucide icon IDs in a TypeScript source file.
-- Generate an SVG sprite and an `IconName` union from the validated selection.
-- Export `Icon`, `iconNames`, and `IconName` through one component entry point.
-- Support decorative icons and named images, SVG properties, inherited color, and configurable size.
-- Run the same showcase under the repository's GitHub Pages subdirectory.
+- **Icon selection:** Choose Lucide icons in one TypeScript file
+- **Generated sprite:** One SVG file built from the validated selection
+- **Typed names:** An `IconName` union that matches the sprite
+- **One import:** `Icon`, `iconNames`, and `IconName` from the same entry point
+- **Accessible by purpose:** Supports decorative icons and named images
+- **Flexible styling:** SVG properties, inherited color, and configurable size
 
 The [live showcase](https://andre-lmarinho.github.io/typed-svg-sprite/) renders the selected icons and a usage example.
 

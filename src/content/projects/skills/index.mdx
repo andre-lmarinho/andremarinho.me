@@ -15,19 +15,17 @@ I built this collection around a simple rule: each review should use evidence th
 
 The repository now contains three independent skills: `technical-seo`, `search-content-review`, and `web-accessibility`. Each can be installed on its own through the Skills CLI, or used through the collection plugin.
 
-## My role
+I created and maintain the collection: the workflows, their references, the validation scripts, and the releases.
 
-I created and maintain the collection. I defined each skill's scope, wrote its workflows and reference files, checked the supporting sources, and implemented the Python validation and packaging scripts. I also set up plugin manifests, installation documentation and GitHub Actions for checks and releases.
+## Key features
 
-## Scope
+- **`technical-seo`:** Follows public pages from source to HTTP response and rendered output
+- **`search-content-review`:** Checks whether a passage is useful, supported, and accurate on its own
+- **`web-accessibility`:** Reviews complete interactions against the applicable WCAG criteria
+- **Independent installs:** Add one skill through the Skills CLI, or all of them through the plugin
+- **References included:** Extra detail for the parts of a review that need it
 
-The skills turn those principles into distinct workflows:
-
-- `technical-seo` follows public pages from source to HTTP response and rendered output, including crawling controls, metadata, social images and optional Markdown discovery.
-- `search-content-review` checks whether a passage contributes useful information, supports its claims and remains accurate when read outside its surrounding page.
-- `web-accessibility` reviews complete interactions using applicable WCAG criteria, browser behavior and assistive technology when available.
-
-Each skill includes references for the parts of a review that need more detail. Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
+Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
 
 ## Decisions
 
