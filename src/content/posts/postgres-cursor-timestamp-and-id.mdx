@@ -9,15 +9,13 @@ project: lawflow
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
-Cursor pagination based on a timestamp alone can skip or repeat records when several rows share the same timestamp. A composite cursor containing the timestamp and a unique ID provides an unambiguous continuation boundary.
+Cursor pagination based on a timestamp alone can skip or repeat records when several rows share that timestamp. Adding a unique ID to the cursor fixes it.
 
-I encountered this problem while replacing offset pagination in the read-notification history of [LawFlow](/projects/lawflow), a multi-tenant CRM.
-
-The interface needed to load older notifications rather than navigate to numbered pages. Each deeper offset request required PostgreSQL to compute and discard a larger prefix of the result.
+I ran into this while replacing offset pagination in the read-notification history of [LawFlow](/projects/lawflow), a multi-tenant CRM. Users load older notifications instead of jumping to a page number, and each deeper offset made PostgreSQL read and discard more rows.
 
 I replaced the offset with a cursor containing `sent_at` and `id`. In a comparison using approximately 50,000 seeded notifications, the cursor query kept the cost of the fiftieth page close to that of the first.
 
-The change anticipated growth in notification history. At the product's actual data volume, the two approaches did not produce a noticeable difference in user-facing performance.
+I made the change ahead of growth. At the product's current volume, users would not notice the difference.
 
 ## Offset pagination vs. keyset pagination
 
@@ -35,9 +33,9 @@ LIMIT 20 OFFSET 980;
 
 For a page size of 20, this retrieves the fiftieth page. PostgreSQL must still compute the preceding 980 matching rows before returning the requested records.
 
-An appropriate index can make that work cheaper, but it does not eliminate the skipped prefix.
+An index makes that cheaper, but PostgreSQL still has to go through the skipped rows.
 
-Keyset pagination identifies a position using values from the last returned row. The query asks for records that follow that boundary in the defined ordering.
+Keyset pagination uses values from the last returned row and asks for the records that follow it.
 
 | Property                            | Offset pagination             | Keyset pagination                                 |
 | ----------------------------------- | ----------------------------- | ------------------------------------------------- |
@@ -47,9 +45,7 @@ Keyset pagination identifies a position using values from the last returned row.
 | Inserts before the current position | Can shift subsequent pages    | Do not shift a fixed cursor boundary              |
 | Ordering requirement                | Deterministic ordering        | Deterministic ordering and matching cursor fields |
 
-Cursor pagination describes how the client represents its continuation position. Keyset pagination is the database query strategy used to continue from that position.
-
-For a notification history with a Load more control, keyset pagination fits the interaction without requiring an exact total count or direct page-number navigation.
+The two terms go together: the cursor is what the client sends, and keyset pagination is the query that continues from it.
 
 ## Why a timestamp alone is not a safe cursor
 
@@ -111,9 +107,7 @@ WHERE sent_at < '14:01:00'
 
 It skips IDs `103` and `102`, even though neither has been displayed.
 
-Changing the comparison to `<=` does not solve the problem. It allows previously returned rows with the same timestamp to appear again.
-
-Increasing timestamp precision may reduce the frequency of collisions, but it does not guarantee uniqueness.
+Changing the comparison to `<=` brings back rows that were already shown. More timestamp precision makes collisions rarer, not impossible.
 
 The ordering needs a unique tie-breaker:
 
@@ -121,9 +115,7 @@ The ordering needs a unique tie-breaker:
 ORDER BY sent_at DESC, id DESC
 ```
 
-The timestamp defines the chronological order. The ID determines the order of records sharing that timestamp.
-
-The ID does not need to encode creation time. It only needs to provide a unique and consistently ordered value within the query.
+The timestamp sets the chronological order, and the ID orders records that share it. The ID does not need to encode creation time.
 
 ## Implement a composite cursor in PostgreSQL
 
@@ -186,11 +178,9 @@ sent_at < $3
 OR (sent_at = $3 AND id < $4)
 ```
 
-A row comparison can also provide a useful range condition for a matching composite B-tree index. The actual query plan still depends on the filters, indexes, and data distribution.
+A matching composite B-tree index can also serve this comparison as a range.
 
-The comparison direction must agree with the sort direction. For ascending order on both fields, the continuation uses `>` instead of `<`.
-
-Mixed sort directions require a different predicate. Nullable ordering columns also need explicit handling because SQL comparisons involving null can produce an unknown result.
+The comparison must match the sort direction: `>` for ascending order on both fields. Mixed directions and nullable columns need a different predicate.
 
 LawFlow uses the expanded condition rather than the row-comparison syntax. PostgreSQL documents the underlying behavior in its [row constructor comparison reference](https://www.postgresql.org/docs/current/functions-comparisons.html).
 
@@ -225,33 +215,17 @@ if (error) {
 }
 ```
 
-This produces the same logical continuation condition as the expanded SQL predicate.
+Supabase's `.or()` method accepts raw PostgREST filter syntax, so the cursor values must be validated first. LawFlow's API checks the timestamp and the UUID before they reach the repository.
 
-Supabase's `.or()` method accepts raw PostgREST filter syntax. The cursor values therefore require validation before interpolation.
-
-In LawFlow, the API validates the timestamp and UUID before they reach the repository.
-
-The cursor timestamp is also preserved in the format returned by the server. Converting it unnecessarily through a JavaScript `Date` can discard fractional-second precision that PostgreSQL retains.
-
-That matters when the stored timestamp contains greater precision than JavaScript's millisecond resolution. A changed cursor value can move the continuation boundary.
+The timestamp also stays in the format the server returned. Passing it through a JavaScript `Date` can drop the digits after milliseconds and move the cursor.
 
 ### Keep authorization independent of the cursor
 
-Every page retains its workspace, recipient, and read-status filters.
-
-A cursor identifies a position within a query. It does not establish that the caller can access that query's records.
-
-The workspace and recipient must come from the authorized server context or an equivalent authorization mechanism.
-
-Validating the cursor as a timestamp and UUID does not validate ownership of a notification or permission to access another workspace.
-
-The first and subsequent pages must enforce the same authorization boundary.
+A cursor marks a position in a query, not permission to read it. Every page keeps its workspace, recipient, and read-status filters, and the workspace and recipient come from the authorized server context.
 
 ## Detect the next page with LIMIT + 1
 
-The notification history only needs to know whether more records remain.
-
-For a page size of 20, the repository requests 21 rows. If the query returns the extra row, another page existed when the query ran.
+The history only needs to know whether more records remain. For a page of 20, the repository requests 21 rows. If the extra row comes back, there is another page.
 
 A simplified representation of this response handling is:
 
@@ -284,15 +258,11 @@ For example:
 
 If the client used row 21 as its cursor, the next query would exclude a notification that had never been displayed.
 
-Fetching one extra row avoids a separate exact-count request for the Load more control.
-
-The page response does not provide the total number of notifications. That is a deliberate trade-off based on the interface's requirements.
+The extra row replaces a separate count request. The cost is that the interface cannot show a total, which it does not need.
 
 ## Choose PostgreSQL indexes that support the cursor and filters
 
-Changing the continuation predicate is only part of the optimization. PostgreSQL still needs an efficient access path for finding the next matching records.
-
-The LawFlow schema had two relevant B-tree index definitions:
+PostgreSQL still needs an index that finds the next rows efficiently. LawFlow had two relevant definitions:
 
 ```sql
 -- Existing access path
@@ -306,13 +276,11 @@ The first begins with the workspace and recipient filters but does not contain t
 
 The second matches the complete pagination ordering but does not begin with the workspace or recipient filters.
 
-Neither index includes all the query's filters and the complete ordering.
-
-PostgreSQL may therefore need to filter rows, perform additional sorting, or choose another plan. The cost depends on factors such as tenant distribution, timestamp collisions, and the proportion of read notifications.
+Neither covers all the filters and the full ordering, so PostgreSQL may need to filter or sort more rows.
 
 ### Evaluate a composite index for the complete query
 
-An index aligned more closely with the notification-history query could have this structure:
+An index closer to this query could look like this. I did not add or benchmark it:
 
 ```sql
 CREATE INDEX notifications_read_history_idx
@@ -325,11 +293,7 @@ ON notifications (
 WHERE read = true;
 ```
 
-This is a candidate index for evaluation, not an index introduced or benchmarked in the original LawFlow implementation.
-
 The leading columns correspond to the equality filters. The remaining columns match the continuation ordering. The partial predicate restricts the index to read notifications.
-
-This alternative could be useful if the read-history query is frequent and the predicate provides a useful index scope.
 
 A non-partial alternative could include `read` among the leading equality columns:
 
@@ -344,11 +308,7 @@ ON notifications (
 );
 ```
 
-The better choice depends on the other queries that use the table, the distribution of notification states, and the cost of maintaining the additional index.
-
-Marking a notification as read can also change its membership in a partial index.
-
-I would compare these alternatives using the actual query plan before adding another index to the application.
+The choice depends on the other queries on the table and the cost of maintaining another index. Marking a notification as read also changes its membership in the partial index.
 
 <ArticleDecision
   title="Choose the index from the query plan."
@@ -358,39 +318,31 @@ Filters and ordering identify the candidate indexes. The plan shows whether one 
 
 </ArticleDecision>
 
-An index that supports pagination does not necessarily provide an index-only scan. Retrieving fields such as `title` may still require access to the table.
+Fetching fields such as `title` may still require reading the table.
 
 PostgreSQL's documentation on [multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html) and [indexes and ordering](https://www.postgresql.org/docs/current/indexes-ordering.html) explains the relevant access-path behavior.
 
 ## Comparing offset and cursor pagination with 50,000 notifications
 
-In June 2026, I compared the offset and cursor versions using `EXPLAIN ANALYZE` against a seeded history of approximately 50,000 notifications.
-
-The comparison examined the first and fiftieth pages.
+In June 2026, I compared the first and fiftieth pages of both versions using `EXPLAIN ANALYZE` against approximately 50,000 seeded notifications.
 
 | Query strategy    | First page                          | Fiftieth page                                                                     |
 | ----------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
 | Offset pagination | No preceding page prefix to discard | Additional work to compute and discard the preceding rows                         |
 | Cursor pagination | Initial ordered query               | Continuation from the previous cursor, with observed cost close to the first page |
 
-The recorded comparison supported removing the offset-driven degradation in that scenario.
-
-I did not retain exact execution times or the original query-plan output. The historical result therefore does not support a numerical latency improvement or a precise comparison of buffer usage.
-
-At the product's actual notification volume, the two approaches produced no noticeable performance difference. The optimization was preventive.
+I did not keep the execution times or the query plans, so I have no latency figure to give.
 
 ### How to evaluate the query plan
 
-To compare these strategies in another application, execute equivalent queries against the same dataset using:
+To compare them in your own application, run equivalent queries on the same dataset:
 
 ```sql
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT ...
 ```
 
-For the offset query, compare shallow and deep offsets. For the keyset query, use a cursor corresponding to the same position in the ordered result.
-
-Inspect:
+Compare shallow and deep pages, with a cursor at the same position as the offset. Inspect:
 
 - The chosen scan type and index.
 - Actual rows processed and returned.
@@ -399,17 +351,11 @@ Inspect:
 - Buffer reads and hits.
 - Execution time across repeated runs.
 
-The cursor query should not be described as constant-time pagination solely because it removes `OFFSET`. Poor index alignment or selective filters can still make finding the next matching page expensive.
-
-These are recommended evaluation steps. They do not represent additional query-plan measurements retained from the LawFlow comparison.
+Removing `OFFSET` does not make pagination constant-time. A poor index can still make the next page expensive.
 
 ## Stable cursor boundaries do not freeze a live inbox
 
-A composite cursor provides a deterministic continuation boundary. It does not create a database snapshot that persists across HTTP requests.
-
-If newer notifications arrive before the current cursor, they do not shift its position as they would shift a numerical offset.
-
-However, other changes can affect the traversal:
+The cursor is a fixed position, not a frozen copy of the data. New notifications above it do not shift it the way they shift an offset, but other changes can have an effect:
 
 | Change                                | Possible effect                              |
 | ------------------------------------- | -------------------------------------------- |
@@ -419,19 +365,17 @@ However, other changes can affect the traversal:
 | Notification marked as read or unread | Changes membership in the filtered history   |
 | Modification of an ordering field     | Can move a record across the cursor boundary |
 
-For this reason, a stable cursor works best with ordering fields that remain unchanged during normal use.
+Order by fields that do not change during normal use.
 
 LawFlow refreshes the read history from the first page when it needs a fresh view and merges loaded notifications by ID.
-
-The composite cursor solves the ordering and continuation problem for that interaction. It does not guarantee an unchanged enumeration of records in a live database.
 
 ## When to use cursor pagination instead of OFFSET
 
 Keyset pagination is useful for feeds, notification histories, activity logs, and other interfaces that load records sequentially.
 
-Offset pagination remains a reasonable option for small datasets or interfaces that need direct navigation to arbitrary page numbers.
+Offset pagination is still fine for small datasets or interfaces that jump to a page number.
 
-For a keyset implementation, the important decisions are:
+If you use keyset pagination:
 
 - Define a deterministic ordering with a unique tie-breaker.
 - Include every ordering field in the cursor.
@@ -440,13 +384,7 @@ For a keyset implementation, the important decisions are:
 - Use indexes that support the query's filters and ordering.
 - Evaluate concurrent changes to the underlying records.
 
-In LawFlow, a timestamp and UUID provided the continuation boundary, while requesting one extra row removed the need for an exact total count.
-
-The comparison with approximately 50,000 notifications supported the decision to replace deep offsets before they became a user-facing performance problem.
-
-The main benefit was a query model better suited to the way users traverse notification history.
-
-I used another database-level approach to notification generation in [fixing Supabase upsert errors with PostgreSQL partial unique indexes](/posts/partial-index-supabase-upsert). That change addressed duplicate writes rather than pagination reads.
+For duplicate writes in the same notification system, see [fixing Supabase upsert errors with PostgreSQL partial unique indexes](/posts/partial-index-supabase-upsert).
 
 ## References
 

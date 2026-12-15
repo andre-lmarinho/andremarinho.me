@@ -34,7 +34,7 @@ describe("content", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  it("explains each project's context, ownership, scope, and decisions", () => {
+  it("explains each project's context, key features, and decisions", () => {
     for (const name of markdownFiles("projects")) {
       const source = readFileSync(join(directory("projects"), name), "utf8");
       // raw scan, no markdown parse; a "## X" inside a code fence would false-pass.
@@ -44,7 +44,7 @@ describe("content", () => {
       );
 
       expect(headings, `${name} is missing essential context`).toEqual(
-        expect.arrayContaining(["Context", "My role", "Scope", "Decisions"]),
+        expect.arrayContaining(["Context", "Key features", "Decisions"]),
       );
     }
   });

@@ -14,21 +14,15 @@ Moving a card between Kanban columns should feel immediate, even when saving the
 
 In LawFlow, a multi-tenant CRM, the board originally waited for a stage mutation and a subsequent refetch before displaying a dropped card in its new column. In an isolated test, visual feedback took approximately 350–700 ms.
 
-I replaced that sequence with an optimistic cache update using TanStack Query and tRPC. The same type of measurement recorded less than 16 ms from drop to repaint.
+I replaced that sequence with an optimistic cache update using TanStack Query and tRPC. In the same type of test, the card repainted in less than 16 ms.
 
-The server still processes the mutation and the reconciliation refetch. The improvement comes from removing network round trips from the visual feedback path.
+The server still validates and saves the change. The card just no longer waits for it.
 
-That change also introduces a consistency problem: the interface displays a state that the server has not yet confirmed. Failed requests, overlapping mutations, and changes that require user confirmation need separate handling.
+The cost is that the interface shows something the server has not confirmed yet, so failed requests, overlapping moves, and changes that need confirmation each need their own handling.
 
 ## Remove network requests from the visual feedback path
 
-The original interaction depended on two sequential network round trips before the card appeared in its new column.
-
-Neither request was necessary to display the user's intended move.
-
-The client already knew which card had moved and its destination stage. It could update the cached data immediately and let the server validate the change afterward.
-
-The difference is the path that produces the repaint:
+The client already knew which card had moved and where. It could update the cache right away and let the server validate the change afterward.
 
 <ArticleFigure
   label="FIG. 01"
@@ -105,13 +99,11 @@ The difference is the path that produces the repaint:
 
 </ArticleFigure>
 
-The cache update no longer waits for the mutation response or the subsequent refetch.
-
-I considered displaying a spinner while the server processed the change. That would communicate progress, but it would preserve the delay in an interaction that rarely failed. An optimistic update was a better fit for this board.
+I considered a spinner, but it would keep the delay in an interaction that rarely failed.
 
 ## Implement optimistic cache updates with TanStack Query
 
-The Kanban uses tRPC with TanStack Query to manage server state. The following excerpt preserves the essential operations of the implementation, with application-specific names simplified.
+This excerpt keeps the essential operations of the implementation, with names simplified:
 
 ```ts
 onMutate: async ({ clientId, newStage }) => {
@@ -150,13 +142,9 @@ The mutation lifecycle has four responsibilities.
 | Update the cache         | Display the card in its destination column                        |
 | Roll back and invalidate | Restore data on rejection and reconcile with the server           |
 
-Canceling the query matters because a refetch may have started before the user moved the card. If its response contains the previous stage, it could overwrite the optimistic update.
+Canceling the query matters because a refetch may have started before the move. Its response could overwrite the optimistic update with the previous stage.
 
-The snapshot provides a recovery point when the mutation rejects. The invalidation then allows active queries to refetch the server state.
-
-Because the invalidation is not awaited in this implementation, reconciliation can continue after the mutation lifecycle completes.
-
-The cache remains provisional until the server confirms the change. Authorization, business rules, and persistence still belong to the server.
+If the mutation fails, the snapshot restores the previous state. The invalidation then refetches from the server, and because it is not awaited, that can finish after the mutation does.
 
 <ArticleDecision
   title="Repaint from the intended state; reconcile after the server responds."
@@ -168,9 +156,7 @@ The cache is provisional until confirmation. The mutation and refetch stay on th
 
 ## Why whole-list rollbacks can break with concurrent mutations
 
-Saving and restoring an entire query result is a straightforward rollback strategy when only one mutation is pending.
-
-With overlapping mutations, the snapshot can contain changes made by other operations. Restoring it may undo more than the failed mutation.
+Saving and restoring the whole list works when only one mutation is pending. With overlapping mutations, restoring the snapshot can undo more than the one that failed.
 
 Consider two cards initially in the `New` stage:
 
@@ -181,19 +167,17 @@ Consider two cards initially in the `New` stage:
 | Move B starts                          | In progress | In progress |
 | Move A fails and restores its snapshot | New         | New         |
 
-The rollback correctly restores card A. However, it also removes the optimistic update for card B, even though mutation B has not failed.
+The rollback correctly restores card A. It also removes the optimistic move of card B, even though mutation B has not failed.
 
-A subsequent refetch may restore card B if the server has already persisted its change. If mutation B is still pending, the interface may continue displaying an outdated state until another reconciliation occurs.
+If the server has already saved B, the next refetch brings it back. If B is still pending, the board shows the wrong stage until another refetch.
 
-Invalidation introduces another ordering concern. When one mutation settles, its refetch can return while another mutation remains pending. That response may not include the second optimistic change.
+The refetch has an ordering problem too. When one mutation finishes, its refetch can return while another is still pending and erase that second move. Canceling queries when a mutation starts does not stop refetches that begin later.
 
-Canceling queries at the start of a mutation helps prevent stale responses already in flight. It does not prevent every refetch that another mutation may initiate later.
-
-These are limitations of the whole-list snapshot strategy. The recorded LawFlow performance test did not validate overlapping mutations or their response ordering.
+These are known limits of this strategy. I did not test LawFlow with overlapping mutations.
 
 ### Alternatives to whole-list rollback
 
-There are several ways to handle concurrent optimistic changes, depending on the interaction and the server's conflict rules.
+There are several ways to handle concurrent optimistic changes. I have not implemented these in LawFlow:
 
 | Strategy               | Benefit                                                | Limitation                                          |
 | ---------------------- | ------------------------------------------------------ | --------------------------------------------------- |
@@ -202,43 +186,31 @@ There are several ways to handle concurrent optimistic changes, depending on the
 | Mutation serialization | Reduces overlapping operations within a defined scope  | Can delay subsequent changes                        |
 | Pending mutation state | Separates provisional changes from fetched server data | Requires explicit ordering and reconciliation rules |
 
-An item-level rollback could restore only the previous stage of the affected card. However, if the user moves that same card again before the first request settles, restoring its previous stage may overwrite the newer move.
+An item-level rollback restores only the affected card. If the user moves that same card again before the first request finishes, the rollback may overwrite the newer move.
 
-Deriving the displayed board from server data and pending mutations is another option. In this model, pending changes can remain visible when a refetch returns. The application must still determine their order and how to resolve conflicting updates.
+Another option is to build the board from server data plus the pending mutations. Pending moves then survive a refetch, but the application still has to decide their order and resolve conflicts.
 
-These alternatives are design options, not implementations validated in LawFlow.
-
-For a board that permits rapid drag-and-drop interactions, the appropriate strategy depends on whether concurrent changes affect independent cards, the same card, or shared ordering data.
+The right choice depends on whether concurrent changes touch different cards, the same card, or a shared order.
 
 ## Handle confirmation separately from mutation errors
 
-A rejected request is not the only outcome of a stage change.
+A stage change can also need confirmation. The interface has already shown the move, but the server is waiting for the user to decide.
 
-The LawFlow mutation can also return a response that requires the user to confirm the operation before it proceeds. This creates a separate interaction state: the interface has displayed the requested change, but the server still needs a decision from the user.
+In LawFlow, the confirmation branch reads the cache after the optimistic update and writes that same value back before opening the dialog. That does not restore the snapshot taken in `onMutate`.
 
-In the implementation I inspected, the confirmation branch reads the cache after the optimistic update and writes that value back before opening the confirmation dialog.
+The refetch may correct the board afterward, but canceling the dialog does not guarantee that the card goes back immediately.
 
-At that point, the cached value already contains the optimistic change. Writing it back does not restore the original snapshot captured by `onMutate`.
-
-The mutation also invalidates the query when it settles, which may reconcile the displayed stage with the server. However, that behavior does not establish that canceling confirmation restores the card immediately under every response ordering.
-
-A confirmation request requires its own state transition. It should distinguish between the requested stage, the last confirmed stage, and the user's final decision.
-
-The isolated performance measurement did not cover confirmation acceptance, cancellation, or overlapping mutations during confirmation.
+Confirmation needs its own state that separates the requested stage, the last confirmed stage, and the user's decision.
 
 ## Reconcile server state without hiding failures
 
-The implementation invalidates the query after each mutation settles. This preserves a reconciliation path with the server, but it also means every card move still triggers a refetch.
+Every card move still triggers a refetch of the list. On larger pipelines that cost remains, even though the interface responds immediately.
 
-For larger pipelines, the cost of fetching the list remains relevant even when the interface responds immediately.
+Updating the cache from the mutation response would avoid the refetch, if the response contained enough data to update the affected records correctly.
 
-A possible optimization would be to update the cache from the mutation response rather than refetch the entire query. That requires the response to contain enough authoritative data to reconcile the affected records correctly.
+Invalidating a query in one tab does not update other tabs or clients. They need their own refetch or synchronization.
 
-Cross-tab synchronization is a separate concern. Invalidating a query in one browser tab does not automatically update another tab. Other clients need their own refetch or synchronization mechanism.
-
-There is also a user experience limitation in the recorded implementation: a rejected mutation restores the card to its original column without displaying a toast or another explicit error message.
-
-The user sees the correction but may not understand why the move failed. A complete interaction should communicate the failure and, where appropriate, explain whether the user can retry.
+There is also a gap in the interface: when a move is rejected, the card returns to its original column without a message. The user sees the correction but may not know why, or whether to try again.
 
 ## Measuring Kanban interaction latency
 
@@ -262,17 +234,13 @@ I measured the change in June 2026 in an isolated environment, counting frames b
 
 The original scenario assumed two sequential round trips to a Supabase instance in São Paulo.
 
-The optimistic update reduced the recorded visual feedback time to approximately one frame. It did not eliminate the network requests or establish a reduction in server processing time, database load, or total mutation latency.
-
-The result also does not establish equivalent performance for every browser, device, or board size.
-
-These are measurements of perceived responsiveness within the tested interaction, rather than end-to-end persistence performance.
+The test measured how fast the board responds, not how fast the change is saved. Other browsers, devices, or board sizes may give different results.
 
 ## Regression testing optimistic Kanban interactions
 
-A performance test can establish that a card moves immediately. It cannot establish that the board remains consistent when operations fail or complete out of order.
+A performance test can show that a card moves immediately, but not that the board stays correct when requests fail or finish out of order.
 
-For this implementation, the following scenarios would provide useful regression coverage:
+These are the tests I would still add:
 
 | Scenario                            | Expected behavior                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------- |
@@ -284,19 +252,7 @@ For this implementation, the following scenarios would provide useful regression
 | Consecutive moves of the same card  | An older failure does not overwrite a newer valid move                                 |
 | Refetch during a pending mutation   | The response does not incorrectly replace a pending optimistic change                  |
 
-The concurrent scenarios require controlled response ordering to make race conditions reproducible. Testing only the final cache state can miss temporary visual inconsistencies during the interaction.
-
-These scenarios describe the additional coverage I would want. They are not a report of tests completed as part of the original measurement.
-
-## The trade-off between responsiveness and consistency
-
-Optimistic updates reduced LawFlow's measured Kanban feedback from approximately 350–700 ms to less than 16 ms without changing the server's persistence responsibilities.
-
-The implementation demonstrates how to remove network latency from a drag-and-drop interaction using TanStack Query's cache and mutation lifecycle.
-
-Its whole-list rollback remains suitable only when the interaction and mutation ordering make that recovery strategy safe. Boards that allow overlapping changes need explicit rules for preserving pending updates, handling confirmation, and reconciling with the server.
-
-Optimistic updates make the interface responsive by displaying an anticipated state. The reliability of that interaction depends on how the application handles the difference between anticipated and confirmed state.
+The concurrent cases need controlled response ordering to be reproducible. Checking only the final cache state can miss a temporary wrong position.
 
 ## References
 

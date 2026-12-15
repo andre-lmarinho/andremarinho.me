@@ -15,19 +15,17 @@ I built this collection around a simple rule: each review should use evidence th
 
 The repository now contains three independent skills: `technical-seo`, `search-content-review`, and `web-accessibility`. Each can be installed on its own through the Skills CLI, or used through the collection plugin.
 
-## My role
+I created and maintain the collection: the workflows, their references, the validation scripts, and the releases.
 
-I created and maintain the collection. I defined each skill's scope, wrote its workflows and reference files, checked the supporting sources, and implemented the Python validation and packaging scripts. I also set up plugin manifests, installation documentation and GitHub Actions for checks and releases.
+## Key features
 
-## Scope
+- **`technical-seo`:** Follows public pages from source to HTTP response and rendered output
+- **`search-content-review`:** Checks whether a passage is useful, supported, and accurate on its own
+- **`web-accessibility`:** Reviews complete interactions against the applicable WCAG criteria
+- **Independent installs:** Add one skill through the Skills CLI, or all of them through the plugin
+- **References included:** Extra detail for the parts of a review that need it
 
-The skills turn those principles into distinct workflows:
-
-- `technical-seo` follows public pages from source to HTTP response and rendered output, including crawling controls, metadata, social images and optional Markdown discovery.
-- `search-content-review` checks whether a passage contributes useful information, supports its claims and remains accurate when read outside its surrounding page.
-- `web-accessibility` reviews complete interactions using applicable WCAG criteria, browser behavior and assistive technology when available.
-
-Each skill includes references for the parts of a review that need more detail. Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
+Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
 
 ## Decisions
 
@@ -35,7 +33,7 @@ Each skill includes references for the parts of a review that need more detail. 
 
 The main `SKILL.md` contains the decisions that apply throughout a review. Conditional details live beside it. For example, technical SEO has separate references for media and agent discovery; accessibility has checks grouped by the affected interface.
 
-This lets each skill work alone, without making a review depend on the other skills or copying every supporting checklist into the main workflow. The [repository conventions](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/AGENTS.md) define that boundary.
+Each skill can then work alone, without copying every checklist into its main workflow. The [repository conventions](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/AGENTS.md) define that boundary.
 
 ### Preserve the authority and scope of each source
 
@@ -45,14 +43,14 @@ The [technical SEO reference](https://github.com/andre-lmarinho/skills/blob/f823
 
 ### Test distribution separately from review quality
 
-The validation workflow checks skill metadata and plugin manifests. Three [Python tests](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/scripts/test_package.py) check archive contents, synchronized versions and rejection of mismatched manifests or symlinks. These checks can catch a broken package; they cannot establish that an agent will make the right recommendation.
+The validation workflow checks skill metadata and plugin manifests. Three [Python tests](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/scripts/test_package.py) check archive contents, synchronized versions, and rejection of mismatched manifests or symlinks. They can catch a broken package, but not a bad recommendation from an agent.
 
-For changes to a skill's decisions, the contribution instructions require an independent agent to exercise a realistic task in a temporary workspace. Those evaluations are a review procedure; the repository does not contain a repeatable behavioral test suite.
+When a skill's decisions change, the contribution instructions require an independent agent to try a realistic task in a temporary workspace. The repository has no repeatable test suite for agent behavior.
 
 ### Automate releases from one source tree
 
 The release workflow validates the repository, synchronizes the portable and Claude-compatible manifest versions, builds the ZIP, and pushes the release commit and tag atomically. It checks whether `main` changed during preparation and stops if the release would use an outdated base.
 
-The [workflow](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/.github/workflows/release.yml) publishes GitHub releases. Official directory submissions still depend on their separate account and review processes. I kept those boundaries explicit in the [release documentation](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/docs/releasing.md).
+The [workflow](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/.github/workflows/release.yml) publishes GitHub releases. Official directories have their own accounts and review processes, which the [release documentation](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/docs/releasing.md) keeps separate.
 
-The implementation and its limits are covered in [the technical note on skill design and validation](/posts/engineering-skills-evidence-and-checks).
+I wrote more about this in [the technical note on skill design and validation](/posts/engineering-skills-evidence-and-checks).

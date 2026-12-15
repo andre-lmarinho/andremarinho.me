@@ -18,29 +18,37 @@ import demo from "./demo.webp";
   priority
 />
 
-_Anonymized reconstruction: the agent conversation stays in view while the developer checks the running app._
+_The recreated workspace keeps the agent conversation in view while the developer checks the running app._
 
 ## Context
 
-The client needed a browser workspace where a developer could ask an agent to change a project, inspect the files it touched, and run the result. The editor, terminal, and preview had to stay in sync; otherwise, a panel could show code that was no longer running.
+An agent can write code faster than a developer can check it. The client wanted a browser workspace where the developer stays in control: ask the agent for a change, see which files it touched, run the result, and step back if it went wrong.
 
-## My role
+That only works if every panel tells the same story. If the editor, terminal, and preview drift apart, a panel can show code that is no longer running, and the developer stops trusting the tool.
 
-I built the three-panel workspace and worked on the sandbox infrastructure that connected the agent, project files, and running processes. On the three-person team, I chose the architecture and stack and reviewed pull requests.
+I built the workspace interface: the agent conversation, file tree, editor, terminal, and preview. I also chose the architecture and stack, reviewed pull requests, and contributed to the sandbox infrastructure.
 
-## Scope
+## Key features
 
-The team delivered:
+- **Agent conversation:** Plans changes and applies them to the project's files
+- **File tree and editor:** Navigable files with syntax highlighting
+- **Browser terminal:** A real shell running inside the project
+- **Live activity:** Agent, file, and process events streamed as they happen
+- **Code and Preview:** Switch between the source and the running app, with hot reload
+- **Checkpoints:** A Git checkpoint for every agent step
+- **Run and deploy:** Controls for both from the workspace
 
-- an agent conversation that planned and applied file changes;
-- a navigable file tree and syntax-highlighted editor;
-- a browser terminal backed by a real PTY;
-- streamed agent, file, and process events;
-- a Code/Preview workflow with hot reload;
-- Git checkpoints for agent steps;
-- controls for running and deploying the project.
+## Decisions
 
-Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker. Project data, sessions, tool calls, and checkpoints were persisted, while WebSockets carried terminal output, file events, and agent updates.
+### Keep the development loop in one frame
+
+Conversation, files, code, process output, and preview share one workspace, so the developer can follow a change from request to running app without switching pages.
+
+### Treat live output as product state
+
+Terminal output, file events, and agent updates reached the workspace over WebSockets as they happened, while project data, sessions, tool calls, and checkpoints were persisted.
+
+Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker.
 
 <ArticleFigure
   label="FIG. 01"
@@ -82,16 +90,6 @@ Each project ran in an isolated, temporary environment. A Go sandbox manager orc
 
 </ArticleFigure>
 
-## Decisions
-
-### Keep the development loop in one frame
-
-Conversation, files, code, process output, and preview belonged in the same workspace because each explains the state of the others. Moving them into separate pages would make the user reconstruct that state mentally.
-
-### Treat live output as product state
-
-The interface had to keep file events, terminal output, and agent progress in sync so that a stale panel would not contradict another.
-
 ### Make reversibility visible
 
 Each agent step became a Git checkpoint the developer could inspect or return to from the interface.
@@ -125,10 +123,6 @@ Each agent step became a Git checkpoint the developer could inspect or return to
 
 </ArticleFigure>
 
-The product also asked for confirmation before destructive commands.
+### Keep the blast radius small
 
-## Disclosure
-
-The client asked not to be named. "Anvil," its identity, sample project, data, and interface were created or altered for this portfolio reconstruction. The image shows an agent plan and changed files beside a TypeScript editor, development-server output, branch state, and Run and Deploy controls.
-
-The capabilities and my role describe the delivered engagement; the published visual does not reproduce the client's original product. No client repository or production metric is public.
+The product asked for confirmation before destructive commands. Each sandbox ran with quotas, timeouts, and an egress policy, and project secrets were encrypted and injected only into that project's sandbox.

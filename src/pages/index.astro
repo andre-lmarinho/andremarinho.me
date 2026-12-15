@@ -8,7 +8,7 @@ import { jobTitle, socials } from "@/lib/site";
 import PostList from "@/pages/posts/_components/PostList.astro";
 import ProjectList from "@/pages/projects/_components/ProjectList.astro";
 
-const FEATURED = ["anvil", "lawflow", "northstar", "turistar"];
+const FEATURED = ["lawflow", "turistar", "anvil", "northstar"];
 const FEATURED_TOOLS = ["devlinger", "skills", "create-mvp"];
 
 const [featuredProjects, featuredTools, latestPosts] = await Promise.all([
@@ -27,10 +27,9 @@ const posts = latestPosts.slice(0, 6);
 
     <p class="font-mono text-muted-foreground">{jobTitle}</p>
 
-    <p class="page-description mt-4 sm:max-w-lg">
-      I build web applications for clients and work on my own products and
-      open-source tools. My background in business operations shapes how I think
-      about what to build and why.
+    <p class="page-description mt-4 sm:max-w-sm">
+      I like building things that make people's lives easier, from the interface
+      to everything behind it.
     </p>
 
     <ul class="-mx-3 mt-4 flex flex-wrap items-center text-xs">
