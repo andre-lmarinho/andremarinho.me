@@ -1,141 +1,75 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/logo/favicon.svg">
+  <img src="public/logo/favicon-dark.svg" alt="André Marinho" width="56">
+</picture>
+
 # andremarinho.me
 
-[Live site](https://andremarinho.me)
+The source of [my site](https://andremarinho.me), where I publish project case studies, engineering notes and interface components.
 
-Personal site, blog and portfolio of André Marinho.
+I wrote it from scratch. A portfolio claiming I write software should be software I wrote.
 
-Built with Astro 7, TypeScript and Tailwind CSS 4. Astro content collections
-validate Markdown posts and project case studies. Pages use static output.
+[Projects](https://andremarinho.me/projects) · [Writing](https://andremarinho.me/posts) · [Components](https://andremarinho.me/components) · [About](https://andremarinho.me/about)
 
-Selected projects: [Turistar](https://turistar.me/),
-[LawFlow](https://www.lawflowhub.com/) and
-[create-mvp](https://www.npmjs.com/package/@andre.marinho/create-mvp).
+## Selected work
 
-## Getting started
+**[LawFlow](https://andremarinho.me/projects/lawflow)**<br>
+A CRM for law firms, in production with paying subscribers.
+
+**[Turistar](https://andremarinho.me/projects/turistar)**<br>
+An open-source trip planner with shared itineraries, maps and budgets.
+
+**[From login to dashboard in 760 ms](https://andremarinho.me/posts/removing-login-dashboard-waterfall)**<br>
+It used to take about 7.4 seconds, with most steps waiting for the one before.
+
+**[When versions and state disagree](https://andremarinho.me/posts/event-version-and-stale-snapshot)**<br>
+A snapshot had the right version number and the wrong itinerary. No transaction had failed.
+
+## How it works
+
+The site is static, built with Astro, TypeScript and Tailwind CSS. I write in MDX, and each post leaves the build in several forms:
+
+```text
+src/content/posts/hello-world.mdx
+├── /posts/hello-world                   web page
+├── /posts/hello-world/index.md          Markdown
+├── /posts/hello-world/opengraph-image   social card
+├── /rss.xml                             full text in the feed
+└── /llms-full.txt                       full text for language models
+```
+
+Figures and benchmarks are Astro components, so [the exporter](src/lib/markdown/export-mdx.ts) turns each one into plain Markdown. A component it can't translate fails the build.
+
+Pull requests run lint, type checks, tests, a production build and Lighthouse. The audited pages must score 100 for accessibility, best practices and SEO, and at least 95 for performance.
+
+## Run it locally
+
+You'll need Node.js 24 and pnpm 11.
 
 ```bash
 pnpm install
-pnpm dev    # dev server
-pnpm build  # generate the Vercel deployment artifact
-pnpm start  # static-only preview on :3100
+pnpm dev
 ```
 
-For static preview and Lighthouse, use trailing-slash routes, such as
-`/projects/turistar/`. Audits block analytics requests.
-
-`pnpm install` also sets up a pre-commit hook (husky) that runs `lint` and `typecheck`.
-
-## Checks
+The pre-commit hook runs the first two of these checks:
 
 ```bash
-pnpm typecheck
 pnpm lint
+pnpm typecheck
 pnpm test
-pnpm lighthouse
 ```
 
-Type checking uses TypeScript 7.1 beta and `@astrojs/ts-content-mapper` to check
-both TypeScript and Astro files. The project pins these versions while the
-integration remains experimental. `pnpm typecheck` runs `astro sync` before
-`tsc --noEmit --runExternalCode`.
+For the production build, run `pnpm build`, then `pnpm start`. The preview runs on port 3100 and needs trailing slashes, as in `/projects/turistar/`. `pnpm lighthouse` audits the same build.
 
-## Adding content
+TypeScript is pinned to a 7.1 development version because type checking `.astro` files with `tsc` is still experimental.
 
-Posts and projects are MDX files in `src/content/`, validated by the schemas in `src/content.config.ts`.
+## Find your way around
 
-Posts — `src/content/posts/*.mdx`:
-
-| Field         | Type                              | Required |
-| ------------- | --------------------------------- | -------- |
-| `title`       | string                            | yes      |
-| `description` | string                            | yes      |
-| `date`        | `YYYY-MM-DD` string or date       | no       |
-| `tags`        | string (`"a, b"`) or string array | no       |
-| `project`     | string (project slug)             | no       |
-
-Projects — `src/content/projects/<slug>/index.mdx`:
-
-| Field            | Type                                                      | Required |
-| ---------------- | --------------------------------------------------------- | -------- |
-| `title`          | string                                                    | yes      |
-| `summary`        | string (short description for project cards)              | yes      |
-| `seoDescription` | string (longer description for metadata and text exports) | yes      |
-| `category`       | `case-study` (default) or `developer-tool`                 | no       |
-| `date`           | `YYYY-MM-DD` string or date                               | no       |
-| `tags`           | string (`"a, b"`) or string array                         | no       |
-| `link`           | string                                                    | no       |
-| `alt`            | string                                                    | yes      |
-
-Keep each project's Markdown and cover together. Name the image `cover.webp`:
-
-```text
-src/content/projects/example/
-  index.mdx
-  cover.webp
-```
-
-The folder name is the project slug. Describe the cover in `index.mdx`:
-
-```yaml
-alt: A description of the project cover
-```
-
-Every project needs a 16:9 cover with an `alt` value. The site uses the cover
-for case study cards and social previews. Run `node scripts/project-covers.mjs`
-from the repository root to regenerate the illustrated covers.
-
-For responsive project screenshots, keep the source next to `index.mdx` and
-use the shared image component:
-
-```mdx
-import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
-import demo from "./demo.webp";
-
-<ResponsiveImage
-  src={demo}
-  alt="A description of the screen"
-  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
-/>
-
-_What this screen shows._
-```
-
-Tags accept either a comma-separated string (`"postgres, supabase"`) or an array.
-
-The slug array in `src/pages/index.astro` sets the home project order.
-The home page omits missing projects. Posts and projects are published even
-without a date.
-
-### Components
-
-Add `src/content/components/<slug>/index.mdx` with `title` and `description`
-in its frontmatter. Build the demo as an Astro component in the same folder,
-styled with Tailwind and the site's color tokens rather than shared classes.
-Render it inside `ComponentPreview`, whose `source` names the folder for the
-"View source" link and the Markdown export. Show the interesting parts as
-short code excerpts in the MDX. The gallery and sitemap pick up the entry
-automatically.
-
-### Article elements
-
-Use Markdown for prose and the `Article*` components in `src/components/content/`
-for benchmarks, decisions, comparisons, figures, and sources. Astro renders
-them at build time without client JavaScript. If you add an article component,
-give it a plain Markdown representation in `src/lib/markdown/export-mdx.ts`
-for the `.md` exports, RSS, and `llms-full.txt`.
-
-## Structure
-
-- `src/components/` — content, motion, seo and ui components
-- `src/layouts/` — page shells and layout components
-- `src/lib/` — site config and content helpers
-- `src/pages/` — routes: index, about, posts, projects, 404, `sitemap.xml`
-- `src/scripts/` — client-side browser script
-- `src/styles/` — `global.css` and fonts
-
-## AI and SEO extras
-
-- `/rss.xml` — full-content feed for RSS readers
-- `/llms.txt` and `/llms-full.txt` — generated Markdown for AI crawlers (`src/pages/llms.txt.ts`)
-- Satori and Sharp render a page-specific `/opengraph-image` route for each page
-- `vercel.json` routes serve raw Markdown for posts and projects with canonical `Link` headers
+| Path | What's there |
+| --- | --- |
+| [`src/content`](src/content) | Posts, projects and components, with a [guide to adding them](src/content/README.md) |
+| [`src/pages`](src/pages) | Routes, feeds and Markdown endpoints |
+| [`src/components`](src/components) | Shared interface, article and SEO components |
+| [`src/lib`](src/lib) | Site configuration, content loading and the Markdown exporter |
+| [`src/styles`](src/styles) | Design tokens and [styling conventions](src/styles/README.md) |
+| [`AGENTS.md`](AGENTS.md) | Working rules for coding agents |

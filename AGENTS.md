@@ -36,7 +36,7 @@ Personal website, blog and portfolio of André Marinho.
 - Preserve responsive layouts, both color schemes, keyboard accessibility
   and reduced-motion behavior.
 - Read [styling conventions](src/styles/README.md) before changing UI or styles.
-- Follow [content conventions](README.md#adding-content) when editing MDX.
+- Follow [content conventions](src/content/README.md) when editing MDX.
 - Keep routes, metadata, content exports and internal links consistent.
 - Keep secrets out of source code, browser bundles and logs.
 
