@@ -10,6 +10,7 @@ node_modules/
 coverage/
 .lighthouseci/
 .impeccable/
+.claude/
 
 # Environment & secrets
 .env*.local
