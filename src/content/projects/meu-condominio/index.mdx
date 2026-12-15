@@ -11,19 +11,20 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 ## Context
 
-I built Meu condomínio for a client to track income, expenses, and monthly fees. It keeps a financial history so a manager can explain a correction even if someone else entered it.
+A condominium's finances belong to everyone who pays the fees, so a manager has to be able to explain any number, including one someone else entered or corrected. I built Meu Condomínio for a client to track income, expenses, and monthly fees with that history intact.
 
-The app is in beta with more than 20 users. We are testing what information residents can access, how easily they can find it, and which features they need. What we learn will guide what we build next.
+The app is in beta with more than 20 users. We are testing what information residents can access, how easily they find it, and which features they need, and that decides what we build next.
 
-## My role
+I build and maintain the product, from the financial model and interface to authentication, tests, and deployment.
 
-I built the current product foundation, including the financial model, application and public site, authentication, tenant isolation, tests, and deployment pipeline. I also implemented mobile installation support and the navigation improvement described below.
+## Key features
 
-## Scope
-
-The application tracks income, expenses, opening balances, and monthly fees by unit. Users can filter movements, record partial payments where allowed, and review the history of a correction or cancellation. Onboarding covers the initial condominium setup.
-
-The monorepo separates the authenticated Next.js application from the public site. Domain services, a typed tRPC API, shared UI, and Supabase clients live in separate packages. PostgreSQL holds the financial records and Supabase Auth handles sign-in.
+- **Income and expenses:** Tracked from the opening balance, with filters
+- **Monthly fees:** Tracked by unit
+- **Partial payments:** Recorded where allowed
+- **Correction history:** Every correction or cancellation keeps the earlier record
+- **Guided setup:** Onboarding for a new condominium
+- **Mobile install:** Can be installed from the phone's browser
 
 ## Decisions
 
@@ -76,6 +77,4 @@ Users only see condominiums where they are members. Row Level Security and compo
 
 I prefetched the main routes, ran their queries in parallel, and removed a repeated membership query from authenticated tRPC calls. I also waited for classifications before displaying the setup checklist, so it did not flash with incomplete data.
 
-In a desktop browser comparison, the time until the settings form became usable fell by **94%** on a return visit in the same session. The measurement ended when the fields and button were enabled. The browser's HTTP cache was left intact.
-
-The app supports installation from mobile browsers. Installation and layout on physical devices, recovery targets, restore drills, and billing under concurrent use remain open. The cover illustrates the financial model.
+In a desktop browser comparison with the previous production build, the settings form became usable in 617 ms instead of 1,845 ms on the first visit in a session, and in 33 ms instead of 544 ms on a return visit. The measurement ended when the fields and button were enabled, with the browser's HTTP cache left intact.

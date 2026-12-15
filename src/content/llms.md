@@ -4,7 +4,7 @@ His professional background includes financial planning, logistics dashboards, a
 
 He is a native Portuguese speaker and fluent in English.
 
-Project case studies document his role, scope, technical decisions, and supporting evidence, with links to public source code and technical notes where available. Client identities may be anonymized and visuals reconstructed, as explained in each case study's Disclosure section. Individual contributions are distinguished from team deliveries. Reported measurements include their original context and limitations.
+Project case studies document his role, key features, technical decisions, and supporting evidence, with links to public source code and technical notes where available. Some screenshots are recreations of the delivered interface, as noted in their captions. Individual contributions are distinguished from team deliveries. Reported measurements include their original context and limitations.
 
 ## Profile
 
