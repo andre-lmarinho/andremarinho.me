@@ -1,10 +1,9 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 import article from "@/components/content/__tests__/article.mdx?raw";
-import carousel from "@/content/components/feature-carousel/demo.html?raw";
 import demo from "@/content/projects/turistar/demo.webp";
 import turistar from "@/content/projects/turistar/index.mdx?raw";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, sourceUrl } from "@/lib/site";
 import { exportMdx } from "../export-mdx";
 
 it("preserves the Turistar case evidence in plain Markdown", async () => {
@@ -52,15 +51,19 @@ it("resolves an image import from a post using the same exporter", async () => {
   expect(markdown).toBe(`![Rome itinerary](${new URL(demo.src, siteUrl)})`);
 });
 
-it("exports the same standalone HTML used in a component preview", async () => {
+it("links a component preview to its source", async () => {
   const markdown = await exportMdx({
-    body: `import code from "./demo.html?raw";
+    body: `import FeatureCarousel from "./FeatureCarousel.astro";
 
-<ComponentPreview title="Feature Carousel" code={code} />
+<ComponentPreview title="Feature Carousel" source="src/content/components/feature-carousel">
+  <FeatureCarousel />
+</ComponentPreview>
 
 ## Features`,
     filePath: "src/content/components/feature-carousel/index.mdx",
   });
 
-  expect(markdown).toBe(`\`\`\`html\n${carousel}\n\`\`\`\n\n## Features`);
+  expect(markdown).toBe(
+    `[Feature Carousel source](${sourceUrl("src/content/components/feature-carousel")})\n\n## Features`,
+  );
 });

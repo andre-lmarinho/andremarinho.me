@@ -109,9 +109,11 @@ without a date.
 ### Components
 
 Add `src/content/components/<slug>/index.mdx` with `title` and `description`
-in its frontmatter. Keep the standalone example in `demo.html` next to it.
-Import the HTML with `?raw` and pass it to `ComponentPreview` for the preview,
-copy button, and Markdown export. The gallery and sitemap pick up the entry
+in its frontmatter. Build the demo as an Astro component in the same folder,
+styled with Tailwind and the site's color tokens rather than shared classes.
+Render it inside `ComponentPreview`, whose `source` names the folder for the
+"View source" link and the Markdown export. Show the interesting parts as
+short code excerpts in the MDX. The gallery and sitemap pick up the entry
 automatically.
 
 ### Article elements

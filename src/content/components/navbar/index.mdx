@@ -2,18 +2,17 @@
 title: Navbar
 description: Icon navigation with animated icons and a sliding active indicator.
 date: 2026-12-11
-tags:
-  - navigation
-  - html
-  - css
+tags: Navigation, Tailwind, TypeScript
 ---
 
 import ComponentPreview from "@/components/content/ComponentPreview.astro";
-import code from "./demo.html?raw";
+import Navbar from "./Navbar.astro";
 
 Hover or focus an icon to see its name.
 
-<ComponentPreview title="Navbar" code={code} />
+<ComponentPreview title="Navbar" source="src/content/components/navbar">
+  <Navbar />
+</ComponentPreview>
 
 ## Features
 
@@ -29,14 +28,34 @@ Hover or focus an icon to see its name.
 
 ## How it works
 
-- The links share a single `--active` custom property, and the indicator moves with `translate`.
-- Each icon is a set of SVG paths. A `requestAnimationFrame` loop moves them between the rest state and the active state.
+The indicator is one element behind the links. The script only writes the
+index of the active link, and CSS turns it into a position:
 
-## How to use
+```html
+<span
+  class="absolute top-1 left-1 size-12 translate-y-[calc(var(--active,0)*3rem)]
+         transition-[translate] duration-420 motion-reduce:transition-none"
+></span>
+```
 
-- Save the demo as an HTML file. It runs on its own.
-- Or take the markup, the styles, and the script into an existing page.
-- The demo has no dependencies and no build step.
+Each icon is an SVG whose moving shapes carry a `data-part`. A
+`requestAnimationFrame` loop samples keyframes for each part and writes the
+result back as SVG attributes:
+
+```ts
+// [time, value, easing into this frame]; time runs from 0 to 1.
+const lift = sampleKeyframes(t, [
+  [0, 0],
+  [0.09, 0.35],
+  [0.23, -0.65, "out"],
+  [0.36, 0.12],
+  [0.49, 0],
+]);
+paint("shell", { transform: translate(0, lift) });
+```
+
+Keyframes in code, rather than CSS animations, let one value drive a path:
+the door of the house icon is a `d` attribute rebuilt every frame.
 
 ## Accessibility
 
