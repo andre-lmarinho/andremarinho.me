@@ -147,7 +147,7 @@ The append and the snapshot update ran in the same PostgreSQL transaction, so th
 | Version consistency   | Associate the snapshot with the expected event-stream position |
 | State consistency     | Ensure the snapshot reflects the events through that position  |
 
-The transaction covered the first guarantee, not the third. PostgreSQL did exactly what it was told.
+The transaction covered the first guarantee, not the third.
 
 ## Build the next snapshot on the server
 

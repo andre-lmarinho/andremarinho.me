@@ -196,7 +196,7 @@ The right choice depends on whether concurrent changes touch different cards, th
 
 A stage change can also need confirmation. The interface has already shown the move, but the server is waiting for the user to decide.
 
-In the implementation I inspected, the confirmation branch reads the cache after the optimistic update and writes that same value back before opening the dialog. That does not restore the snapshot taken in `onMutate`.
+In LawFlow, the confirmation branch reads the cache after the optimistic update and writes that same value back before opening the dialog. That does not restore the snapshot taken in `onMutate`.
 
 The refetch may correct the board afterward, but canceling the dialog does not guarantee that the card goes back immediately.
 

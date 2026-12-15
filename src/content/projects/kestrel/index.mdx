@@ -46,7 +46,7 @@ Each tool displayed its policy, Auto, Ask, or Off, so users could see what was a
 
 ### Render tool calls as first-class objects
 
-A prose response is not enough when an agent can affect another system. Arguments, results, status, account, and approval state were represented explicitly so the user could audit the path from request to side effect.
+Each tool call appeared in the conversation with its arguments, result, status, account, and approval state, so users could check exactly what the agent had done in another system.
 
 ### Prefer a draft to an irreversible action
 
@@ -56,7 +56,7 @@ When the agent could either prepare something or do it, it prepared it. A reply 
 
 The product gave the agent a defined set of tools instead of a Microsoft Graph token. That kept account access and scopes behind a boundary the permission interface could describe.
 
-The Next.js application called a tRPC API. Separate Node.js MCP services connected to Microsoft Graph through OAuth2 with PKCE, incremental synchronization, and webhooks. The agent received defined tools rather than a Microsoft Graph token; refresh tokens were encrypted, and access scopes were limited by account.
+The Next.js application called a tRPC API. Separate Node.js MCP services connected to Microsoft Graph through OAuth2 with PKCE, incremental synchronization, and webhooks. Refresh tokens were encrypted, and access scopes were limited by account.
 
 <ArticleFigure
   label="FIG. 01"

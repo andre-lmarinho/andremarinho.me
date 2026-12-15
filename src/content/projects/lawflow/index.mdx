@@ -43,7 +43,7 @@ I was the sole developer of the version now in production, from the architecture
 
 ## Performance and testing
 
-For the pipeline, I moved the card immediately in the local cache, then reconciled with the server, using a snapshot, rollback, and refetch to recover from failures. In an isolated test with two sequential round trips to Supabase in São Paulo, this removed roughly 350–700 milliseconds of waiting before visible feedback. The card moved within one frame while the server processed the change.
+In the pipeline, I update the local cache first, so a card moves before the server responds. If the change fails, a snapshot and a refetch restore the board. In an isolated test with two sequential round trips to Supabase in São Paulo, the card moved within one frame, which removed roughly 350–700 milliseconds of waiting before visible feedback.
 
 <ArticleBenchmark
   label="Benchmark / LawFlow · pipeline"
@@ -75,7 +75,7 @@ The client planned four plans, each billed monthly, quarterly, or annually. When
 
 ### Keep tenant boundaries explicit
 
-Every domain record carries a `workspace_id`. A protected tRPC procedure resolves the caller and workspace, a service owns the business rule, and a repository performs an explicitly scoped query with explicit column selection. The backend enforces isolation on each query.
+Every domain record carries a `workspace_id`. A protected tRPC procedure resolves the caller and workspace, a service applies the business rule, and a repository runs a query limited to that workspace and to the columns it needs.
 
 <ArticleFigure
   label="FIG. 01"
@@ -121,7 +121,7 @@ Every domain record carries a `workspace_id`. A protected tRPC procedure resolve
 
 ### Aggregate revenue in the database
 
-The first dashboard implementation transported accepted proposals to Node and aggregated them in JavaScript. I promoted the acceptance date from JSON to a queryable column and moved revenue aggregation into Postgres, so the cost no longer grows by shipping the full proposal history across the network. At around 1,000 proposals, the payload fell from 1–3 MB to under 1 KB.
+The first dashboard sent every accepted proposal to Node and added up the revenue in JavaScript. I moved the acceptance date from JSON to its own column and the calculation to Postgres, so the proposal history no longer crosses the network. At around 1,000 proposals, the payload fell from 1–3 MB to under 1 KB.
 
 ### Handle billing retries safely
 
@@ -129,8 +129,8 @@ Billing webhook events are authenticated, persisted before processing, and handl
 
 ### Persist notification candidates in one batch
 
-Reminder calculations return candidate rows, which the repository inserts in one batch while ignoring existing deduplication keys. A redundant partial-index predicate initially prevented the conflict target from matching. The [upsert article](/posts/partial-index-supabase-upsert) explains the index change and why conflicts preserve the existing notification.
+Reminder calculations return candidate notifications, and one batch insert skips those that already exist. At first Postgres rejected the insert because the unique index was partial. The [upsert article](/posts/partial-index-supabase-upsert) explains the index change and why existing notifications are left alone.
 
 ### Page through notification history by position
 
-Read notifications use a timestamp-and-ID cursor with a stable descending order. The [pagination article](/posts/postgres-cursor-timestamp-and-id) covers timestamp ties, the extra row used to detect another page and the limits of the available indexes.
+Loading older read notifications continues from the timestamp and ID of the last one shown. The [pagination article](/posts/postgres-cursor-timestamp-and-id) covers timestamp ties, the extra row used to detect another page, and the limits of the available indexes.

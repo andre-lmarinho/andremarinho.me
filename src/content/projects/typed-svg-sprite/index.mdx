@@ -24,9 +24,9 @@ _The showcase renders the generated icons and lets developers check their appear
 
 ## Context
 
-An SVG sprite needs an agreement between the IDs in the asset and the names accepted by the component. Maintaining those lists separately leaves room for a valid TypeScript call to reference a symbol that does not exist.
+The IDs in an SVG sprite have to match the names the component accepts. When the two lists are maintained separately, a valid TypeScript call can point to a symbol that does not exist.
 
-I built typed-svg-sprite as an open-source reference implementation of that agreement, with a React and Vite showcase. The repository can be copied and adapted; it is not a published npm package. The approach was inspired by [calcom/cal.diy](https://github.com/calcom/cal.diy), and I wrote this implementation independently.
+I built typed-svg-sprite as an open-source reference implementation that generates both from one list, with a React and Vite showcase. The repository can be copied and adapted; it is not a published npm package. The approach was inspired by [calcom/cal.diy](https://github.com/calcom/cal.diy), and I wrote this implementation independently.
 
 I built the Node.js generator, React component, showcase, and tests, along with the benchmarks described below.
 
@@ -45,11 +45,11 @@ The [live showcase](https://andre-lmarinho.github.io/typed-svg-sprite/) renders 
 
 ### Validate inputs before replacing generated files
 
-The [generator](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/scripts/build-icons.mjs) reads `icon-list.ts` as text. It accepts a deliberately limited array of string literals, strips comments, and rejects malformed IDs, duplicates, and an empty selection. It does not execute the file or support arbitrary TypeScript expressions.
+The [generator](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/scripts/build-icons.mjs) reads `icon-list.ts` as text, without executing it. It strips comments, accepts only an array of string literals, and rejects malformed IDs, duplicates, and an empty selection.
 
-The next step reads every selected SVG from `lucide-static` and checks for a complete `<svg>` wrapper with a nonempty body. This is a check of the expected package input, not a general SVG parser or sanitizer. Only after all inputs pass does the generator write `sprite.svg` and `icon-names.ts`. A missing icon therefore leaves the previous artifacts intact. The two writes are not a filesystem transaction: an I/O failure during output can still leave an incomplete pair.
+It then checks that every selected SVG from `lucide-static` has a complete `<svg>` wrapper with a nonempty body. That checks the expected package files; it is not a general SVG parser or sanitizer. The generator writes `sprite.svg` and `icon-names.ts` only when all inputs pass, so a missing icon leaves the previous files intact. The two files are written separately, so an I/O failure can still leave an incomplete pair.
 
-Sorting the validated icons before rendering gives both outputs the same order. Reordering the input list does not create an unrelated generated diff.
+The icons are sorted before rendering, so reordering the list does not change the generated files.
 
 ### Derive runtime names and types from the same output
 
@@ -59,7 +59,7 @@ The generator emits an `iconNames` array with `as const` and derives its type di
 export type IconName = (typeof iconNames)[number];
 ```
 
-The same validated icon records supply the sprite's symbol IDs. The component accepts `name: IconName`, so TypeScript checks a caller against the names generated for that asset. Untyped input still needs validation by its caller.
+The sprite's symbol IDs come from the same icons. The component accepts `name: IconName`, so TypeScript checks each call against the generated names. Untyped input still needs its own validation.
 
 The [generator tests](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/scripts/build-icons.test.mjs) compare the checked-in symbol IDs and generated names with the source list, test failed generation without overwriting previous output, and compare fresh generation with the committed artifacts. The [CI workflow](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/.github/workflows/ci.yml) also rebuilds and checks for changes in those files.
 
@@ -67,7 +67,7 @@ The [generator tests](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88
 
 At runtime, [the component](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/src/icon/Icon.tsx) renders an `<svg>` containing a `<use>` reference. `lucide-static` supplies artwork during generation; React remains a runtime dependency.
 
-The sprite is a separate cacheable asset. Its transfer cost depends on the selected icons, hosting headers and the browser's cache. A large sprite also makes the browser fetch symbols the current page may never display. The current filename is not content hashed; a deployment needs a versioned URL before giving the asset a long immutable cache policy.
+The sprite is a separate file that the browser can cache, but a large one also includes icons the current page may never show. Its file name has no content hash, so a deployment needs a versioned URL before caching it for a long time.
 
 The asset URL uses Vite's `BASE_URL` to support the GitHub Pages subdirectory: `/icons/sprite.svg` would address the domain root, while this app is served below `/typed-svg-sprite/`.
 
@@ -75,7 +75,7 @@ The asset URL uses Vite's `BASE_URL` to support the GitHub Pages subdirectory: `
 
 An unlabeled icon defaults to `aria-hidden`, `focusable="false"`, and a presentation role. Providing `aria-label` or `aria-labelledby` exposes it as an image. For an icon inside a button, the button still needs its own understandable action name.
 
-The [component tests](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/src/icon/Icon.test.tsx) cover those semantics, explicit overrides, and the generated asset path. They do not establish behavior across screen readers.
+The [component tests](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/src/icon/Icon.test.tsx) cover those semantics, explicit overrides, and the generated asset path. They do not test screen readers.
 
 ## Measured tradeoffs
 
@@ -94,6 +94,6 @@ A second benchmark tested the icon components from Cal.diy. The [benchmark artic
 
 ## Evidence and licensing
 
-The [public source](https://github.com/andre-lmarinho/typed-svg-sprite) includes the generator, component, showcase, and tests. Implementation links identify the original application revision; benchmark links identify the later measurement revision.
+The [public source](https://github.com/andre-lmarinho/typed-svg-sprite) includes the generator, component, showcase, and tests. Implementation links point to the original revision, and benchmark links to the later one used for the measurements.
 
 My code is MIT licensed. Lucide artwork retains its ISC and applicable Feather MIT notices in the [distributed third-party notice](https://github.com/andre-lmarinho/typed-svg-sprite/blob/88dab66d56c6b59de2f39753bc0316f39b596b50/public/THIRD_PARTY_NOTICES.txt).
