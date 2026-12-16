@@ -1,0 +1,545 @@
+---
+// The workspace as an optical bench, pulled apart along its axis. Each agent step
+// is a numbered plate, the sandbox is the glass chamber, and the app is whatever
+// the plate inside it projects. A new step sends the running one back along the
+// rail as a checkpoint; leaving the card brings that checkpoint back.
+//
+// Nothing here uses an SVG id, so any number of covers can share a page.
+type Point = { x: number; y: number };
+
+const ORIGIN = { x: 205, y: 288 };
+// Screen direction of the bench, and of the width of everything standing on it.
+const ALONG = { x: 0.93, y: 0.2 };
+const ACROSS = { x: 0.72, y: -0.3 };
+const round = (value: number) => Math.round(value * 10) / 10;
+const at = (along: number, across: number, up = 0): Point => ({
+  x: round(ORIGIN.x + along * ALONG.x + across * ACROSS.x),
+  y: round(ORIGIN.y + along * ALONG.y + across * ACROSS.y - up),
+});
+const shape = (...points: Point[]) =>
+  `M${points.map(({ x, y }) => `${x} ${y}`).join("L")}Z`;
+// A sheet facing down the bench, with its own origin at the top left.
+const facing = (along: number, up: number, across = 0) => {
+  const { x, y } = at(along, across, up);
+  return `matrix(${ACROSS.x} ${ACROSS.y} 0 1 ${x} ${y})`;
+};
+// The three sides of a block that face the viewer.
+const block = (
+  [from, to]: number[],
+  [near, far]: number[],
+  [low, high]: number[],
+) => ({
+  side: shape(
+    at(from, near, high),
+    at(to, near, high),
+    at(to, near, low),
+    at(from, near, low),
+  ),
+  end: shape(
+    at(to, near, high),
+    at(to, far, high),
+    at(to, far, low),
+    at(to, near, low),
+  ),
+  top: shape(
+    at(from, near, high),
+    at(from, far, high),
+    at(to, far, high),
+    at(to, near, high),
+  ),
+});
+const hatch = (along: number, [near, far]: number[], height: number) =>
+  Array.from({ length: Math.floor((far - near) / 8) }, (_, i) => {
+    const { x, y } = at(along, near + 5 + i * 8);
+    return `M${x} ${y}v${height}`;
+  }).join("");
+
+const BASE = 20;
+const WIDTH = [-12, 177];
+const bench = block([-190, 56], WIDTH, [-BASE, 0]);
+const stand = block([210, 242], [-8, 238], [-BASE, 0]);
+
+const CHAMBER = { from: -44, to: 44, near: -6, far: 171, height: 114 };
+const { from, to, near, far, height } = CHAMBER;
+const glass = block([from, to], [near, far], [0, height]);
+
+const PLATE = { w: 165, h: 100, depth: 7 };
+const RACK = -104;
+const LIFT = 130;
+// Every step rewrites part of the one before it.
+const plates = [
+  {
+    step: 1,
+    along: RACK - 48,
+    code: "M14 46h58M28 60h74M28 74h46M14 88h30",
+  },
+  {
+    step: 2,
+    along: 0,
+    code: "M46 20h52M14 46h58M28 60h74M112 60h28M28 74h92M14 88h30",
+  },
+  {
+    step: 3,
+    along: 0,
+    code: "M46 20h52M108 20h40M14 46h104M28 60h48M86 60h62M28 74h92M14 88h30M54 88h40",
+  },
+].map((plate) => ({
+  ...plate,
+  ...block(
+    [plate.along - PLATE.depth, plate.along],
+    [0, PLATE.w],
+    [0, PLATE.h],
+  ),
+}));
+
+// The app, before and after the step: [x, y, width, height] on the screen.
+const SCREEN = { along: 230, w: 230, h: 168, depth: 10 };
+const screen = block(
+  [SCREEN.along - SCREEN.depth, SCREEN.along],
+  [0, SCREEN.w],
+  [0, SCREEN.h],
+);
+const parts = [
+  { before: [16, 52, 198, 28], after: [16, 48, 198, 60], line: 46 },
+  { before: [16, 88, 198, 28], after: [16, 116, 95, 38], line: 60 },
+  { before: [16, 124, 198, 28], after: [119, 116, 95, 38], line: 74 },
+].map(({ before, after, line }, i) => {
+  const start = at(0, PLATE.w - 12, PLATE.h - line);
+  const reach = (y: number) =>
+    round(at(SCREEN.along - SCREEN.depth, 0, SCREEN.h - y).y - start.y);
+  return {
+    start,
+    style: [
+      `--x:${before[0]};--y:${before[1]};--w:${before[2]};--h:${before[3]}`,
+      `--to-x:${after[0] - before[0]};--to-y:${after[1] - before[1]}`,
+      `--to-w:${after[2] - before[2]};--to-h:${after[3] - before[3]}`,
+    ].join(";"),
+    ray: [
+      `--dx:${round(at(SCREEN.along - SCREEN.depth, 0).x - start.x)}`,
+      `--dy:${reach(before[1] + before[3] / 2)}`,
+      `--to-dy:${round(reach(after[1] + after[3] / 2 + i * 5) - reach(before[1] + before[3] / 2))}`,
+      `--start-x:${start.x};--start-y:${start.y}`,
+    ].join(";"),
+  };
+});
+
+// The light between the plate in the chamber and the back of the screen.
+const back = SCREEN.along - SCREEN.depth;
+const beam = shape(
+  at(0, PLATE.w, PLATE.h),
+  at(back, 0, SCREEN.h),
+  at(back, 0),
+  at(0, PLATE.w),
+);
+
+const floor = `matrix(${ALONG.x} ${ALONG.y} ${ACROSS.x} ${ACROSS.y} ${ORIGIN.x} ${ORIGIN.y + BASE})`;
+const shadow = (
+  [start, end]: number[],
+  [left, right]: number[],
+  reach: number,
+) =>
+  `M${start} ${left}L${end} ${left}l${reach} 26V${right + 26}H${start + reach}L${start} ${right}Z`;
+const shadows =
+  shadow([-190, 56], WIDTH, 34) + shadow([210, 242], [-8, 238], 46);
+---
+
+<div
+  class="bench aspect-video w-full"
+  aria-hidden="true"
+  style={`--rack-x:${round(RACK * ALONG.x)};--rack-y:${round(RACK * ALONG.y)};--up:${LIFT}`}
+>
+  <svg class="table" viewBox="0 0 640 360" aria-hidden="true">
+    <g transform={floor}>
+      <path
+        class="hole"
+        d={Array.from(
+          { length: 34 },
+          (_, i) => `M-560 ${i * 30 - 330}H840`,
+        ).join("")}
+      />
+    </g>
+  </svg>
+
+  <svg class="optics" viewBox="0 0 640 360" aria-hidden="true">
+    <path class="shade" transform={floor} d={shadows} />
+
+    <path class="top" d={bench.top} />
+    <path class="side" d={bench.side} />
+    <path class="side end" d={bench.end} />
+    <path class="hatch" d={hatch(56, WIDTH, BASE)} />
+    <path
+      class="rail"
+      d={[40, 125]
+        .map((across) => {
+          const a = at(-190, across);
+          const b = at(56, across);
+          return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+        })
+        .join("")}
+    />
+    {[
+      { along: -182, name: "Checkpoints" },
+      { along: -34, name: "Sandbox" },
+    ].map(({ along, name }) => {
+      const { x, y } = at(along, WIDTH[0], -15);
+      return (
+        <text
+          class="tag"
+          transform={`matrix(${ALONG.x} ${ALONG.y} 0 1 ${x} ${y})`}
+        >
+          {name}
+        </text>
+      );
+    })}
+    <path
+      class="rail"
+      d={[RACK - 48, RACK, 0]
+        .map((along) => {
+          const a = at(along + 3, -6);
+          const b = at(along + 3, PLATE.w + 6);
+          return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+        })
+        .join("")}
+    />
+
+    {plates.map(({ step, along, code, side, end, top }) => (
+      <Fragment>
+        {step === 2 && (
+          <path
+            class="pane"
+            d={
+              shape(
+                at(from, far),
+                at(to, far),
+                at(to, far, height),
+                at(from, far, height),
+              ) +
+              shape(
+                at(from, near),
+                at(from, far),
+                at(from, far, height),
+                at(from, near, height),
+              )
+            }
+          />
+        )}
+        <g class={`plate step-${step}`}>
+          <path class="edge" d={side + top} />
+          <path class="face" d={end} />
+          <g transform={facing(along, PLATE.h)}>
+            <text x="13" y="28">
+              {step}
+            </text>
+            <path class="code" d={code} />
+          </g>
+        </g>
+      </Fragment>
+    ))}
+
+    <path class="ray beam" d={beam} />
+    {parts.map(({ ray }) => <path class="ray" style={ray} d="M0 0H1" />)}
+
+    <path class="pane front" d={glass.side + glass.end} />
+    <path
+      class="glint"
+      d={[12, 22, 60]
+        .map((along) => {
+          const a = at(from + along, near, 18);
+          const b = at(from + along + 18, near, height - 14);
+          return `M${a.x} ${a.y}L${b.x} ${b.y}`;
+        })
+        .join("")}
+    />
+    <path class="frame" d={glass.top} />
+
+    <path class="top" d={stand.top} />
+    <path class="side" d={stand.side} />
+    <path class="side end" d={stand.end} />
+    <path class="hatch" d={hatch(242, [-8, 238], BASE)} />
+    <path class="edge" d={screen.side + screen.top} />
+    <path class="face" d={screen.end} />
+    <g transform={facing(SCREEN.along, SCREEN.h)}>
+      <text class="heading" x="16" y="34">Blog</text>
+      <path class="menu" d="M138 28h18M167 28h18M196 28h18" />
+      {parts.map(({ style }, i) => (
+        <g class:list={["part", i === 0 && "changed"]} style={style}>
+          <rect width="1" height="1" />
+          <path d="M10 11h56M10 19h34" />
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+/* Registrations are global to the page, hence the prefix. */
+@property --anvil-cut {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --anvil-mend {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --anvil-build {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.bench {
+  --ground: var(--color-background);
+  --ink: var(--color-foreground);
+  --line: color-mix(in oklab, var(--ink) 58%, var(--ground));
+  --floor: light-dark(
+    color-mix(in oklab, var(--ink) 6%, var(--ground)),
+    color-mix(in oklab, var(--ink) 4%, var(--ground))
+  );
+  --hole: light-dark(
+    color-mix(in oklab, var(--ink) 20%, var(--ground)),
+    color-mix(in oklab, var(--ground) 35%, #000)
+  );
+  --body: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 17%, var(--ground))
+  );
+  --card: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 27%, var(--ground))
+  );
+  --dim: light-dark(
+    color-mix(in oklab, var(--ink) 12%, var(--ground)),
+    color-mix(in oklab, var(--ink) 9%, var(--ground))
+  );
+  --shadow: light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 50%));
+  --in-out: cubic-bezier(0.65, 0, 0.2, 1);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --back: cubic-bezier(0.4, 0, 0.1, 1);
+
+  /* Leaving restores the checkpoint: the step lifts out and the last one returns. */
+  --on: 0;
+  --slide-timing: 360ms var(--back) 60ms;
+  --drop-timing: 300ms var(--back);
+  --cut-timing: 160ms var(--out) 340ms;
+  --mend-timing: 100ms var(--out);
+  --build-timing: 320ms var(--back);
+
+  position: relative;
+  overflow: hidden;
+  background: var(--floor);
+  pointer-events: none;
+}
+
+/* Entering: the running step goes to the rack, the new one drops into the
+   chamber, and only then do its rays reach the app and rearrange it. */
+:global(.content-row:is(:hover, :focus-visible, [data-in-view])) .bench {
+  --on: 1;
+  --slide-timing: 400ms var(--in-out);
+  --drop-timing: 440ms var(--in-out) 220ms;
+  --cut-timing: 120ms var(--out);
+  --mend-timing: 260ms var(--in-out) 640ms;
+  --build-timing: 480ms var(--in-out) 840ms;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.table {
+  mask-image: linear-gradient(rgb(0 0 0 / 35%), #000 70%);
+}
+/* Round caps on dashes of no length: each row of holes is a single line. */
+.hole {
+  stroke: var(--hole);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 0 30;
+}
+.shade {
+  fill: var(--shadow);
+}
+
+.optics {
+  stroke-linejoin: round;
+}
+.top,
+.side {
+  fill: var(--body);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.end {
+  fill: var(--dim);
+}
+.hatch {
+  stroke: var(--ink);
+  opacity: 0.45;
+}
+.rail {
+  stroke: var(--line);
+}
+
+text {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.tag {
+  font-size: 14.5px;
+}
+.edge {
+  fill: var(--dim);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+.face {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.code {
+  stroke: var(--line);
+  stroke-width: 6;
+}
+.step-2 {
+  transform: translate(
+    calc(var(--on) * var(--rack-x) * 1px),
+    calc(var(--on) * var(--rack-y) * 1px)
+  );
+  transition: transform var(--slide-timing);
+}
+.step-3 {
+  --line: var(--ground);
+  transform: translateY(calc((var(--on) - 1) * var(--up) * 1px));
+  transition: transform var(--drop-timing);
+
+  .face {
+    fill: var(--ink);
+  }
+  .edge {
+    fill: color-mix(in oklab, var(--ink) 70%, var(--ground));
+  }
+  text {
+    fill: var(--ground);
+  }
+}
+
+.pane {
+  fill: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 4%));
+  stroke: var(--line);
+}
+.front {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.glint {
+  stroke: var(--line);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+.frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+
+/* Reach is cut, then mended: the rays break off and run again while time moves
+   in one direction. They follow the parts of the app they end on. */
+.ray {
+  --anvil-cut: var(--on);
+  --anvil-mend: var(--on);
+  --anvil-build: var(--on);
+  --reach: calc(1 - var(--anvil-cut) + var(--anvil-mend));
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  transform: matrix(
+    calc(var(--dx) * var(--reach)),
+    calc((var(--dy) + var(--to-dy) * var(--down)) * var(--reach)),
+    0,
+    1,
+    var(--start-x),
+    var(--start-y)
+  );
+  transition:
+    --anvil-cut var(--cut-timing),
+    --anvil-mend var(--mend-timing),
+    --anvil-build var(--build-timing);
+}
+
+.beam {
+  fill: light-dark(rgb(255 255 255 / 50%), rgb(255 255 255 / 11%));
+  stroke: none;
+  opacity: var(--reach);
+  transform: none;
+}
+
+/* The app makes room sideways before anything moves up or down, so its parts
+   never run over each other. */
+.ray,
+.part {
+  --aside: min(1, var(--anvil-build) * 1.8);
+  --down: max(0, var(--anvil-build) * 1.8 - 0.8);
+}
+.heading {
+  font-size: 23px;
+}
+.menu {
+  stroke: var(--line);
+  stroke-width: 4;
+}
+.part {
+  --anvil-build: var(--on);
+  --left: calc(var(--x) + var(--to-x) * var(--aside));
+  --top: calc(var(--y) + var(--to-y) * var(--down));
+  transition: --anvil-build var(--build-timing);
+
+  rect {
+    fill: var(--dim);
+    stroke: var(--line);
+    vector-effect: non-scaling-stroke;
+    transform: matrix(
+      calc(var(--w) + var(--to-w) * var(--aside)),
+      0,
+      0,
+      calc(var(--h) + var(--to-h) * var(--down)),
+      var(--left),
+      var(--top)
+    );
+  }
+  path {
+    stroke: var(--line);
+    stroke-width: 4;
+    transform: translate(calc(var(--left) * 1px), calc(var(--top) * 1px));
+  }
+}
+/* What the step changed arrives in the ink of its plate. */
+.changed {
+  rect {
+    fill: color-mix(
+      in oklab,
+      var(--ink) calc(var(--anvil-build) * 100%),
+      var(--dim)
+    );
+  }
+  path {
+    stroke: color-mix(
+      in oklab,
+      var(--ground) calc(var(--anvil-build) * 100%),
+      var(--line)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bench * {
+    transition-delay: 0s !important;
+  }
+}
+</style>
