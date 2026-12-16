@@ -1,0 +1,483 @@
+---
+// The records room of a law office. The open drawer belongs to this cabinet, so its
+// neighbors have its size, its plate and its pull; on the counter and the shelf
+// above stand the things such a room keeps. Faces are frontal and depth runs up and
+// to the right, as in the drawer, in flat tones that leave the ink to the pipeline.
+interface Props {
+  /** The opening the drawer was pulled from. */
+  opening: { x: number; y: number; w: number; h: number };
+}
+const { opening } = Astro.props;
+
+const round = (value: number) => Math.round(value * 10) / 10;
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+// The sides of a box that show, from the bottom left of its front.
+const box = (x: number, y: number, w: number, h: number, d: number) => {
+  const [dx, dy] = [round(d), round(d * -0.81)];
+  return {
+    front: `M${x} ${y}v${-h}h${w}v${h}Z`,
+    top: `M${x} ${y - h}l${dx} ${dy}h${w}l${-dx} ${-dy}Z`,
+    side: `M${x + w} ${y}v${-h}l${dx} ${dy}v${h}Z`,
+  };
+};
+
+const STILE = 8;
+const COUNTER = opening.y - 14;
+const SHELF = 40;
+// Uprights line up with the drawers below them.
+const uprights = [opening.x - STILE, opening.x + opening.w].map(round);
+
+const drawers = [
+  { x: opening.x - opening.w - STILE, y: opening.y, label: "Clients" },
+  {
+    x: opening.x - opening.w - STILE,
+    y: opening.y + opening.h + 5,
+    label: "Archive",
+  },
+  { x: opening.x, y: opening.y + opening.h + 5, label: "" },
+].map((drawer) => ({ ...drawer, w: opening.w, h: opening.h }));
+// Past the last upright, the small drawers of a card index.
+const cards = range(8).map((i) => ({
+  x: round(opening.x + opening.w + STILE + (i % 2) * 78),
+  y: round(opening.y + Math.floor(i / 2) * 50.5),
+}));
+
+type Book = {
+  x: number;
+  w: number;
+  h: number;
+  tone: "pale" | "mid" | "deep";
+  kind?: "bands" | "label" | "binder";
+};
+// Spines are listed as [width, height, tone, kind] and set side by side.
+type Spine = [number, number, Book["tone"], Book["kind"]?];
+const stand = (x: number, spines: Spine[]) => {
+  let left = x;
+  return spines.map(([w, h, tone, kind]): Book => {
+    const book = { x: round(left), w, h, tone, kind };
+    left += w + 0.8;
+    return book;
+  });
+};
+const series = (
+  count: number,
+  w: number,
+  h: number,
+  tone: Book["tone"],
+  kind: Book["kind"],
+) => range(count).map((): Spine => [w, h, tone, kind]);
+
+const books = [
+  // On the counter, behind the proposal: a set of reports and loose volumes.
+  {
+    y: COUNTER - 6,
+    set: [
+      ...stand(uprights[0] + STILE + 20, [
+        ...series(9, 17, 82, "mid", "bands"),
+        [13, 74, "pale", "label"],
+        [20, 86, "deep", "label"],
+        [11, 70, "mid"],
+        [15, 78, "pale", "bands"],
+      ]),
+      ...stand(uprights[1] + STILE + 18, [
+        ...series(3, 27, 84, "pale", "binder"),
+        ...series(1, 27, 84, "mid", "binder"),
+      ]),
+    ],
+  },
+  // On the shelf, cut by the top of the drawing.
+  {
+    y: SHELF - 5,
+    set: [
+      ...stand(-6, [
+        ...series(3, 28, 78, "pale", "binder"),
+        [14, 78, "mid", "label"],
+        [18, 78, "deep", "bands"],
+        [18, 78, "deep", "bands"],
+      ]),
+      ...stand(uprights[0] + STILE + 18, [
+        [15, 78, "mid", "label"],
+        [22, 78, "pale", "bands"],
+        [12, 78, "deep"],
+        [17, 78, "mid", "bands"],
+        [17, 78, "mid", "bands"],
+        [17, 78, "mid", "bands"],
+        [24, 78, "pale", "label"],
+      ]),
+      ...stand(uprights[1] + STILE + 16, series(5, 18, 78, "deep", "bands")),
+    ],
+  },
+];
+// Volumes lying on the counter, the widest at the bottom.
+const pile = [
+  { x: 136, w: 66, h: 14 },
+  { x: 141, w: 58, h: 11 },
+  { x: 138, w: 56, h: 16 },
+].map((book, i, all) => {
+  const y =
+    COUNTER - 6 - all.slice(0, i).reduce((sum, { h }) => sum + h + 0.6, 0);
+  return { ...book, y, sides: box(book.x, y, book.w, book.h, 13) };
+});
+// Two archive boxes on the shelf.
+const boxes = [
+  { x: 408, w: 62, h: 60 },
+  { x: 474, w: 62, h: 60 },
+].map(({ x, w, h }) => ({
+  x,
+  y: SHELF - 5,
+  w,
+  h,
+  sides: box(x, SHELF - 5, w, h, 12),
+}));
+
+const bays = [
+  { x: -120, w: uprights[0] + 120 },
+  { x: uprights[0] + STILE, w: uprights[1] - uprights[0] - STILE },
+  { x: uprights[1] + STILE, w: 120 },
+];
+const shelves = [
+  { top: -60, bottom: SHELF },
+  { top: SHELF + 9, bottom: COUNTER },
+];
+---
+
+<svg viewBox="0 0 640 360" aria-hidden="true">
+  <rect class="hollow" width="640" height={COUNTER} />
+  {shelves.map(({ top, bottom }) => (
+    <g>
+      <path
+        class="dim"
+        d={bays
+          .map(({ x }) => `M${x} ${top}l20-16V${bottom - 16}L${x} ${bottom}Z`)
+          .join("")}
+      />
+      <path class="board" d={`M0 ${bottom}V${bottom - 16}H640V${bottom}Z`} />
+      <path
+        class="dusk"
+        d={bays.map(({ x, w }) => `M${x} ${top}h${w}v15H${x}Z`).join("")}
+      />
+    </g>
+  ))}
+
+  {books.map(({ y, set }) =>
+    set.map(({ x, w, h, tone, kind }) => {
+      const { front, top, side } = box(x, y, w, h, 11);
+      return (
+        <g class={tone}>
+          <path class="dim" d={side} />
+          <path class="pages" d={top} />
+          <path class="spine" d={front} />
+          <path class="crease" d={`M${x + 0.5} ${y}v${-h}`} />
+          {kind === "bands" && (
+            <>
+              <path
+                class="band"
+                d={[0.14, 0.2, 0.8, 0.86]
+                  .map((at) => `M${x} ${round(y - h * at)}h${w}`)
+                  .join("")}
+              />
+              <path
+                class="patch"
+                d={`M${x + 2} ${round(y - h * 0.72)}h${w - 4}v14h${4 - w}Z`}
+              />
+            </>
+          )}
+          {kind === "label" && (
+            <path
+              class="patch"
+              d={`M${x + 3} ${y - h + 10}h${w - 6}v30h${6 - w}Z`}
+            />
+          )}
+          {kind === "binder" && (
+            <>
+              <path
+                class="patch"
+                d={`M${x + 5} ${y - h + 10}h${w - 10}v32h${10 - w}Z`}
+              />
+              <path
+                class="band"
+                d={`M${x + 9} ${y - h + 18}h${w - 18}M${x + 9} ${y - h + 24}h${w - 18}`}
+              />
+              <circle class="ring" cx={x + w / 2} cy={y - 17} r="5.5" />
+            </>
+          )}
+        </g>
+      );
+    }),
+  )}
+
+  {boxes.map(({ x, y, w, h, sides }) => (
+    <g>
+      <path class="dim" d={sides.side} />
+      <path class="face" d={sides.front} />
+      <path class="lit" d={sides.top} />
+      <path class="band" d={`M${x} ${y - h + 13}h${w}`} />
+      <path class="patch" d={`M${x + 14} ${y - 38}h${w - 28}v16h${28 - w}Z`} />
+      <path
+        class="dim"
+        d={`M${x + w / 2 - 8} ${y - 9}a3 3 0 0 1 0-6h16a3 3 0 0 1 0 6Z`}
+      />
+    </g>
+  ))}
+
+  <g transform={`translate(0 ${COUNTER})`}>
+    {/* The scale every law office seems to own. */}
+    <ellipse class="dusk" cx="82" cy="-5" rx="40" ry="6" />
+    <path class="dim" d="M48-6v-5h46l10-8v5l-10 8Z" />
+    <path class="lit" d="M48-11l10-8h46l-10 8Z" />
+    <path class="metal" d="M76-14V-84" />
+    <path class="metal thin" d="M33-76Q54-86 76-80 98-74 119-80" />
+    <circle class="metal knob" cx="76" cy="-86" r="4" />
+    <path
+      class="chain"
+      d="M33-76L19-40M33-76L47-40M119-80L105-44M119-80L133-44"
+    />
+    <path
+      class="lit"
+      d="M16-40a17 4.5 0 0 1 34 0 17 4.5 0 0 1-34 0ZM102-44a17 4.5 0 0 1 34 0 17 4.5 0 0 1-34 0Z"
+    />
+    <path
+      class="pan"
+      d="M16-40a17 4.5 0 0 0 34 0q-3 12-17 12T16-40ZM102-44a17 4.5 0 0 0 34 0q-3 12-17 12t-17-12Z"
+    />
+  </g>
+  {pile.map(({ x, y, w, h, sides }, i) => (
+    <g>
+      <path class="dim" d={sides.side} />
+      <path class="lit" d={sides.top} />
+      <path class={i === 1 ? "face" : "cover"} d={sides.front} />
+      <path class="band" d={`M${x + 7} ${y}v${-h}M${x + w - 7} ${y}v${-h}`} />
+    </g>
+  ))}
+
+  <path
+    class="stile"
+    d={uprights.map((x) => `M${x} 0h${STILE}V${COUNTER}h${-STILE}Z`).join("")}
+  />
+  <path class="stile" d={`M0 ${SHELF}H640v9H0Z`} />
+  <path
+    class="edge"
+    d={`M0 ${SHELF}H640M${uprights[0]} 0V${COUNTER}M${uprights[1]} 0V${COUNTER}`}
+  />
+
+  <rect class="carcass" y={COUNTER} width="640" height="260" />
+  {drawers.map(({ x, y, w, h, label }) => (
+    <g transform={`translate(${x} ${y})`}>
+      <path class="gap" d={`M0 0H${w}V${h}H0Z`} />
+      <path class="lit" d={`M4 7l4-4H${w - 3}l-4 4Z`} />
+      <path class="dim" d={`M${w - 7} 7l4-4V${h - 7}l-4 4Z`} />
+      <path class="face" d={`M4 7H${w - 7}V${h - 3}H4Z`} />
+      <path class="inset" d={`M13 16H${w - 16}V${h - 12}H13Z`} />
+      <path
+        class="grain"
+        d={range(5)
+          .map(
+            (i) =>
+              `M${20 + i * 31} ${23 + ((i * 29) % 52)}q50-5 ${90 + i * 14} 0t110 1`,
+          )
+          .join("")}
+      />
+      <path class="dusk" d={`M${w / 2 - 50} 24h108v26h-108Z`} />
+      <path class="plate" d={`M${w / 2 - 54} 20h108v27h-108Z`} />
+      {label && (
+        <text x={w / 2} y="39">
+          {label}
+        </text>
+      )}
+      <path class="dusk" d={`M${w / 2 - 20} 60h48q0 20-24 20t-24-20Z`} />
+      <path class="pull" d={`M${w / 2 - 24} 57h48q0 19-24 19t-24-19Z`} />
+      <path class="lit" d={`M${w / 2 - 24} 57h48v3.4h-48Z`} />
+    </g>
+  ))}
+  {cards.map(({ x, y }) => (
+    <g transform={`translate(${x} ${y})`}>
+      <path class="gap" d="M0 0H76V48H0Z" />
+      <path class="lit" d="M3 6l3-3H73l-3 3Z" />
+      <path class="dim" d="M70 6l3-3V42l-3 3Z" />
+      <path class="face" d="M3 6H70V45H3Z" />
+      <path class="plate" d="M16 12h41v13H16Z" />
+      <path class="band" d="M21 18.500h24" />
+      <circle class="dusk" cx="38.500" cy="36" r="5" />
+      <circle class="pull" cx="36.500" cy="34" r="4.500" />
+    </g>
+  ))}
+  <path class="dusk" d={`M0 ${COUNTER + 10}H640v9H0Z`} />
+  <path class="stile" d={`M0 ${COUNTER}H640v10H0Z`} />
+  <path class="edge" d={`M0 ${COUNTER}H640`} />
+</svg>
+
+<style>
+svg {
+  --lit: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 18%, var(--ground))
+  );
+  --face: light-dark(
+    color-mix(in oklab, var(--ink) 5%, var(--ground)),
+    color-mix(in oklab, var(--ink) 8%, var(--ground))
+  );
+  --cover: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    color-mix(in oklab, var(--ink) 4%, var(--ground))
+  );
+  --dim: light-dark(
+    color-mix(in oklab, var(--ink) 27%, var(--ground)),
+    color-mix(in oklab, var(--ground) 48%, #000)
+  );
+  --hollow: light-dark(
+    color-mix(in oklab, var(--ink) 19%, var(--ground)),
+    color-mix(in oklab, var(--ground) 62%, #000)
+  );
+  --mark: light-dark(
+    color-mix(in oklab, var(--ink) 30%, var(--ground)),
+    color-mix(in oklab, var(--ink) 25%, var(--ground))
+  );
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Its own layer: the moving page never repaints the room. */
+  mask-image: linear-gradient(100deg, #000 40%, rgb(0 0 0 / 70%));
+  will-change: transform;
+}
+.hollow {
+  fill: var(--hollow);
+}
+.lit,
+.pages {
+  fill: var(--lit);
+}
+.face,
+.stile,
+.board {
+  fill: var(--face);
+}
+.cover {
+  fill: var(--cover);
+}
+.dim {
+  fill: var(--dim);
+}
+.dusk {
+  fill: light-dark(rgb(0 0 0 / 11%), rgb(0 0 0 / 38%));
+}
+.edge {
+  fill: none;
+  stroke: var(--lit);
+  stroke-width: 1.6;
+}
+
+.pale {
+  --spine: light-dark(
+    color-mix(in oklab, var(--ink) 4%, var(--ground)),
+    color-mix(in oklab, var(--ink) 14%, var(--ground))
+  );
+}
+.mid {
+  --spine: light-dark(
+    color-mix(in oklab, var(--ink) 11%, var(--ground)),
+    color-mix(in oklab, var(--ink) 9%, var(--ground))
+  );
+}
+.deep {
+  --spine: light-dark(
+    color-mix(in oklab, var(--ink) 34%, var(--ground)),
+    color-mix(in oklab, var(--ink) 3%, var(--ground))
+  );
+}
+.spine {
+  fill: var(--spine);
+}
+.crease {
+  stroke: var(--lit);
+  opacity: 0.7;
+}
+.band,
+.ring,
+.chain,
+.grain,
+.inset {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 1.2;
+}
+.deep .band {
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 14%, var(--ground)),
+    color-mix(in oklab, var(--ink) 22%, var(--ground))
+  );
+}
+.patch {
+  fill: var(--lit);
+}
+.ring {
+  fill: var(--dim);
+  stroke: var(--lit);
+  stroke-width: 1.8;
+}
+
+.metal {
+  fill: none;
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 40%, var(--ground)),
+    color-mix(in oklab, var(--ink) 30%, var(--ground))
+  );
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.thin {
+  stroke-width: 3.4;
+}
+.knob {
+  stroke-width: 3;
+}
+.chain {
+  stroke-width: 1;
+}
+.pan {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 40%, var(--ground)),
+    color-mix(in oklab, var(--ink) 30%, var(--ground))
+  );
+}
+
+.carcass {
+  fill: var(--hollow);
+}
+.gap {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 33%, var(--ground)),
+    color-mix(in oklab, var(--ground) 30%, #000)
+  );
+}
+.grain {
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.inset {
+  opacity: 0.6;
+}
+.plate {
+  fill: var(--lit);
+  stroke: var(--mark);
+  stroke-width: 1.4;
+}
+.pull {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 36%, var(--ground)),
+    color-mix(in oklab, var(--ink) 25%, var(--ground))
+  );
+}
+text {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 52%, var(--ground)),
+    color-mix(in oklab, var(--ink) 52%, var(--ground))
+  );
+}
+</style>

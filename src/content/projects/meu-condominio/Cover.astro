@@ -1,4 +1,6 @@
 ---
+import Backdrop from "./Backdrop.astro";
+
 // A condominium in section, standing on the money it shares. Every month is a
 // layer of the fund, made of one part from each apartment. Apartment 203 still
 // owes its part, so its place in the month is open. Its payment leaves the room,
@@ -168,18 +170,14 @@ const target = [landing, round(homes[2].riser[1] + street + 8 - level - 6)];
 ---
 
 <div class="fund aspect-video w-full" aria-hidden="true">
+  <Backdrop
+    at={at}
+    along={ALONG}
+    into={INTO}
+    street={street}
+    pit={-VAULT.base}
+  />
   <svg viewBox="0 0 640 360" aria-hidden="true">
-    <path
-      class="floor"
-      d={[
-        ...steps(-400, 1000, 58.75).map((u) =>
-          line(at(u, -400, -VAULT.base), at(u, 700, -VAULT.base)),
-        ),
-        ...steps(-400, 700, 62).map((v) =>
-          line(at(-400, v, -VAULT.base), at(1000, v, -VAULT.base)),
-        ),
-      ].join("")}
-    />
     <path
       class="cast"
       d={shape(
@@ -430,6 +428,8 @@ const target = [landing, round(homes[2].riser[1] + street + 8 - level - 6)];
 }
 
 svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -446,10 +446,6 @@ text {
 }
 .amount {
   text-anchor: end;
-}
-.floor {
-  fill: none;
-  stroke: color-mix(in oklab, var(--ink) 12%, var(--ground));
 }
 .cast {
   fill: var(--shadow);

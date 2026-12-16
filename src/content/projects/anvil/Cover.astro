@@ -1,4 +1,6 @@
 ---
+import Backdrop from "./Backdrop.astro";
+
 // The workspace as an optical bench, pulled apart along its axis. Each agent step
 // is a numbered plate, the sandbox is the glass chamber, and the app is whatever
 // the plate inside it projects. A new step sends the running one back along the
@@ -148,17 +150,7 @@ const shadows =
   aria-hidden="true"
   style={`--rack-x:${round(RACK * ALONG.x)};--rack-y:${round(RACK * ALONG.y)};--up:${LIFT}`}
 >
-  <svg class="table" viewBox="0 0 640 360" aria-hidden="true">
-    <g transform={floor}>
-      <path
-        class="hole"
-        d={Array.from(
-          { length: 34 },
-          (_, i) => `M-560 ${i * 30 - 330}H840`,
-        ).join("")}
-      />
-    </g>
-  </svg>
+  <Backdrop at={at} along={ALONG} across={ACROSS} table={-BASE} />
 
   <svg class="optics" viewBox="0 0 640 360" aria-hidden="true">
     <path class="shade" transform={floor} d={shadows} />
@@ -297,10 +289,6 @@ const shadows =
     color-mix(in oklab, var(--ink) 6%, var(--ground)),
     color-mix(in oklab, var(--ink) 4%, var(--ground))
   );
-  --hole: light-dark(
-    color-mix(in oklab, var(--ink) 20%, var(--ground)),
-    color-mix(in oklab, var(--ground) 35%, #000)
-  );
   --body: light-dark(
     var(--ground),
     color-mix(in oklab, var(--ink) 17%, var(--ground))
@@ -349,16 +337,6 @@ svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-.table {
-  mask-image: linear-gradient(rgb(0 0 0 / 35%), #000 70%);
-}
-/* Round caps on dashes of no length: each row of holes is a single line. */
-.hole {
-  stroke: var(--hole);
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-dasharray: 0 30;
 }
 .shade {
   fill: var(--shadow);

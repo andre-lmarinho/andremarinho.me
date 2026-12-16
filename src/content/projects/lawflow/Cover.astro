@@ -1,4 +1,6 @@
 ---
+import Backdrop from "./Backdrop.astro";
+
 // The pipeline as a file drawer: one divider per stage, and the proposal standing
 // out of its own. Accepting it is what files it under the next stage, as in the
 // product, where the client's acceptance closes the deal and nobody drags a card.
@@ -14,16 +16,6 @@ const back = (depth: number) => ({
   x: round(FRONT.x + STEP.x * depth),
   y: round(FRONT.y + STEP.y * depth),
 });
-
-// The cabinet: a wall of closed drawers that the open one was pulled from.
-const CELL = { w: 108, h: 46 };
-const wall = back(DEPTH);
-const cells = Array.from({ length: 9 * 8 }, (_, i) => ({
-  x: round(wall.x - 4 + ((i % 9) - 3) * CELL.w),
-  y: round(wall.y - 10 + (Math.floor(i / 9) - 4) * CELL.h),
-})).filter(({ x, y }) => x > -CELL.w && x < 640 && y > -CELL.h && y < 360);
-const each = (draw: (x: number, y: number) => string) =>
-  cells.map(({ x, y }) => draw(x, y)).join("");
 
 const DIVIDER = { w: FRONT.w - LIP * 2, h: 78, rise: 14 };
 const TAB = { w: 88, h: 20, step: 54 };
@@ -64,34 +56,14 @@ const right = FRONT.x + FRONT.w;
   aria-hidden="true"
   style={`--step-x:${STEP.x};--step-y:${STEP.y}`}
 >
-  <svg class="cabinet" viewBox="0 0 640 360" aria-hidden="true">
-    <path
-      class="gap"
-      d={each((x, y) => `M${x} ${y}h${CELL.w}v${CELL.h}h${-CELL.w}Z`)}
-    />
-    <path
-      class="front"
-      d={each(
-        (x, y) =>
-          `M${x + 2} ${y + 2}h${CELL.w - 5}v${CELL.h - 5}h${5 - CELL.w}Z`,
-      )}
-    />
-    <path
-      class="bevel"
-      d={each(
-        (x, y) => `M${x + 2} ${y + CELL.h - 3}h${CELL.w - 5}v${5 - CELL.h}`,
-      )}
-    />
-    <path
-      class="holder"
-      d={each((x, y) => `M${x + 34} ${y + 10}h38v12h-38Z`)}
-    />
-    <path
-      class="pull"
-      d={each((x, y) => `M${x + 45} ${y + 30}h16a8 7 0 0 1-16 0Z`)}
-    />
-  </svg>
-
+  <Backdrop
+    opening={{
+      x: side.x - 4,
+      y: side.y - 10,
+      w: FRONT.w + 8,
+      h: FRONT.h + 12,
+    }}
+  />
   <svg class="drawer" viewBox="0 0 640 360" aria-hidden="true">
     <path
       class="recess"
@@ -228,18 +200,6 @@ const right = FRONT.x + FRONT.w;
   --ground: var(--color-background);
   --ink: var(--color-foreground);
   --line: color-mix(in oklab, var(--ink) 58%, var(--ground));
-  --gap: light-dark(
-    color-mix(in oklab, var(--ink) 20%, var(--ground)),
-    color-mix(in oklab, var(--ground) 45%, #000)
-  );
-  --front: light-dark(
-    color-mix(in oklab, var(--ink) 5%, var(--ground)),
-    color-mix(in oklab, var(--ink) 7%, var(--ground))
-  );
-  --detail: light-dark(
-    color-mix(in oklab, var(--ink) 26%, var(--ground)),
-    color-mix(in oklab, var(--ink) 25%, var(--ground))
-  );
   --body: light-dark(
     var(--ground),
     color-mix(in oklab, var(--ink) 17%, var(--ground))
@@ -265,7 +225,7 @@ const right = FRONT.x + FRONT.w;
 
   position: relative;
   overflow: hidden;
-  background: var(--front);
+  background: var(--ground);
   pointer-events: none;
 }
 
@@ -288,30 +248,6 @@ svg {
   width: 100%;
   height: 100%;
 }
-/* Its own layer: the moving page never repaints the cabinet. */
-.cabinet {
-  mask-image: linear-gradient(100deg, #000 30%, rgb(0 0 0 / 55%));
-  will-change: transform;
-}
-.gap {
-  fill: var(--gap);
-}
-.front {
-  fill: var(--front);
-}
-.bevel {
-  fill: none;
-  stroke: var(--detail);
-}
-.holder {
-  fill: var(--body);
-  stroke: var(--detail);
-  stroke-width: 1.4;
-}
-.pull {
-  fill: var(--detail);
-}
-
 .drawer {
   stroke-linejoin: round;
 }
