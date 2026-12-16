@@ -1,0 +1,300 @@
+---
+// The connected account the lanes come out of, laid on the ground behind the
+// crossing: the week of its calendar, with events standing on it, and the messages
+// of its inbox. Flat tones without outlines leave the ink to the crossing.
+interface Props {
+  /** The projection: along the crossing, towards the viewer, and up. */
+  at: (wide: number, near: number, up?: number) => { x: number; y: number };
+  wide: { x: number; y: number };
+  near: { x: number; y: number };
+  lane: number;
+  post: number;
+}
+const { at, wide, near, lane, post } = Astro.props;
+
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+const shape = (...points: number[][]) =>
+  `M${points
+    .map(([w, n, up]) => at(w, n, up))
+    .map(({ x, y }) => `${x} ${y}`)
+    .join("L")}Z`;
+// A block from its far left corner.
+const block = (
+  w: number,
+  n: number,
+  l: number,
+  d: number,
+  low: number,
+  high: number,
+) => ({
+  front: shape(
+    [w, n + d, low],
+    [w + l, n + d, low],
+    [w + l, n + d, high],
+    [w, n + d, high],
+  ),
+  end: shape([w, n, low], [w, n + d, low], [w, n + d, high], [w, n, high]),
+  top: shape(
+    [w, n, high],
+    [w + l, n, high],
+    [w + l, n + d, high],
+    [w, n + d, high],
+  ),
+});
+const plane = (up = 0) => {
+  const { x, y } = at(0, 0, up);
+  return `matrix(${wide.x} ${wide.y} ${near.x} ${near.y} ${x} ${y})`;
+};
+
+const SLAB = 8;
+const BACK = -760;
+const FRONT = -128;
+
+// The calendar: a column per day, running back from the names.
+const DAY = 92;
+const HOUR = 58;
+const WEEK = { w: -84, days: ["Mon", "Tue", "Wed", "Thu", "Fri"] };
+const weekWidth = DAY * WEEK.days.length;
+const calendar = block(WEEK.w, BACK, weekWidth, FRONT - BACK, 0, SLAB);
+const events = [
+  // [day, first hour from the front, hours, height]
+  [0, 1, 1.5, 12],
+  [1, 0.5, 1, 9],
+  [1, 2, 2, 16],
+  [2, 1, 1, 9],
+  [2, 3, 1.5, 13],
+  [2, 5.5, 2, 10],
+  [2, 8, 1, 14],
+  [3, 0.5, 2, 14],
+  [3, 3.5, 1, 9],
+  [3, 5, 2, 17],
+  [3, 7.5, 1.5, 10],
+  [4, 1, 1, 10],
+  [4, 2.5, 1.5, 15],
+  [4, 4.5, 1, 9],
+  [4, 6, 2.5, 13],
+]
+  .map(([day, hour, length, height]) => {
+    const w = WEEK.w + day * DAY + 7;
+    const n = FRONT - 46 - (hour + length) * HOUR;
+    const d = length * HOUR - 6;
+    return {
+      n,
+      ...block(w, n, DAY - 14, d, SLAB, SLAB + height),
+      plane: plane(SLAB + height),
+      lines: `M${w + 11} ${n + 16}h44${length > 1 ? `M${w + 11} ${n + 34}h28` : ""}`,
+    };
+  })
+  .sort((a, b) => a.n - b.n);
+
+// The inbox: a row per message, some of them unread.
+const INBOX = { w: WEEK.w + weekWidth + 38, l: 470, row: 56 };
+const inbox = block(INBOX.w, BACK, INBOX.l, FRONT - BACK, 0, SLAB);
+const messages = range(11)
+  .map((i) => {
+    const n = FRONT - 10 - (i + 1) * INBOX.row;
+    const high = SLAB + 7;
+    return {
+      n,
+      unread: i % 4 === 1 || i % 5 === 3,
+      ...block(INBOX.w + 10, n, INBOX.l - 20, INBOX.row - 8, SLAB, high),
+      plane: plane(high),
+      y: n + 24,
+      sender: 62 + ((i * 37) % 48),
+      subject: 120 + ((i * 71) % 130),
+    };
+  })
+  .sort((a, b) => a.n - b.n);
+
+const lanes = range(3).map((i) => i * lane + post);
+const roadway = lane - post;
+---
+
+<svg viewBox="0 0 640 360" aria-hidden="true">
+  <g transform={plane()}>
+    <path
+      class="road"
+      d={lanes
+        .map((w) => `M${w} ${FRONT - 10}h${roadway}V420h${-roadway}Z`)
+        .join("")}
+    />
+    <path
+      class="paint"
+      d={lanes
+        .map((w) => `M${w + 10} -22h${roadway - 20}v9h${20 - roadway}Z`)
+        .join("")}
+    />
+    <path
+      class="paint"
+      d={lanes
+        .slice(0, 2)
+        .map((w) => `M${w + roadway / 2 - 5} 92h10v44h14l-19 32-19-32h14Z`)
+        .join("")}
+    />
+    <path
+      class="dashes"
+      d={range(4)
+        .map((i) => `M${i * lane + post / 2} 62V420`)
+        .join("")}
+    />
+    <path
+      class="cast"
+      d={`M${WEEK.w} ${FRONT}h${weekWidth}l16 14H${WEEK.w + 16}ZM${INBOX.w} ${FRONT}h${INBOX.l}l16 14H${INBOX.w + 16}Z`}
+    />
+  </g>
+
+  <path class="turned" d={calendar.front + calendar.end} />
+  <path class="page" d={calendar.top} />
+  <g transform={plane(SLAB)}>
+    <path
+      class="head"
+      d={`M${WEEK.w} ${FRONT - 40}h${weekWidth}v40h${-weekWidth}Z`}
+    />
+    <path
+      class="rule"
+      d={range(4)
+        .map((i) => `M${WEEK.w + (i + 1) * DAY} ${BACK}V${FRONT}`)
+        .join("") +
+        range(10)
+          .map((i) => `M${WEEK.w} ${FRONT - 43 - i * HOUR}h${weekWidth}`)
+          .join("")}
+    />
+    {WEEK.days.map((day, i) => (
+      <text x={WEEK.w + (i + 0.5) * DAY} y={FRONT - 9}>
+        {day}
+      </text>
+    ))}
+  </g>
+  {events.map(({ front, end, top, plane: face, lines }) => (
+    <>
+      <path class="turned" d={end} />
+      <path class="face" d={front} />
+      <path class="lit" d={top} />
+      <path class="words" transform={face} d={lines} />
+    </>
+  ))}
+
+  <path class="turned" d={inbox.front + inbox.end} />
+  <path class="page" d={inbox.top} />
+  {messages.map(
+    ({ front, end, top, plane: face, y, unread, sender, subject }) => (
+      <>
+        <path class="turned" d={end + front} />
+        <path class={unread ? "lit" : "read"} d={top} />
+        <g transform={face}>
+          <circle class="avatar" cx={INBOX.w + 40} cy={y} r="16" />
+          <path
+            class={unread ? "words strong" : "words"}
+            d={`M${INBOX.w + 70} ${y - 8}h${sender}`}
+          />
+          <path
+            class="words"
+            d={`M${INBOX.w + 70} ${y + 9}h${subject}M${INBOX.w + INBOX.l - 64} ${y - 8}h34`}
+          />
+        </g>
+      </>
+    ),
+  )}
+</svg>
+
+<style>
+svg {
+  --lit: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 15%, var(--ground))
+  );
+  --face: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    color-mix(in oklab, var(--ink) 7%, var(--ground))
+  );
+  --turned: light-dark(
+    color-mix(in oklab, var(--ink) 26%, var(--ground)),
+    color-mix(in oklab, var(--ground) 42%, #000)
+  );
+  --page: light-dark(
+    color-mix(in oklab, var(--ink) 7%, var(--ground)),
+    color-mix(in oklab, var(--ink) 4%, var(--ground))
+  );
+  --mark: light-dark(
+    color-mix(in oklab, var(--ink) 20%, var(--ground)),
+    color-mix(in oklab, var(--ink) 25%, var(--ground))
+  );
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Its own layer: what moves in front never repaints it. */
+  will-change: transform;
+}
+.road {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 13%, var(--ground)),
+    color-mix(in oklab, var(--ground) 78%, #000)
+  );
+}
+.paint {
+  fill: var(--lit);
+}
+.dashes {
+  stroke: var(--lit);
+  stroke-width: 5;
+  stroke-dasharray: 26 18;
+}
+.cast {
+  fill: light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 34%));
+}
+.lit {
+  fill: var(--lit);
+}
+.face {
+  fill: var(--face);
+}
+.turned {
+  fill: var(--turned);
+}
+.page {
+  fill: var(--page);
+}
+.read {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 3%, var(--ground)),
+    color-mix(in oklab, var(--ink) 8%, var(--ground))
+  );
+}
+.head {
+  fill: var(--face);
+}
+.rule {
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    color-mix(in oklab, var(--ink) 11%, var(--ground))
+  );
+  stroke-width: 1.6;
+}
+.words {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 7;
+}
+.strong {
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 42%, var(--ground)),
+    color-mix(in oklab, var(--ink) 42%, var(--ground))
+  );
+}
+.avatar {
+  fill: var(--mark);
+}
+text {
+  font-family: var(--font-body);
+  font-size: 32px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 48%, var(--ground)),
+    color-mix(in oklab, var(--ink) 45%, var(--ground))
+  );
+}
+</style>
