@@ -1,7 +1,6 @@
 ---
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
-import Image from "@/components/ui/ResponsiveImage.astro";
 import TagLine from "@/components/ui/TagLine.astro";
 import TitleArrow from "@/components/ui/TitleArrow.astro";
 import type { Project } from "@/lib/projects";
@@ -16,10 +15,6 @@ const { projects, titleAs = "h3" }: Props = Astro.props;
 const twoColumns =
   projects.length > 1 &&
   projects.every((project) => project.category === "case-study");
-const imageSizes = twoColumns
-  ? "(min-width: 64rem) 19.75rem, (min-width: 48rem) 20.25rem, (min-width: 40rem) calc(50vw - 3.75rem), calc(100vw - 4.75rem)"
-  : "(min-width: 64rem) 42.25rem, (min-width: 48rem) 43.25rem, calc(100vw - 4.75rem)";
-const coverWidths = [320, 360, 480, 640, 720, 960, 1440];
 ---
 
 <ol
@@ -35,22 +30,12 @@ const coverWidths = [320, 360, 480, 640, 720, 960, 1440];
           data-illustrated={Illustration ? "" : undefined}
           class="content-row group flex h-full flex-col gap-2 rounded-md border border-border p-1.5"
         >
-          {project.category === "case-study" && (
+          {project.category === "case-study" && Illustration && (
             <div
               class="overflow-hidden rounded-md border border-border mb-1.5"
               style={`view-transition-name:project-cover-${project.slug}`}
             >
-              {Illustration ? (
-                <Illustration />
-              ) : (
-                <Image
-                  src={project.image.src}
-                  alt=""
-                  sizes={imageSizes}
-                  widths={coverWidths}
-                  class="aspect-video w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-105"
-                />
-              )}
+              <Illustration />
             </div>
           )}
           <div class="flex min-w-0 flex-1 flex-col px-1.5 py-1">

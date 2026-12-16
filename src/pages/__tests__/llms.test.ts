@@ -13,7 +13,6 @@ const content = vi.hoisted(() => {
       description: `About ${id}.`,
       date,
       tags: [],
-      alt: "Project cover",
     },
   });
   return {

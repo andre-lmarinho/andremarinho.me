@@ -25,7 +25,6 @@ const content = vi.hoisted(() => {
       entry("first-project", "2026-02-03", {
         summary: "A brief card summary.",
         seoDescription: "A longer description.",
-        alt: "Project cover",
       }),
     ],
     components: [entry("first-component", "2026-04-05")],

@@ -1,5 +1,4 @@
 import { type CollectionEntry, getCollection, getEntry } from "astro:content";
-import type { ImageMetadata } from "astro";
 
 export type Project = {
   slug: string;
@@ -9,16 +8,10 @@ export type Project = {
   date: string;
   tags: string[];
   category: CollectionEntry<"projects">["data"]["category"];
-  image: { src: ImageMetadata; alt: string };
   link: string;
   body: string;
   filePath?: string;
 };
-
-const covers = import.meta.glob<ImageMetadata>(
-  "/src/content/projects/*/cover.webp",
-  { eager: true, import: "default" },
-);
 
 export function toProject({
   id,
@@ -34,10 +27,6 @@ export function toProject({
     date: data.date ?? "",
     tags: data.tags,
     category: data.category,
-    image: {
-      src: covers[`/src/content/projects/${id}/cover.webp`],
-      alt: data.alt,
-    },
     link: data.link ?? "",
     body: body ?? "",
     filePath,

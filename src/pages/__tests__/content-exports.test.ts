@@ -28,7 +28,6 @@ const content = vi.hoisted(() => {
   const project = {
     summary: "A brief card summary.",
     seoDescription: "A longer description of the project's goals and results.",
-    alt: "Project cover",
   };
   return {
     body,

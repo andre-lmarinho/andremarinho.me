@@ -32,10 +32,6 @@ const project: Project = {
   date: "2026-07-17",
   tags: ["astro", "testing"],
   link: "",
-  image: {
-    src: { src: "/cover.webp", width: 800, height: 600, format: "webp" },
-    alt: "Cover image",
-  },
   body: "The content.",
 };
 
