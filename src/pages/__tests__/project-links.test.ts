@@ -24,7 +24,6 @@ const content = vi.hoisted(() => {
       summary: `About ${id}.`,
       seoDescription: `About the ${id} project.`,
       tags: [],
-      alt: "Project cover",
       ...data,
     },
   });

@@ -10,7 +10,6 @@ export async function GET({ params }: { params: { slug?: string } }) {
   if (!post) return new Response(null, { status: 404 });
   return createOpenGraphImage({
     title: post.title,
-    description: post.description,
     path: `/posts/${post.slug}`,
   });
 }

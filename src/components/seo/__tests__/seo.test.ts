@@ -32,10 +32,6 @@ const project: Project = {
   date: "2026-07-17",
   tags: ["astro", "testing"],
   link: "",
-  image: {
-    src: { src: "/cover.webp", width: 800, height: 600, format: "webp" },
-    alt: "Cover image",
-  },
   body: "The content.",
 };
 
@@ -97,14 +93,15 @@ it("omits unavailable publication dates from page metadata", () => {
   ).toBeUndefined();
 });
 
-it("uses the project cover for metadata and structured data", () => {
-  const { image } = project;
+it("uses the project Open Graph card for metadata and structured data", () => {
   expect(projectMetadata(project).openGraph.image).toEqual({
-    url: image.src.src,
-    type: "image/webp",
-    width: image.src.width,
-    height: image.src.height,
-    alt: image.alt,
+    url: "/projects/example/opengraph-image",
+    type: "image/png",
+    width: 1200,
+    height: 630,
+    alt: "Example - André Marinho",
   });
-  expect(projectJsonLd(project).image).toBe(`${siteUrl}${image.src.src}`);
+  expect(projectJsonLd(project).image).toBe(
+    `${siteUrl}/projects/example/opengraph-image`,
+  );
 });

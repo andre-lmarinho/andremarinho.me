@@ -1,5 +1,9 @@
 import { createOpenGraphImage } from "@/components/seo/opengraph";
-import { siteDescription, siteName } from "@/lib/site";
+import { jobTitle, siteName } from "@/lib/site";
 
 export const GET = () =>
-  createOpenGraphImage({ title: siteName, description: siteDescription });
+  createOpenGraphImage({
+    title: siteName,
+    subtitle: jobTitle,
+    description: "From the interface to everything behind it.",
+  });

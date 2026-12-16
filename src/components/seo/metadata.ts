@@ -164,11 +164,11 @@ export function getProjectMetadata(project: Project): PageMetadata {
       tags: project.tags,
       url: `/projects/${slug}`,
       image: {
-        url: project.image.src.src,
-        type: "image/webp",
-        width: project.image.src.width,
-        height: project.image.src.height,
-        alt: project.image.alt,
+        url: `/projects/${slug}/opengraph-image`,
+        type: "image/png",
+        width: 1200,
+        height: 630,
+        alt: `${project.title} - ${siteName}`,
       },
     },
   };

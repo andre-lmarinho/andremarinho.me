@@ -32,7 +32,7 @@
       ]
     },
     {
-      "source": "/:section(posts|components)/:slug/opengraph-image",
+      "source": "/:section(posts|projects|components)/:slug/opengraph-image",
       "headers": [
         {
           "key": "Content-Type",
