@@ -1,5 +1,5 @@
 ---
-import { highBlocks, lowBlocks, trees } from "./city";
+import Backdrop from "./Backdrop.astro";
 
 // Drawn in plan and projected: central Rome stands on the ground, the itinerary
 // floats above it, and a thread ties each stop to its place. Moving a stop to
@@ -20,17 +20,6 @@ const project = ([x, y]: Point, z = 0) => ({
 });
 const polyline = (points: { x: number; y: number }[]) =>
   points.map(({ x, y }) => `${x} ${y}`).join("L");
-
-const tiber =
-  "M28-420C20-380 4-362 2-330S-12-270-10-247-8-222 0-202 22-168 36-146 52-100 44-78 34-48 19-36-14-28-34-21-62-20-64-4-58 10-61 22-52 42-39 55-10 78 7 98 36 122 63 125 90 130 94 147 94 168 85 182 70 198 59 212 26 270 19 299 2 350-6 400";
-const bridges =
-  "M-21-198L22-206M26-90L63-67M-39-39L-29-4M15 80L0 115M69 168L102 196";
-// Blocks get their walls from copies of the roof stacked below it. Repeated
-// outlines compress to almost nothing, unlike a separate path for the walls.
-const buildings = [
-  { roofs: lowBlocks, floors: [0, 2.2], height: 4.4 },
-  { roofs: highBlocks, floors: [0, 3, 6], height: 9 },
-];
 
 const SLAB = { x: -171, y: -65, w: 164, z: 58, depth: 10 };
 const ROW = 35;
@@ -135,27 +124,7 @@ const ringBays = [20, 4, -12, -27];
   aria-hidden="true"
   style={`--row-x:${round(-ROW * CX)};--row-y:${round(ROW * CY)};--out-x:${OUT.x};--out-y:${OUT.y}`}
 >
-  <svg class="city" viewBox="0 0 640 360" aria-hidden="true">
-    <g transform={plane()}>
-      <path class="river bank" d={tiber} />
-      <path class="river water" d={tiber} />
-      <path class="river ripple" d={tiber} />
-      <path class="river stream" d={tiber} />
-      <path class="bridge-edge" d={bridges} />
-      <path class="bridge" d={bridges} />
-      <path class="island" d="M30 110q14-6 29 5-14 8-29-5Z" />
-    </g>
-    {buildings.map(({ roofs, floors, height }) => (
-      <Fragment>
-        {floors.map((z) => (
-          <path class="block-side" transform={plane(z)} d={roofs} />
-        ))}
-        <path class="block" transform={plane(height)} d={roofs} />
-      </Fragment>
-    ))}
-    <path class="tree-side" transform={plane(1)} d={trees} />
-    <path class="tree" transform={plane(5)} d={trees} />
-  </svg>
+  <Backdrop plane={plane} />
 
   <svg class="plan" viewBox="0 0 640 360" aria-hidden="true">
     <g transform={plane()}>
@@ -367,19 +336,6 @@ const ringBays = [20, 4, -12, -27];
     var(--ground),
     color-mix(in oklab, var(--ink) 11.5%, var(--ground))
   );
-  --wall: light-dark(
-    color-mix(in oklab, var(--ink) 24%, var(--ground)),
-    color-mix(in oklab, var(--ground) 45%, #000)
-  );
-  --water: light-dark(
-    color-mix(in oklab, var(--ink) 15%, var(--ground)),
-    var(--ground)
-  );
-  --current: light-dark(
-    var(--ground),
-    color-mix(in oklab, var(--ink) 30%, var(--ground))
-  );
-  --leaf: color-mix(in oklab, var(--ink) 30%, var(--ground));
   --slab: light-dark(
     var(--color-muted),
     color-mix(in oklab, var(--ink) 17%, var(--ground))
@@ -451,71 +407,12 @@ const ringBays = [20, 4, -12, -27];
 svg {
   display: block;
 }
-.city,
 .plan {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-/* Its own layer: hundreds of outlines that the moving threads never repaint. */
-.city {
-  mask-image: linear-gradient(rgb(0 0 0 / 45%), #000 55%);
-  will-change: transform;
-}
-
-.river,
-.bridge,
-.bridge-edge {
-  fill: none;
-}
-/* Strokes of one course stacked from wide to narrow draw the water lines. */
-.bank {
-  stroke: var(--line);
-  stroke-width: 28;
-}
-.water {
-  stroke: var(--water);
-  stroke-width: 25.5;
-}
-.ripple {
-  stroke: var(--current);
-  stroke-width: 13.5;
-}
-.stream {
-  stroke: var(--water);
-  stroke-width: 11;
-}
-.bridge-edge {
-  stroke: var(--line);
-  stroke-width: 9;
-}
-.bridge {
-  stroke: var(--roof);
-  stroke-width: 6.5;
-}
-.island {
-  fill: var(--roof);
-  stroke: var(--line);
-}
-.block {
-  fill: var(--roof);
-}
-.block-side {
-  fill: var(--wall);
-}
-.tree,
-.tree-side {
-  stroke-linecap: round;
-  stroke-width: 7;
-}
-.tree {
-  stroke: var(--leaf);
-}
-.tree-side {
-  stroke: var(--wall);
-}
-
 .colosseum {
   --stone: light-dark(
     var(--ground),
