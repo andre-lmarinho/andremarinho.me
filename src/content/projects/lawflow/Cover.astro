@@ -1,184 +1,16 @@
 ---
+import { coverStyle, drawerOpening, renderCoverSvg } from "./art";
 import Backdrop from "./Backdrop.astro";
 
-// The pipeline as a file drawer: one divider per stage, and the proposal standing
-// out of its own. Accepting it is what files it under the next stage, as in the
-// product, where the client's acceptance closes the deal and nobody drags a card.
-//
-// Faces stay frontal and depth runs up and to the right, so every label reads
-// straight. Nothing here uses an SVG id, so any number of covers can share a page.
-const STEP = { x: 26, y: -21 };
-const FRONT = { x: 84, y: 290, w: 320, h: 84 };
-const DEPTH = 5.5;
-const LIP = 7;
-const round = (value: number) => Math.round(value * 10) / 10;
-const back = (depth: number) => ({
-  x: round(FRONT.x + STEP.x * depth),
-  y: round(FRONT.y + STEP.y * depth),
-});
-
-const DIVIDER = { w: FRONT.w - LIP * 2, h: 78, rise: 14 };
-const TAB = { w: 88, h: 20, step: 54 };
-const stages = [
-  { name: "New", sheets: [0.22, 0.36, 0.5, 0.64, 0.78] },
-  { name: "Qualified", sheets: [0.3, 0.5, 0.7] },
-  { name: "Meeting", sheets: [0.35, 0.6] },
-  { name: "Proposal", sheets: [0.8] },
-  { name: "Closed", sheets: [0.6, 0.75, 0.9] },
-].map((stage, i) => {
-  const { x, y } = back(i + 0.4);
-  const left = x + LIP;
-  const top = round(y - DIVIDER.rise);
-  const tab = left + i * TAB.step;
-  return {
-    ...stage,
-    depth: i + 0.4,
-    tab: { x: round(tab + TAB.w / 2), y: round(top - 4.5) },
-    outline:
-      `M${left} ${top + DIVIDER.h}V${top}H${round(tab)}` +
-      `l5-${TAB.h - 4}q1-4 5-4h${TAB.w - 20}q4 0 5 4l5 ${TAB.h - 4}` +
-      `H${left + DIVIDER.w}v${DIVIDER.h}Z`,
-  };
-});
-
-const PAGE = { w: 194, h: 160, x: 40 };
-const SEAL = { x: 149, y: 51, petals: 10 };
-const start = back(4);
-const page = { x: start.x + PAGE.x, y: round(start.y + 56 - PAGE.h) };
-const side = back(DEPTH);
-const right = FRONT.x + FRONT.w;
-// The proposal is drawn in front of the last divider and again behind it. Only
-// one shows at a time, and they trade places while it is clear of the drawer.
+// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
-<div
-  class="law aspect-video w-full"
-  aria-hidden="true"
-  style={`--step-x:${STEP.x};--step-y:${STEP.y}`}
->
-  <Backdrop
-    opening={{
-      x: side.x - 4,
-      y: side.y - 10,
-      w: FRONT.w + 8,
-      h: FRONT.h + 12,
-    }}
-  />
-  <svg class="drawer" viewBox="0 0 640 360" aria-hidden="true">
-    <path
-      class="recess"
-      d={`M${side.x - 4} ${side.y - 10}h${FRONT.w + 8}v${FRONT.h + 12}h${-FRONT.w - 8}Z`}
-    />
-    <path
-      class="shade"
-      d={`M${side.x + FRONT.w} ${side.y}l74 62V${360}H${side.x}V${side.y + FRONT.h}h${FRONT.w}Z`}
-    />
-    <g class="cast">
-      <rect x={page.x} y={page.y} width={PAGE.w} height={PAGE.h} />
-    </g>
-    <path
-      class="inside"
-      d={`M${FRONT.x} ${FRONT.y}L${side.x} ${side.y}h${FRONT.w}v${FRONT.h}L${FRONT.x} ${FRONT.y + FRONT.h}Z`}
-    />
-    <path
-      class="rim"
-      d={`M${FRONT.x} ${FRONT.y}L${side.x} ${side.y}h${LIP}L${FRONT.x + LIP} ${FRONT.y}Z`}
-    />
-
-    {stages.toReversed().map(({ name, depth, sheets, tab, outline }) => (
-      <Fragment>
-        {sheets.toReversed().map((offset, i) => {
-          const { x, y } = back(depth + offset);
-          return (
-            <path
-              class="sheet"
-              d={`M${x + LIP + 5} ${round(y + 60)}v${-66 - (i % 2) * 3}h${DIVIDER.w - 10}v${66 + (i % 2) * 3}Z`}
-            />
-          );
-        })}
-        {(name === "Closed" || name === "Proposal") && (
-          <g class:list={["page", name === "Closed" ? "behind" : "before"]}>
-            <g transform={`translate(${page.x} ${page.y})`}>
-              <path
-                class="thickness"
-                d={`M${PAGE.w} 0l4-3v${PAGE.h}l-4 3ZM0 0l4-3h${PAGE.w}l-4 3Z`}
-              />
-              <rect class="paper" width={PAGE.w} height={PAGE.h} />
-              <text class="label" x="16" y="30">
-                Legal fees
-              </text>
-              <text class="amount" x="16" y="57">
-                R$ 6,500
-              </text>
-              <path
-                class="rule"
-                d="M16 74h68M16 84h52M16 112h164M16 124h164M16 136h164M16 148h96"
-              />
-              <g transform={`translate(${SEAL.x} ${SEAL.y})`}>
-                <circle class="blank" r="33" />
-                {Array.from({ length: SEAL.petals }, (_, i) => (
-                  <ellipse
-                    class="petal"
-                    style={`--turn:${(i * 180) / SEAL.petals}deg`}
-                    rx="37"
-                    ry="22"
-                  />
-                ))}
-                <g class="mark">
-                  <circle r="16" />
-                  <path d="M-7 .5L-2 5.5 7.5-5" />
-                </g>
-              </g>
-            </g>
-          </g>
-        )}
-        <g class:list={["divider", name.toLowerCase()]}>
-          <path d={outline} />
-          <text x={tab.x} y={tab.y}>
-            {name}
-          </text>
-        </g>
-      </Fragment>
-    ))}
-
-    <path
-      class="flank"
-      d={`M${right} ${FRONT.y}L${side.x + FRONT.w} ${side.y}v${FRONT.h}L${right} ${FRONT.y + FRONT.h}Z`}
-    />
-    <path
-      class="flank-hatch"
-      d={Array.from({ length: 24 }, (_, i) => {
-        const { x, y } = back((DEPTH * (i + 1)) / 25);
-        return `M${round(x + FRONT.w)} ${y}v${FRONT.h}`;
-      }).join("")}
-    />
-    <path
-      class="rim"
-      d={`M${right} ${FRONT.y}L${side.x + FRONT.w} ${side.y}h${-LIP}L${right - LIP} ${FRONT.y}Z`}
-    />
-    <rect
-      class="panel"
-      x={FRONT.x}
-      y={FRONT.y}
-      width={FRONT.w}
-      height={FRONT.h}
-    />
-    <rect
-      class="plate"
-      x={FRONT.x + 106}
-      y={FRONT.y + 13}
-      width="108"
-      height="27"
-    />
-    <text class="title" x={FRONT.x + 160} y={FRONT.y + 32}>Pipeline</text>
-    <path
-      class="handle"
-      d={`M${FRONT.x + 136} ${FRONT.y + 53}h48q0 20-24 20t-24-20Z`}
-    />
-  </svg>
+<div class="law aspect-video w-full" aria-hidden="true" style={coverStyle}>
+  <Backdrop opening={drawerOpening} />
+  <Fragment set:html={renderCoverSvg()} />
 </div>
 
-<style>
+<style is:global>
 /* Registrations are global to the page, hence the prefix. */
 @property --law-travel {
   syntax: "<number>";
@@ -230,7 +62,7 @@ const right = FRONT.x + FRONT.w;
 }
 
 /* Entering: out of the drawer, accepted in the open, filed under Closed. */
-:global(.content-row:is(:hover, :focus-visible, [data-in-view])) .law {
+.content-row:is(:hover, :focus-visible, [data-in-view]) .law {
   --on: 1;
   --lift-timing: 440ms var(--out);
   --land-timing: 380ms var(--in-out) 960ms;
@@ -241,132 +73,123 @@ const right = FRONT.x + FRONT.w;
   --arrive-timing: 180ms ease 1220ms;
 }
 
-svg {
+.law .drawer {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-}
-.drawer {
   stroke-linejoin: round;
 }
-.recess {
+.law .drawer .recess {
   fill: light-dark(
     color-mix(in oklab, var(--ink) 62%, var(--ground)),
     color-mix(in oklab, var(--ground) 30%, #000)
   );
 }
-.shade,
-.cast {
+.law .drawer .shade,
+.law .drawer .cast {
   fill: var(--shadow);
 }
-.inside {
+.law .drawer .inside {
   fill: light-dark(
     color-mix(in oklab, var(--ink) 34%, var(--ground)),
     color-mix(in oklab, var(--ground) 60%, #000)
   );
 }
-.rim,
-.panel,
-.flank {
+.law .drawer .rim,
+.law .drawer .panel,
+.law .drawer .flank {
   fill: var(--body);
   stroke: var(--ink);
   stroke-width: 1.4;
 }
-.flank {
+.law .drawer .flank {
   fill: light-dark(
     color-mix(in oklab, var(--ink) 8%, var(--ground)),
     color-mix(in oklab, var(--ink) 8%, var(--ground))
   );
 }
-.flank-hatch {
+.law .drawer .flank-hatch {
   stroke: var(--ink);
   opacity: 0.4;
 }
-.plate {
+.law .drawer .plate {
   fill: var(--card);
   stroke: var(--ink);
   stroke-width: 1.4;
 }
-.handle {
+.law .drawer .handle {
   fill: var(--ink);
 }
-.sheet {
+.law .drawer .sheet {
   fill: var(--card);
   stroke: var(--line);
 }
 
-text {
+.law .drawer text {
   font-family: var(--font-body);
   font-size: 15.5px;
   font-weight: 600;
   fill: var(--ink);
 }
-.title {
+.law .drawer .title {
   font-size: 17px;
   text-anchor: middle;
 }
-.divider {
-  path {
-    fill: var(--body);
-    stroke: var(--ink);
-    stroke-width: 1.3;
-  }
-  text {
-    text-anchor: middle;
-  }
+.law .drawer .divider path {
+  fill: var(--body);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+.law .drawer .divider text {
+  text-anchor: middle;
 }
 /* The stage that holds the proposal is the inked one. */
-.proposal,
-.closed {
+.law .drawer .proposal,
+.law .drawer .closed {
   --held: calc(1 - var(--on));
-
-  path {
-    fill: color-mix(in oklab, var(--ink) calc(var(--held) * 100%), var(--body));
-    stroke: color-mix(
-      in oklab,
-      var(--ground) calc(var(--held) * 100%),
-      var(--ink)
-    );
-    transition:
-      fill var(--leave-timing),
-      stroke var(--leave-timing);
-  }
-  text {
-    fill: color-mix(
-      in oklab,
-      var(--ground) calc(var(--held) * 100%),
-      var(--ink)
-    );
-    transition: fill var(--leave-timing);
-  }
 }
-.closed {
+.law .drawer .proposal path,
+.law .drawer .closed path {
+  fill: color-mix(in oklab, var(--ink) calc(var(--held) * 100%), var(--body));
+  stroke: color-mix(
+    in oklab,
+    var(--ground) calc(var(--held) * 100%),
+    var(--ink)
+  );
+  transition:
+    fill var(--leave-timing),
+    stroke var(--leave-timing);
+}
+.law .drawer .proposal text,
+.law .drawer .closed text {
+  fill: color-mix(in oklab, var(--ground) calc(var(--held) * 100%), var(--ink));
+  transition: fill var(--leave-timing);
+}
+.law .drawer .closed {
   --held: var(--on);
   --leave-timing: var(--arrive-timing);
 }
 
-.paper {
+.law .drawer .paper {
   fill: var(--ink);
 }
-.thickness {
+.law .drawer .thickness {
   fill: var(--line);
 }
-.page {
-  text {
-    fill: var(--ground);
-  }
-  .label {
-    font-size: 14px;
-    font-weight: 500;
-    opacity: 0.75;
-  }
-  .amount {
-    font-size: 20px;
-  }
+.law .drawer .page text {
+  fill: var(--ground);
 }
-.rule {
+.law .drawer .page .label {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.law .drawer .page .amount {
+  font-size: 20px;
+}
+.law .drawer .rule {
   stroke: var(--ground);
   stroke-width: 2;
   opacity: 0.35;
@@ -374,8 +197,8 @@ text {
 
 /* Height is lift minus land, so the page rises and falls while time runs in one
    direction. It rests a little raised, and is pushed all the way in once filed. */
-.page,
-.cast {
+.law .drawer .page,
+.law .drawer .cast {
   --law-travel: var(--on);
   --law-lift: var(--on);
   --law-land: var(--on);
@@ -397,29 +220,29 @@ text {
     --law-lift var(--lift-timing),
     --law-land var(--land-timing);
 }
-.before {
+.law .drawer .before {
   opacity: calc((0.5 - var(--law-travel)) * 9999);
 }
-.behind {
+.law .drawer .behind {
   opacity: calc((var(--law-travel) - 0.5) * 9999);
 }
-.cast rect {
+.law .drawer .cast rect {
   transform: translate(34px, 22px);
 }
 
 /* Acceptance: one outline turns on itself and leaves a rosette behind. */
-.blank,
-.petal {
+.law .drawer .blank,
+.law .drawer .petal {
   fill: none;
   stroke: var(--ground);
 }
-.blank {
+.law .drawer .blank {
   stroke-width: 1.4;
   stroke-dasharray: 4 4;
   opacity: calc(0.7 - var(--on));
   transition: opacity var(--seal-timing);
 }
-.petal {
+.law .drawer .petal {
   stroke-width: 1.1;
   opacity: var(--on);
   transform: rotate(calc(var(--turn) * var(--on)));
@@ -427,20 +250,19 @@ text {
     transform var(--seal-timing),
     opacity var(--seal-timing);
 }
-.mark {
+.law .drawer .mark {
   fill: var(--ground);
   opacity: var(--on);
   transform: scale(calc(1.5 - 0.5 * var(--on)));
   transition:
     transform var(--mark-timing),
     opacity var(--mark-timing);
-
-  path {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 3.2;
-    stroke-linecap: round;
-  }
+}
+.law .drawer .mark path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linecap: round;
 }
 
 @media (prefers-reduced-motion: reduce) {
