@@ -1,0 +1,702 @@
+---
+import { highBlocks, lowBlocks, trees } from "./city";
+
+// Drawn in plan and projected: central Rome stands on the ground, the itinerary
+// floats above it, and a thread ties each stop to its place. Moving a stop to
+// another day swings its thread while the place stays where it is.
+//
+// Nothing here uses an SVG id, so any number of covers can share a page.
+type Point = [x: number, y: number];
+
+const CX = 0.88;
+const CY = 0.44;
+const ORIGIN = { x: 318, y: 184 };
+const round = (value: number) => Math.round(value * 10) / 10;
+const plane = (z = 0) =>
+  `matrix(${CX} ${CY} ${-CX} ${CY} ${ORIGIN.x} ${round(ORIGIN.y - z)})`;
+const project = ([x, y]: Point, z = 0) => ({
+  x: round(ORIGIN.x + (x - y) * CX),
+  y: round(ORIGIN.y + (x + y) * CY - z),
+});
+const polyline = (points: { x: number; y: number }[]) =>
+  points.map(({ x, y }) => `${x} ${y}`).join("L");
+
+const tiber =
+  "M28-420C20-380 4-362 2-330S-12-270-10-247-8-222 0-202 22-168 36-146 52-100 44-78 34-48 19-36-14-28-34-21-62-20-64-4-58 10-61 22-52 42-39 55-10 78 7 98 36 122 63 125 90 130 94 147 94 168 85 182 70 198 59 212 26 270 19 299 2 350-6 400";
+const bridges =
+  "M-21-198L22-206M26-90L63-67M-39-39L-29-4M15 80L0 115M69 168L102 196";
+// Blocks get their walls from copies of the roof stacked below it. Repeated
+// outlines compress to almost nothing, unlike a separate path for the walls.
+const buildings = [
+  { roofs: lowBlocks, floors: [0, 2.2], height: 4.4 },
+  { roofs: highBlocks, floors: [0, 3, 6], height: 9 },
+];
+
+const SLAB = { x: -171, y: -65, w: 164, z: 58, depth: 10 };
+const ROW = 35;
+const TILE = { x: SLAB.x + 8, w: SLAB.w - 16, h: ROW - 8, depth: 6 };
+const TOP = SLAB.z + TILE.depth;
+const slabLength = ROW * 6 + 10;
+const rowY = (row: number) => SLAB.y + 9 + row * ROW;
+
+const days = [
+  { day: 1, row: 0, shift: 0 },
+  { day: 2, row: 3, shift: -1 },
+];
+// `shift` is how many rows the stop travels when the Colosseum changes days.
+const stops: {
+  name: string;
+  day: 1 | 2;
+  row: number;
+  shift: number;
+  at: Point;
+}[] = [
+  { name: "Villa Borghese", day: 1, row: 1, shift: 0, at: [155, -185] },
+  { name: "Trevi Fountain", day: 2, row: 4, shift: -1, at: [129, -12] },
+  { name: "Trastevere", day: 2, row: 5, shift: 0, at: [43, 135] },
+  { name: "Colosseum", day: 1, row: 2, shift: 2, at: [203, 112] },
+];
+const held = stops[3];
+// Picking a stop up pulls it past the edge of the itinerary, then raises it.
+const OUT = { x: round(22 * CX), y: round(22 * CY - 22) };
+
+function sides(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  z: number,
+  depth: number,
+) {
+  const left = project([x, y + h], z);
+  const near = project([x + w, y + h], z);
+  const right = project([x + w, y], z);
+  return {
+    front: `M${left.x} ${left.y}L${near.x} ${near.y}v${depth}L${left.x} ${round(left.y + depth)}Z`,
+    side: `M${near.x} ${near.y}L${right.x} ${right.y}v${depth}L${near.x} ${round(near.y + depth)}Z`,
+  };
+}
+
+const slab = sides(SLAB.x, SLAB.y, SLAB.w, slabLength, SLAB.z, SLAB.depth);
+const slabHatch = Array.from({ length: Math.floor(slabLength / 5) }, (_, i) => {
+  const { x, y } = project([SLAB.x + SLAB.w, SLAB.y + 4 + i * 5], SLAB.z);
+  return `M${x} ${y}v${SLAB.depth}`;
+}).join("");
+const SHADE = { x: SLAB.x + 30, y: SLAB.y + 30 };
+const shadeHatch = Array.from(
+  { length: Math.floor(SLAB.w / 5) },
+  (_, i) => `M${SHADE.x + 2 + i * 5} ${SHADE.y}v${slabLength}`,
+).join("");
+
+// The Colosseum as people remember it: the tall outer facade on one side, broken
+// off at a slant, and the lower ring it used to enclose showing beside it.
+// Angles run clockwise in plan; 142 is the far left of the drawing, -38 the far
+// right, and everything between them faces the viewer.
+const FACADE = { from: 200, slant: 52, to: 32, height: 39 };
+const RING = { scale: 0.86, height: 26 };
+const TIER = 13;
+const at = (angle: number, z: number, scale = 1) => {
+  const radians = (angle * Math.PI) / 180;
+  return project(
+    [
+      held.at[0] + Math.cos(radians) * 42 * scale,
+      held.at[1] + Math.sin(radians) * 33 * scale,
+    ],
+    z,
+  );
+};
+const arc = (from: number, to: number, z: number, scale = 1) => {
+  const steps = Math.ceil(Math.abs(to - from) / 8);
+  return Array.from({ length: steps + 1 }, (_, i) =>
+    at(from + ((to - from) * i) / steps, z, scale),
+  );
+};
+const shape = (...points: { x: number; y: number }[][]) =>
+  `M${polyline(points.flat())}Z`;
+const oval = (z: number, scale: number) => shape(arc(0, 352, z, scale));
+// Openings are drawn on the curved wall, so they narrow as it turns away.
+const arcade = (angles: number[], z: number, scale = 1) =>
+  angles
+    .map((angle) =>
+      shape(
+        [at(angle + 5, z, scale), at(angle + 5, z + 5.5, scale)],
+        [at(angle + 3, z + 8, scale), at(angle, z + 9, scale)],
+        [at(angle - 3, z + 8, scale), at(angle - 5, z + 5.5, scale)],
+        [at(angle - 5, z, scale)],
+      ),
+    )
+    .join("");
+const facadeBays = [132, 116, 100, 84, 68, 52];
+const ringBays = [20, 4, -12, -27];
+---
+
+<div
+  class="trip aspect-video w-full"
+  aria-hidden="true"
+  style={`--row-x:${round(-ROW * CX)};--row-y:${round(ROW * CY)};--out-x:${OUT.x};--out-y:${OUT.y}`}
+>
+  <svg class="city" viewBox="0 0 640 360" aria-hidden="true">
+    <g transform={plane()}>
+      <path class="river bank" d={tiber} />
+      <path class="river water" d={tiber} />
+      <path class="river ripple" d={tiber} />
+      <path class="river stream" d={tiber} />
+      <path class="bridge-edge" d={bridges} />
+      <path class="bridge" d={bridges} />
+      <path class="island" d="M30 110q14-6 29 5-14 8-29-5Z" />
+    </g>
+    {buildings.map(({ roofs, floors, height }) => (
+      <Fragment>
+        {floors.map((z) => (
+          <path class="block-side" transform={plane(z)} d={roofs} />
+        ))}
+        <path class="block" transform={plane(height)} d={roofs} />
+      </Fragment>
+    ))}
+    <path class="tree-side" transform={plane(1)} d={trees} />
+    <path class="tree" transform={plane(5)} d={trees} />
+  </svg>
+
+  <svg class="plan" viewBox="0 0 640 360" aria-hidden="true">
+    <g transform={plane()}>
+      <path
+        class="shade"
+        d={`M${SHADE.x} ${SHADE.y}h${SLAB.w}v${slabLength}h${-SLAB.w}Z`}
+      />
+      <path class="shade-hatch" d={shadeHatch} />
+    </g>
+
+    <g class="colosseum">
+      <path
+        class="inside"
+        d={shape(
+          arc(FACADE.from, 142, FACADE.height),
+          arc(142, FACADE.from, 0),
+        )}
+      />
+      <path
+        d={shape(
+          arc(142, -38, RING.height, RING.scale),
+          arc(-38, 142, 0, RING.scale),
+        )}
+      />
+      <path d={oval(RING.height, RING.scale)} />
+      <path class="inside" d={oval(RING.height, 0.66)} />
+      <path class="floor" d={oval(RING.height - 5, 0.4)} />
+      <path
+        class="opening"
+        d={[2, 2 + TIER].map((z) => arcade(ringBays, z, RING.scale)).join("")}
+      />
+      <path
+        d={shape(arc(142, FACADE.slant, FACADE.height), arc(FACADE.to, 142, 0))}
+      />
+      <path
+        class="opening"
+        d={arcade(facadeBays, 2) +
+          arcade(facadeBays, 2 + TIER) +
+          arcade(facadeBays.slice(0, -1), 2 + TIER * 2)}
+      />
+    </g>
+
+    <path class="slab" d={slab.front + slab.side} />
+    <path class="slab-hatch" d={slabHatch} />
+    <rect
+      class="slab"
+      transform={plane(SLAB.z)}
+      x={SLAB.x}
+      y={SLAB.y}
+      width={SLAB.w}
+      height={slabLength}
+    />
+    {days.map(({ day, row, shift }) => (
+      <g class="carried" style={`--shift:${shift}`}>
+        <g transform={plane(SLAB.z)}>
+          <rect
+            class="badge"
+            x={TILE.x}
+            y={rowY(row) + 1}
+            width="25"
+            height="25"
+            rx="6"
+          />
+          <text class="badge-day" x={TILE.x + 12.5} y={rowY(row) + 19.5}>
+            {day}
+          </text>
+          <text x={TILE.x + 35} y={rowY(row) + 19.5}>
+            Day {day}
+          </text>
+        </g>
+      </g>
+    ))}
+    <g class="slot carried held" style={`--shift:${held.shift}`}>
+      <rect
+        transform={plane(SLAB.z)}
+        x={TILE.x}
+        y={rowY(held.row)}
+        width={TILE.w}
+        height={TILE.h}
+        rx="3"
+      />
+    </g>
+
+    {/* Each tile covers the threads before it; the held stop stays on top. */}
+    {stops.map((stop) => {
+      const { name, day, row, shift, at: place } = stop;
+      const isHeld = stop === held;
+      const y = rowY(row);
+      const { front, side } = sides(TILE.x, y, TILE.w, TILE.h, TOP, TILE.depth);
+      const ground = project(place, isHeld ? RING.height - 5 : 0);
+      const pin = project(place, isHeld ? 76 : 24);
+      const radius = isHeld ? 16 : 13;
+      const head = project([TILE.x + TILE.w, y + TILE.h / 2], TOP);
+      const dx = round(head.x - pin.x);
+      const dy = round(head.y - pin.y);
+      const sag = round(Math.hypot(dx, dy) * 0.19);
+      // Where the thread ends up, for the ink that runs down it afterwards.
+      const endX = round(dx - shift * ROW * CX);
+      const endY = round(dy + shift * ROW * CY);
+      return (
+        <Fragment>
+          <g class:list={["stop", isHeld ? "held" : `day-${day}`]}>
+            <g
+              class="thread"
+              style={`--shift:${shift};--sag:${sag};--dx:${dx};--dy:${dy};--x:${pin.x};--y:${pin.y}`}
+            >
+              <path class="casing" d="M0 0Q1 .5 0 1" />
+              <path d="M0 0Q1 .5 0 1" />
+            </g>
+            {day === 2 && (
+              <path
+                class="ink"
+                pathLength="1"
+                d={`M${round(pin.x + endX)} ${round(pin.y + endY)}Q${round(pin.x + endX / 2)} ${round(pin.y + endY / 2 + sag)} ${pin.x} ${pin.y}`}
+              />
+            )}
+            <ellipse class="foot" cx={ground.x} cy={ground.y} rx="7" ry="3.5" />
+            <path class="stem" d={`M${ground.x} ${ground.y}V${pin.y}`} />
+            <circle class="pin" cx={pin.x} cy={pin.y} r={radius} />
+            <svg
+              aria-hidden="true"
+              x={pin.x - 10}
+              y={pin.y - 12}
+              width="20"
+              height="24"
+              overflow="hidden"
+            >
+              <g class="roll">
+                <text class="numeral" x="10" y="17.5">
+                  {day}
+                </text>
+                {isHeld && (
+                  <text class="numeral" x="10" y="43.5">
+                    2
+                  </text>
+                )}
+              </g>
+            </svg>
+          </g>
+          {isHeld && (
+            <g class="cast carried held" style={`--shift:${shift}`}>
+              <rect
+                transform={plane(SLAB.z)}
+                x={TILE.x}
+                y={y}
+                width={TILE.w}
+                height={TILE.h}
+                rx="3"
+              />
+            </g>
+          )}
+          <g
+            class:list={["tile carried", isHeld && "held"]}
+            style={`--shift:${shift}`}
+          >
+            <path class="tile-side" d={front + side} />
+            <g transform={plane(TOP)}>
+              <rect x={TILE.x} y={y} width={TILE.w} height={TILE.h} rx="2" />
+              <circle
+                class="photo"
+                cx={TILE.x + 15}
+                cy={y + TILE.h / 2}
+                r="8"
+              />
+              <text class="name" x={TILE.x + 31} y={y + 19}>
+                {name}
+              </text>
+            </g>
+            <circle class="knot" cx={head.x} cy={head.y} r="2.4" />
+          </g>
+        </Fragment>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+/* Registrations are global to the page, hence the prefix. */
+@property --trip-travel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --trip-lift {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --trip-land {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --trip-slack {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.trip {
+  --ground: var(--color-background);
+  --ink: var(--color-foreground);
+  --line: color-mix(in oklab, var(--ink) 58%, var(--ground));
+  --street: light-dark(
+    color-mix(in oklab, var(--ink) 7%, var(--ground)),
+    color-mix(in oklab, var(--ink) 3%, var(--ground))
+  );
+  --roof: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 11.5%, var(--ground))
+  );
+  --wall: light-dark(
+    color-mix(in oklab, var(--ink) 24%, var(--ground)),
+    color-mix(in oklab, var(--ground) 45%, #000)
+  );
+  --water: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    var(--ground)
+  );
+  --current: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 30%, var(--ground))
+  );
+  --leaf: color-mix(in oklab, var(--ink) 30%, var(--ground));
+  --slab: light-dark(
+    var(--color-muted),
+    color-mix(in oklab, var(--ink) 17%, var(--ground))
+  );
+  --tile: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 27%, var(--ground))
+  );
+  --shadow: light-dark(rgb(0 0 0 / 14%), rgb(0 0 0 / 55%));
+  --in-out: cubic-bezier(0.65, 0, 0.2, 1);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --back: cubic-bezier(0.4, 0, 0.1, 1);
+  --spring: cubic-bezier(0.3, 1.9, 0.5, 1);
+
+  --side: light-dark(
+    color-mix(in oklab, var(--ink) 10%, var(--ground)),
+    color-mix(in oklab, var(--ink) 9%, var(--ground))
+  );
+  --face: var(--tile);
+  --edge: var(--line);
+  --text: var(--ink);
+  --weight: 1.1px;
+
+  /* Leaving: back in one quick move, from wherever the stop was. */
+  --on: 0;
+  --lift-timing: 240ms var(--in-out) 220ms;
+  --land-timing: 180ms var(--out);
+  --slack-timing: 180ms var(--out);
+  --carry-timing: 400ms var(--back);
+  --yield-timing: 360ms var(--back);
+  --ink-timing: 0ms 120ms;
+  --ink-fade: 120ms;
+  --settle-timing: 180ms ease;
+
+  /* What a stop does on cue: rise off the itinerary and come back down. */
+  --rise: 0;
+  --travel-timing: var(--yield-timing);
+
+  position: relative;
+  overflow: hidden;
+  background: var(--street);
+  pointer-events: none;
+}
+
+/* Entering: pick up, carry across the day and set down. Then ink runs down the
+   threads of that day, and the map changes when it arrives. */
+:global(.content-row:is(:hover, :focus-visible, [data-in-view])) .trip {
+  --on: 1;
+  --lift-timing: 300ms var(--out);
+  --land-timing: 260ms var(--in-out) 600ms;
+  --slack-timing: 520ms var(--spring) 700ms;
+  --carry-timing: 600ms var(--in-out) 120ms;
+  --yield-timing: 440ms var(--in-out) 260ms;
+  --ink-timing: 420ms var(--in-out) 800ms;
+  --ink-fade: 0ms;
+  --settle-timing: 300ms var(--in-out) 1060ms;
+}
+
+.held {
+  --side: color-mix(in oklab, var(--ink) 72%, var(--ground));
+  --face: var(--ink);
+  --edge: var(--ink);
+  --text: var(--ground);
+  --weight: 1.7px;
+  --rise: var(--on);
+  --travel-timing: var(--carry-timing);
+}
+
+svg {
+  display: block;
+}
+.city,
+.plan {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Its own layer: hundreds of outlines that the moving threads never repaint. */
+.city {
+  mask-image: linear-gradient(rgb(0 0 0 / 45%), #000 55%);
+  will-change: transform;
+}
+
+.river,
+.bridge,
+.bridge-edge {
+  fill: none;
+}
+/* Strokes of one course stacked from wide to narrow draw the water lines. */
+.bank {
+  stroke: var(--line);
+  stroke-width: 28;
+}
+.water {
+  stroke: var(--water);
+  stroke-width: 25.5;
+}
+.ripple {
+  stroke: var(--current);
+  stroke-width: 13.5;
+}
+.stream {
+  stroke: var(--water);
+  stroke-width: 11;
+}
+.bridge-edge {
+  stroke: var(--line);
+  stroke-width: 9;
+}
+.bridge {
+  stroke: var(--roof);
+  stroke-width: 6.5;
+}
+.island {
+  fill: var(--roof);
+  stroke: var(--line);
+}
+.block {
+  fill: var(--roof);
+}
+.block-side {
+  fill: var(--wall);
+}
+.tree,
+.tree-side {
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.tree {
+  stroke: var(--leaf);
+}
+.tree-side {
+  stroke: var(--wall);
+}
+
+.colosseum {
+  --stone: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 44%, var(--ground))
+  );
+  fill: var(--stone);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.inside {
+  fill: color-mix(in oklab, #000 26%, var(--stone));
+}
+.floor {
+  stroke: none;
+}
+.opening {
+  fill: light-dark(var(--ink), var(--ground));
+  stroke: none;
+}
+
+text {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  fill: var(--text);
+  stroke: none;
+}
+.shade {
+  fill: var(--shadow);
+}
+.shade-hatch {
+  stroke: var(--ink);
+  opacity: 0.22;
+}
+.slab {
+  fill: var(--slab);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.slab-hatch {
+  stroke: var(--ink);
+  opacity: 0.45;
+}
+.badge {
+  fill: var(--ink);
+}
+.badge-day,
+.numeral {
+  text-anchor: middle;
+}
+.badge-day {
+  fill: var(--ground);
+}
+.numeral {
+  font-size: 15.5px;
+}
+.name {
+  font-size: 16px;
+  font-weight: 500;
+}
+.tile {
+  fill: var(--face);
+  stroke: var(--edge);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.tile-side {
+  fill: var(--side);
+}
+.photo {
+  fill: var(--side);
+}
+.held .photo {
+  fill: var(--ground);
+}
+.knot {
+  fill: var(--edge);
+  stroke: none;
+}
+.slot {
+  fill: none;
+  stroke: var(--ink);
+  stroke-dasharray: 4 3;
+}
+.cast {
+  fill: light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 34%));
+}
+.foot {
+  fill: var(--ink);
+}
+.stem,
+.pin {
+  fill: var(--face);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+/* One set of numbers drives a tile and its thread, so they never part. Height
+   is lift minus land: it rises and falls while time runs in one direction. */
+.carried,
+.thread {
+  --trip-travel: var(--on);
+  --trip-lift: var(--rise);
+  --trip-land: var(--rise);
+  --trip-slack: var(--rise);
+  --height: calc(var(--trip-lift) - var(--trip-land));
+  --row: calc(var(--trip-travel) * var(--shift));
+  --move-x: calc(var(--row) * var(--row-x) + var(--height) * var(--out-x));
+  --move-y: calc(var(--row) * var(--row-y) + var(--height) * var(--out-y));
+  transition:
+    --trip-travel var(--travel-timing),
+    --trip-lift var(--lift-timing),
+    --trip-land var(--land-timing),
+    --trip-slack var(--slack-timing);
+}
+.carried {
+  transform: translate(calc(var(--move-x) * 1px), calc(var(--move-y) * 1px));
+}
+/* The slot marks where the stop would land, so it stays on the slab. */
+.slot {
+  --out-x: 0;
+  --out-y: 0;
+  opacity: var(--height);
+}
+/* The shadow stays on the slab too, and slips away as the stop rises. */
+.cast {
+  --out-x: 2;
+  --out-y: 12;
+  opacity: var(--height);
+}
+/* Maps the unit curve onto foot and head, so the sag always points down.
+   Lifting pulls the thread taut; landing lets it swing once and rest. */
+.thread {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: var(--weight);
+  transform: matrix(
+    0,
+    calc(var(--sag) * (1 - 0.75 * (var(--trip-lift) - var(--trip-slack)))),
+    calc(var(--dx) + var(--move-x)),
+    calc(var(--dy) + var(--move-y)),
+    var(--x),
+    var(--y)
+  );
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+.casing {
+  stroke: var(--roof);
+  stroke-width: calc(var(--weight) + 3px);
+}
+
+.ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--on));
+  opacity: var(--on);
+  transition:
+    stroke-dashoffset var(--ink-timing),
+    opacity var(--ink-fade);
+}
+.roll {
+  transform: translateY(calc(var(--rise) * -26px));
+  transition: transform var(--settle-timing);
+}
+.stop {
+  transition: opacity var(--settle-timing);
+}
+.day-1 {
+  opacity: calc(1 - var(--on) * 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip * {
+    transition-delay: 0s !important;
+  }
+}
+</style>
