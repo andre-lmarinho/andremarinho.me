@@ -1,0 +1,123 @@
+---
+import { highBlocks, lowBlocks, trees } from "./city";
+
+// Central Rome around the itinerary: the Tiber with its bridges, the blocks and the
+// trees of Villa Borghese, drawn in plan and projected in flat tones, which leaves
+// the ink to the itinerary and the Colosseum.
+interface Props {
+  /** The projection of the plan, raised by a height. */
+  plane: (z?: number) => string;
+}
+const { plane } = Astro.props;
+
+const tiber =
+  "M28-420C20-380 4-362 2-330S-12-270-10-247-8-222 0-202 22-168 36-146 52-100 44-78 34-48 19-36-14-28-34-21-62-20-64-4-58 10-61 22-52 42-39 55-10 78 7 98 36 122 63 125 90 130 94 147 94 168 85 182 70 198 59 212 26 270 19 299 2 350-6 400";
+const bridges =
+  "M-21-198L22-206M26-90L63-67M-39-39L-29-4M15 80L0 115M69 168L102 196";
+// Blocks get their walls from copies of the roof stacked below it. Repeated
+// outlines compress to almost nothing, unlike a separate path for the walls.
+const buildings = [
+  { roofs: lowBlocks, floors: [0, 2.2], height: 4.4 },
+  { roofs: highBlocks, floors: [0, 3, 6], height: 9 },
+];
+---
+
+<svg viewBox="0 0 640 360" aria-hidden="true">
+  <g transform={plane()}>
+    <path class="river bank" d={tiber} />
+    <path class="river water" d={tiber} />
+    <path class="river ripple" d={tiber} />
+    <path class="river stream" d={tiber} />
+    <path class="bridge-edge" d={bridges} />
+    <path class="bridge" d={bridges} />
+    <path class="island" d="M30 110q14-6 29 5-14 8-29-5Z" />
+  </g>
+  {buildings.map(({ roofs, floors, height }) => (
+    <Fragment>
+      {floors.map((z) => (
+        <path class="block-side" transform={plane(z)} d={roofs} />
+      ))}
+      <path class="block" transform={plane(height)} d={roofs} />
+    </Fragment>
+  ))}
+  <path class="tree-side" transform={plane(1)} d={trees} />
+  <path class="tree" transform={plane(5)} d={trees} />
+</svg>
+
+<style>
+svg {
+  --wall: light-dark(
+    color-mix(in oklab, var(--ink) 24%, var(--ground)),
+    color-mix(in oklab, var(--ground) 45%, #000)
+  );
+  --water: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    var(--ground)
+  );
+  --current: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 30%, var(--ground))
+  );
+  --leaf: color-mix(in oklab, var(--ink) 30%, var(--ground));
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(rgb(0 0 0 / 45%), #000 55%);
+  /* Its own layer: hundreds of outlines that the moving threads never repaint. */
+  will-change: transform;
+}
+.river,
+.bridge,
+.bridge-edge {
+  fill: none;
+}
+/* Strokes of one course stacked from wide to narrow draw the water lines. */
+.bank {
+  stroke: var(--line);
+  stroke-width: 28;
+}
+.water {
+  stroke: var(--water);
+  stroke-width: 25.5;
+}
+.ripple {
+  stroke: var(--current);
+  stroke-width: 13.5;
+}
+.stream {
+  stroke: var(--water);
+  stroke-width: 11;
+}
+.bridge-edge {
+  stroke: var(--line);
+  stroke-width: 9;
+}
+.bridge {
+  stroke: var(--roof);
+  stroke-width: 6.5;
+}
+.island {
+  fill: var(--roof);
+  stroke: var(--line);
+}
+.block {
+  fill: var(--roof);
+}
+.block-side {
+  fill: var(--wall);
+}
+.tree,
+.tree-side {
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+.tree {
+  stroke: var(--leaf);
+}
+.tree-side {
+  stroke: var(--wall);
+}
+</style>

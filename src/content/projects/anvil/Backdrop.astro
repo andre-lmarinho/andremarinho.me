@@ -1,0 +1,567 @@
+---
+// The product around the bench: the IDE in its browser window stands behind, the
+// terminal everything runs in lies underneath, and the developer's keyboard is in
+// front. Everything follows the axes of the bench, in flat tones without outlines,
+// which leaves the ink to the steps and the app.
+interface Props {
+  /** The projection of the bench: down its length, across its width, and up. */
+  at: (along: number, across: number, up?: number) => { x: number; y: number };
+  along: { x: number; y: number };
+  across: { x: number; y: number };
+  /** Height of the desk. */
+  table: number;
+}
+const { at, along, across, table } = Astro.props;
+
+const shape = (...points: number[][]) =>
+  `M${points
+    .map(([a, c, up = 0]) => at(a, c, table + up))
+    .map(({ x, y }) => `${x} ${y}`)
+    .join("L")}Z`;
+const block = (
+  a: number,
+  c: number,
+  up: number,
+  l: number,
+  w: number,
+  h: number,
+) => ({
+  side: shape([a, c, up], [a + l, c, up], [a + l, c, up + h], [a, c, up + h]),
+  end: shape(
+    [a + l, c, up],
+    [a + l, c + w, up],
+    [a + l, c + w, up + h],
+    [a + l, c, up + h],
+  ),
+  top: shape(
+    [a, c, up + h],
+    [a + l, c, up + h],
+    [a + l, c + w, up + h],
+    [a, c + w, up + h],
+  ),
+});
+const onDesk = (up = 0) => {
+  const { x, y } = at(0, 0, table + up);
+  return `matrix(${along.x} ${along.y} ${across.x} ${across.y} ${x} ${y})`;
+};
+
+// The window. Its front is drawn flat, with the origin at the foot of its left
+// edge and y growing downwards, then set along the bench.
+const WINDOW = { a: -560, c: 346, l: 704, w: 16, h: 180 };
+const frame = block(WINDOW.a, WINDOW.c, 0, WINDOW.l, WINDOW.w, WINDOW.h);
+const corner = at(WINDOW.a, WINDOW.c, table);
+const front = `matrix(${along.x} ${along.y} 0 1 ${corner.x} ${corner.y})`;
+const PANE = { top: -122, h: 116 };
+const panes = [
+  { x: 6, w: 154 },
+  { x: 164, w: 328 },
+  { x: 496, w: 202 },
+];
+const files = [
+  { y: -103, x: 72, name: "src", folder: true },
+  { y: -84, x: 86, name: "feed.tsx" },
+  { y: -65, x: 86, name: "blog.tsx", open: true },
+  { y: -46, x: 86, name: "post.tsx" },
+  { y: -27, x: 72, name: "tests", folder: true },
+];
+
+// The file in the editor: an indent, then the length and tone of each token.
+type Token = [length: number, tone: "word" | "name" | "quiet"];
+const code: {
+  indent: number;
+  tokens: Token[];
+  change?: "added" | "removed";
+}[] = [
+  {
+    indent: 0,
+    tokens: [
+      [34, "word"],
+      [52, "name"],
+      [26, "quiet"],
+      [70, "quiet"],
+    ],
+  },
+  {
+    indent: 0,
+    tokens: [
+      [34, "word"],
+      [40, "name"],
+      [26, "quiet"],
+      [48, "quiet"],
+    ],
+  },
+  {
+    indent: 0,
+    tokens: [
+      [46, "word"],
+      [58, "name"],
+      [18, "quiet"],
+    ],
+  },
+  {
+    indent: 1,
+    tokens: [
+      [30, "word"],
+      [44, "quiet"],
+      [72, "name"],
+    ],
+    change: "removed",
+  },
+  {
+    indent: 1,
+    tokens: [
+      [30, "word"],
+      [64, "quiet"],
+      [88, "name"],
+      [24, "quiet"],
+    ],
+    change: "added",
+  },
+  {
+    indent: 1,
+    tokens: [
+      [48, "word"],
+      [36, "quiet"],
+      [60, "name"],
+    ],
+    change: "added",
+  },
+  {
+    indent: 2,
+    tokens: [
+      [40, "name"],
+      [82, "quiet"],
+    ],
+  },
+  {
+    indent: 2,
+    tokens: [
+      [62, "name"],
+      [34, "quiet"],
+      [50, "word"],
+    ],
+  },
+  {
+    indent: 1,
+    tokens: [
+      [26, "word"],
+      [44, "name"],
+    ],
+  },
+];
+const lines = code.map(({ indent, tokens, change }, i) => {
+  let x = 206 + indent * 16;
+  return {
+    y: -112 + i * 12.4,
+    change,
+    tokens: tokens.map(([length, tone]) => {
+      const token = { x, length, tone };
+      x += length + 7;
+      return token;
+    }),
+  };
+});
+
+// The terminal: commands and what they print, read along the bench.
+const TERMINAL = { a: -250, c: -34, l: 560, w: 344, h: 4 };
+const terminal = block(
+  TERMINAL.a,
+  TERMINAL.c,
+  0,
+  TERMINAL.l,
+  TERMINAL.w,
+  TERMINAL.h,
+);
+const output = [
+  { c: 268, prompt: true, words: [54, 30, 76] },
+  { c: 242, words: [96, 40, 60, 110] },
+  { c: 216, words: [72, 120, 34] },
+  { c: 190, words: [40, 64, 88, 52, 90] },
+  { c: 164, prompt: true, words: [54, 92, 48] },
+  { c: 138, words: [110, 46, 70, 84, 60] },
+  { c: 112, words: [60, 84, 130, 40, 56] },
+  { c: 86, words: [92, 52, 40, 96, 84] },
+  { c: 60, prompt: true, words: [54, 66, 120, 62, 50] },
+  { c: 34, words: [44, 100, 78, 60, 72] },
+  { c: 8, words: [80, 36, 90, 110, 44] },
+].map(({ c, prompt, words }) => {
+  let a = TERMINAL.a + (prompt ? 44 : 22);
+  return {
+    prompt: prompt && `M${TERMINAL.a + 20} ${c + 7}l12-7-12-7`,
+    text: words
+      .map((length) => {
+        const word = `M${a} ${c}h${length}`;
+        a += length + 14;
+        return word;
+      })
+      .join(""),
+  };
+});
+
+// The keyboard. Keys are listed by width, in units, from the row nearest the bench.
+const UNIT = 35;
+const KEYS = { a: -330, c: -62, l: 16 * UNIT, rows: 5 };
+const deck = block(
+  KEYS.a - 9,
+  KEYS.c - KEYS.rows * UNIT - 9,
+  0,
+  KEYS.l + 18,
+  KEYS.rows * UNIT + 18,
+  7,
+);
+const keys = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
+  [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 1],
+  [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25, 1],
+  [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.75, 1, 1],
+  [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1, 1],
+].flatMap((row, i) => {
+  let a = KEYS.a;
+  return row.map((width, j) => {
+    const key = {
+      ...block(
+        a + 2,
+        KEYS.c - (i + 1) * UNIT + 2,
+        7,
+        width * UNIT - 5,
+        UNIT - 5,
+        8,
+      ),
+      wide: width > 1 && width < 6,
+      at: [a, i, j],
+    };
+    a += width * UNIT;
+    return key;
+  });
+});
+// Only the keys the frame would show.
+const visible = keys.filter(({ at: [a, row] }) => {
+  const { x, y } = at(a + UNIT, KEYS.c - row * UNIT, table + 15);
+  return x > -UNIT && y < 366;
+});
+---
+
+<svg viewBox="0 0 640 360" aria-hidden="true">
+  <path class="room" d="M0 0H640V360H0Z" />
+  <path
+    class="desk"
+    d={shape([-900, 470], [900, 470], [900, -400], [-900, -400])}
+  />
+  <path
+    class="cast"
+    d={shape(
+      [WINDOW.a, WINDOW.c],
+      [WINDOW.a + WINDOW.l, WINDOW.c],
+      [WINDOW.a + WINDOW.l + 60, WINDOW.c - 46],
+      [WINDOW.a, WINDOW.c - 46],
+    )}
+  />
+
+  <path class="turned" d={frame.end} />
+  <path class="lit" d={frame.top} />
+  <path class="frame" d={frame.side} />
+  <g transform={front}>
+    {/* The browser, then the bar of the workspace. */}
+    <path class="lit" d="M250-173H640v17H250Z" />
+    <path
+      class="chosen"
+      d="M450-166v-2a4 4 0 0 1 8 0v2h1v6h-10v-6Zm2 0h4v-2a2 2 0 0 0-4 0Z"
+    />
+    <path class="token name" d="M466-164.500h68" />
+    <path class="token quiet" d="M540-164.500h52" />
+    <path class="icon" d="M662-164.500h22M676-170l6 5.500-6 5.500" />
+    <path class="bar" d={`M0-150H${WINDOW.l}v26H0Z`} />
+    <path class="cast" d="M432-145h132v20H432Z" />
+    <path class="lit" d="M430-147h132v20H430Z" />
+    <path class="chosen" d="M432-145h54v16h-54Z" />
+    <text class="on" x="459" y="-132.500">Code</text>
+    <text x="524" y="-132.500">Preview</text>
+    <path class="cast" d="M638-145h54v20h-54Z" />
+    <path class="chosen" d="M636-147h54v20h-54Z" />
+    <path class="play" d="M644-142.500v11l8-5.500Z" />
+    <text class="on" x="670" y="-132.500">Run</text>
+
+    {panes.map(({ x, w }) => (
+      <>
+        <path class="pane" d={`M${x} ${PANE.top}h${w}v${PANE.h}h${-w}Z`} />
+        <path
+          class="cast"
+          d={`M${x} ${PANE.top}h${w}v4H${x + 4}v${PANE.h - 4}h-4Z`}
+        />
+      </>
+    ))}
+
+    {files.map(({ x, y, name, folder, open }) => (
+      <>
+        {open && <path class="row" d={`M10 ${y - 10}h150v19H10Z`} />}
+        <path
+          class={folder ? "folder" : "file"}
+          d={
+            folder
+              ? `M${x} ${y - 6}h5l2 2h7v9h-14Z`
+              : `M${x + 1} ${y - 7}h7l4 4v9h-11Z`
+          }
+        />
+        <text class={open ? "name open" : "name"} x={x + 19} y={y + 4.5}>
+          {name}
+        </text>
+      </>
+    ))}
+
+    {lines.map(({ y, tokens, change }, i) => (
+      <>
+        {change && (
+          <path class={change} d={`M168 ${y - 6.2}h324v12.400H168Z`} />
+        )}
+        <path class="number" d={`M${i > 6 ? 181 : 184} ${y}H190`} />
+        {tokens.map(({ x, length, tone }) => (
+          <path
+            class:list={["token", tone, change === "added" && "fresh"]}
+            d={`M${x} ${y}h${length}`}
+          />
+        ))}
+      </>
+    ))}
+    <path class="number" d="M484-112v30" />
+
+    {/* The conversation: a request, the answer, and the step it left. */}
+    <path class="cast" d="M564-114h130v26H564Z" />
+    <path class="lit" d="M562-116h130v26H562Z" />
+    <path class="token name" d="M572-107h92M572-98h58" />
+    <circle class="chosen" cx="512" cy="-74" r="6" />
+    <path class="token quiet" d="M526-78h112M526-69h138M526-60h74" />
+    <path class="row" d="M506-48h178v20H506Z" />
+    <path class="check" d="M513-38l4 4 7-8" />
+    <path class="token name" d="M532-38h86" />
+  </g>
+
+  <path
+    class="cast"
+    transform={onDesk()}
+    d={`M${TERMINAL.a + 8} ${TERMINAL.c - 10}h${TERMINAL.l + 4}v${TERMINAL.w}h-12Z`}
+  />
+  <path class="turned" d={terminal.side + terminal.end} />
+  <path class="terminal" d={terminal.top} />
+  <g transform={onDesk(TERMINAL.h)}>
+    {output.map(({ prompt, text }) => (
+      <>
+        {prompt && <path class="prompt" d={prompt} />}
+        <path class={prompt ? "printed typed" : "printed"} d={text} />
+      </>
+    ))}
+  </g>
+
+  <path
+    class="cast"
+    transform={onDesk()}
+    d={`M${KEYS.a} ${KEYS.c - KEYS.rows * UNIT - 20}h${KEYS.l + 26}v${KEYS.rows * UNIT + 20}h-26Z`}
+  />
+  <path class="turned" d={deck.side + deck.end} />
+  <path class="deck" d={deck.top} />
+  {visible.map(({ side, end, top, wide }) => (
+    <>
+      <path class="turned" d={end} />
+      <path class="skirt" d={side} />
+      <path class={wide ? "cap wide" : "cap"} d={top} />
+    </>
+  ))}
+</svg>
+
+<style>
+svg {
+  --lit: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 20%, var(--ground))
+  );
+  --turned: light-dark(
+    color-mix(in oklab, var(--ink) 30%, var(--ground)),
+    color-mix(in oklab, var(--ground) 35%, #000)
+  );
+  --frame: light-dark(
+    color-mix(in oklab, var(--ink) 17%, var(--ground)),
+    color-mix(in oklab, var(--ink) 10%, var(--ground))
+  );
+  --pane: light-dark(
+    color-mix(in oklab, var(--ink) 3%, var(--ground)),
+    color-mix(in oklab, var(--ground) 70%, #000)
+  );
+  --strong: light-dark(
+    color-mix(in oklab, var(--ink) 42%, var(--ground)),
+    color-mix(in oklab, var(--ink) 40%, var(--ground))
+  );
+  --medium: light-dark(
+    color-mix(in oklab, var(--ink) 28%, var(--ground)),
+    color-mix(in oklab, var(--ink) 28%, var(--ground))
+  );
+  --soft: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    color-mix(in oklab, var(--ink) 17%, var(--ground))
+  );
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Its own layer: what moves in front never repaints it. */
+  will-change: transform;
+}
+.room {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 9%, var(--ground)),
+    color-mix(in oklab, var(--ground) 55%, #000)
+  );
+}
+.desk {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 4%, var(--ground)),
+    color-mix(in oklab, var(--ink) 4%, var(--ground))
+  );
+}
+.lit {
+  fill: var(--lit);
+}
+.turned {
+  fill: var(--turned);
+}
+.frame {
+  fill: var(--frame);
+}
+.bar {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 9%, var(--ground)),
+    color-mix(in oklab, var(--ink) 6%, var(--ground))
+  );
+}
+.pane {
+  fill: var(--pane);
+}
+.cast {
+  fill: light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 34%));
+}
+
+text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--strong);
+}
+.name {
+  text-anchor: start;
+}
+.chosen {
+  fill: var(--strong);
+}
+.on {
+  fill: var(--ground);
+}
+.play {
+  fill: var(--ground);
+}
+.row {
+  fill: var(--soft);
+}
+.folder {
+  fill: var(--strong);
+}
+.file {
+  fill: var(--medium);
+}
+.icon,
+.check {
+  fill: none;
+  stroke: var(--strong);
+  stroke-width: 2;
+}
+
+.token,
+.number {
+  fill: none;
+  stroke: var(--medium);
+  stroke-width: 4.4;
+}
+text.name {
+  fill: var(--strong);
+}
+text.open {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 56%, var(--ground)),
+    color-mix(in oklab, var(--ink) 56%, var(--ground))
+  );
+}
+.token.word {
+  stroke: var(--strong);
+}
+.token.quiet,
+.number {
+  stroke: var(--soft);
+}
+.added {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 10%, var(--ground)),
+    color-mix(in oklab, var(--ink) 9%, var(--ground))
+  );
+}
+/* On the tinted band of an added line the quietest tokens need more contrast. */
+.token.quiet.fresh {
+  stroke: var(--medium);
+}
+.removed {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 5%, var(--ground)),
+    color-mix(in oklab, var(--ink) 3%, var(--ground))
+  );
+}
+
+.terminal {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 15%, var(--ground)),
+    color-mix(in oklab, var(--ground) 62%, #000)
+  );
+}
+.printed,
+.prompt {
+  fill: none;
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 5%, var(--ground)),
+    color-mix(in oklab, var(--ink) 12%, var(--ground))
+  );
+  stroke-width: 8;
+}
+.prompt,
+.typed {
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 34%, var(--ground)),
+    color-mix(in oklab, var(--ink) 30%, var(--ground))
+  );
+}
+.prompt {
+  stroke-width: 4;
+}
+
+.deck {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 24%, var(--ground)),
+    color-mix(in oklab, var(--ground) 45%, #000)
+  );
+}
+.cap {
+  fill: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 15%, var(--ground))
+  );
+}
+.cap.wide {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 9%, var(--ground)),
+    color-mix(in oklab, var(--ink) 9%, var(--ground))
+  );
+}
+.skirt {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 16%, var(--ground)),
+    color-mix(in oklab, var(--ink) 5%, var(--ground))
+  );
+}
+</style>

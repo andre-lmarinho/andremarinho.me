@@ -1,0 +1,526 @@
+---
+// The lot the condominium stands on, cut open. Behind the building the street and
+// the neighbors sit at its level; below them the cut shows the soil, so the fund
+// reads as something kept underground. Drawn in flat tones without outlines, which
+// leaves the ink to the building.
+interface Props {
+  /** The projection of the building: along the front, into the depth, and up. */
+  at: (u: number, v: number, z: number) => number[];
+  along: number[];
+  into: number[];
+  /** Heights of the street and of the floor of the pit. */
+  street: number;
+  pit: number;
+}
+const { at, along, into, street, pit } = Astro.props;
+
+const CUT = 150;
+const round = (value: number) => Math.round(value * 10) / 10;
+const shape = (...points: number[][]) =>
+  `M${points.map((point) => point.map(round).join(" ")).join("L")}Z`;
+const onFront = (u: number, v: number, z: number) =>
+  `matrix(${along.join(" ")} 0 1 ${at(u, v, z).map(round).join(" ")})`;
+const onSide = (u: number, v: number, z: number) =>
+  `matrix(${into.join(" ")} 0 1 ${at(u, v, z).map(round).join(" ")})`;
+const onGround = (u: number, v: number, z: number) =>
+  `matrix(${along.join(" ")} ${into.join(" ")} ${at(u, v, z).map(round).join(" ")})`;
+const block = (
+  u: number,
+  v: number,
+  z: number,
+  w: number,
+  d: number,
+  h: number,
+) => ({
+  front: shape(
+    at(u, v, z),
+    at(u + w, v, z),
+    at(u + w, v, z + h),
+    at(u, v, z + h),
+  ),
+  side: shape(
+    at(u + w, v, z),
+    at(u + w, v + d, z),
+    at(u + w, v + d, z + h),
+    at(u + w, v, z + h),
+  ),
+  top: shape(
+    at(u, v, z + h),
+    at(u + w, v, z + h),
+    at(u + w, v + d, z + h),
+    at(u, v + d, z + h),
+  ),
+});
+const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+
+// Facades are a rhythm of openings, so no two neighbors share one.
+type Facade = "windows" | "ribbons" | "fins" | "balconies";
+const STORY = 17;
+const openings = (facade: Facade, w: number, h: number) => {
+  const floors = range(Math.floor((h - 6) / STORY)).map((i) => 8 + i * STORY);
+  const bays = (step: number) =>
+    range(Math.floor((w - 8) / step)).map((i) => 7 + i * step);
+  if (facade === "ribbons")
+    return floors.map((y) => `M6 ${y}h${w - 12}v7h${12 - w}Z`).join("");
+  if (facade === "fins")
+    return bays(6)
+      .map((x) => `M${x} 7h2.4v${h - 16}h-2.4Z`)
+      .join("");
+  const [step, width, height] =
+    facade === "windows" ? [13, 6.5, 9] : [22, 15, 10];
+  return floors
+    .flatMap((y) =>
+      bays(step).map((x) => `M${x} ${y}h${width}v${height}h${-width}Z`),
+    )
+    .join("");
+};
+// The rail of each balcony, in front of its opening.
+const rails = (w: number, h: number) =>
+  range(Math.floor((h - 6) / STORY))
+    .flatMap((i) =>
+      range(Math.floor((w - 8) / 22)).map(
+        (j) => `M${5 + j * 22} ${13 + i * STORY}h19v6h-19Z`,
+      ),
+    )
+    .join("");
+
+type Roof = "tank" | "stairs" | "panels" | "plain";
+type Neighbor = [u: number, w: number, h: number, facade: Facade, roof: Roof];
+// Rows from the farthest to the nearest, each from left to right.
+const rows: { v: number; d: number; neighbors: Neighbor[] }[] = [
+  {
+    v: 640,
+    d: 90,
+    neighbors: [
+      [-60, 150, 34, "ribbons", "plain"],
+      [110, 90, 50, "windows", "stairs"],
+      [216, 120, 30, "windows", "plain"],
+    ],
+  },
+  {
+    v: 510,
+    d: 86,
+    neighbors: [
+      [-330, 110, 40, "windows", "plain"],
+      [-200, 84, 62, "fins", "plain"],
+      [-96, 120, 36, "windows", "panels"],
+      [44, 92, 58, "ribbons", "stairs"],
+      [160, 74, 40, "windows", "tank"],
+      [250, 110, 66, "windows", "plain"],
+    ],
+  },
+  {
+    v: 380,
+    d: 88,
+    neighbors: [
+      [-330, 96, 70, "ribbons", "stairs"],
+      [-216, 76, 44, "windows", "tank"],
+      [-124, 104, 84, "windows", "stairs"],
+      [0, 96, 52, "fins", "panels"],
+      [114, 70, 78, "ribbons", "plain"],
+      [202, 100, 46, "windows", "tank"],
+      [322, 78, 88, "fins", "stairs"],
+      [416, 120, 56, "windows", "plain"],
+    ],
+  },
+  {
+    v: 236,
+    d: 96,
+    neighbors: [
+      [-270, 78, 58, "windows", "plain"],
+      [-182, 92, 88, "balconies", "tank"],
+      [-52, 98, 60, "ribbons", "panels"],
+      [56, 70, 96, "windows", "stairs"],
+      [136, 112, 66, "balconies", "tank"],
+      [258, 66, 92, "fins", "plain"],
+      [368, 82, 74, "ribbons", "stairs"],
+      [458, 110, 104, "balconies", "plain"],
+    ],
+  },
+];
+// Left out when the frame, or the building in front, would hide all of them.
+const inFrame = (u: number, w: number, v: number, d: number) =>
+  at(u + w, v + d, 0)[0] > 0 &&
+  at(u, v, 0)[0] < 640 &&
+  at(u + w, v, street)[1] > 0;
+const neighbors = rows.flatMap(({ v, d, neighbors }) =>
+  neighbors
+    .filter(([u, w]) => inFrame(u, w, v, d))
+    .map(([u, w, h, facade, roof]) => ({
+      ...block(u, v, street, w, d, h),
+      wall: onFront(u, v, street + h),
+      flank: onSide(u + w, v, street + h),
+      facade,
+      openings: openings(facade, w, h),
+      rails: facade === "balconies" ? rails(w, h) : "",
+      sideOpenings: openings("windows", d, h),
+      parapet: shape(
+        at(u + 5, v + 5, street + h),
+        at(u + w - 5, v + 5, street + h),
+        at(u + w - 5, v + d - 5, street + h),
+        at(u + 5, v + d - 5, street + h),
+      ),
+      stairs:
+        roof === "stairs" && block(u + w * 0.4, v + 36, street + h, 30, 26, 13),
+      tank:
+        roof === "tank"
+          ? range(9)
+              .map((i) => i * 1.5)
+              .map((z) => onGround(u + w * 0.5, v + d * 0.5, street + h + z))
+          : undefined,
+      panels: roof === "panels" && {
+        plane: onGround(u + 12, v + 18, street + h),
+        d: range(3)
+          .flatMap((i) =>
+            range(4).map((j) => `M${j * 18} ${i * 22}h15v15h-15Z`),
+          )
+          .join(""),
+      },
+    })),
+);
+
+const trees = [
+  [-172, 172],
+  [-146, 218],
+  [-128, 170],
+  [-110, 219],
+  [-84, 171],
+  [488, 170],
+  [462, 220],
+  [520, 218],
+  [514, 168],
+].map(([u, v]) => ({
+  foot: at(u, v, street).map(round),
+  shade: onGround(u + 5, v + 2, street),
+}));
+const cars = [
+  [-158, 198],
+  [470, 186],
+].map(([u, v]) => ({
+  body: block(u, v, street + 2, 30, 13, 6),
+  cabin: block(u + 7, v + 1, street + 8, 15, 11, 5),
+}));
+
+// Soil in section: every bed follows the same slow wave, a little less each time.
+const SOIL = { from: -170, to: 540, depth: street - pit };
+const bed = (y: number, swell: number) =>
+  range(37)
+    .map((i) => SOIL.from + (i * (SOIL.to - SOIL.from)) / 36)
+    .map(
+      (x) =>
+        `${round(x)} ${round(y + Math.sin(x / 47) * swell + Math.sin(x / 19) * swell * 0.4)}`,
+    )
+    .join("L");
+const beds = [
+  { y: 15, swell: 1 },
+  { y: 40, swell: 4 },
+  { y: 74, swell: 5 },
+  { y: 108, swell: 3.5 },
+].map(
+  ({ y, swell }) => `M${bed(y, swell)}L${SOIL.to} ${SOIL.depth}H${SOIL.from}Z`,
+);
+const scatter = (count: number, seed: number) =>
+  range(count).map((i) => [
+    SOIL.from + ((i * 61.8 + seed * 37) % (SOIL.to - SOIL.from)),
+    Math.abs(Math.sin(i * 12.9 + seed)),
+  ]);
+// The vault covers the middle of the cut.
+const beside = ([x]: number[]) => x < -20 || x > 400;
+const stones = scatter(60, 2)
+  .filter(beside)
+  .map(([x, r], i) => {
+    const w = 3 + r * 5;
+    return `M${round(x)} ${round(50 + ((i * 7.3) % 18))}q${round(w * 0.2)}-4 ${round(w)}-3t${round(w * 0.6)} 4q-${round(w * 0.8)} 4-${round(w * 1.6)}-1Z`;
+  })
+  .join("");
+const grains = scatter(150, 5)
+  .filter(beside)
+  .map(([x, r]) => `M${round(x)} ${round(82 + r * 22)}h0`)
+  .join("");
+const cracks = scatter(44, 9)
+  .filter(beside)
+  .map(
+    ([x, r]) => `M${round(x)} ${round(114 + r * 18)}l${round(5 + r * 8)}-3l4 2`,
+  )
+  .join("");
+const roots = [-146, -122, -100, 470, 492, 512]
+  .map((x) => `M${x} 12q-1 10-6 17M${x} 14q2 12 1 22M${x} 12q4 9 10 13`)
+  .join("");
+const pebbles = range(260)
+  .map((i) => [((i * 97.3) % 760) - 130, ((i * 53.9) % 330) - 190])
+  .filter(([x, y]) => {
+    const [left, top] = at(x, y, pit);
+    return left > 0 && left < 640 && top < 360 && (y < -5 || x < 0 || x > 470);
+  })
+  .map(([x, y]) => `M${round(x)} ${round(y)}h0`)
+  .join("");
+// A few rocks left at the bottom of the pit.
+const rocks = [
+  [-30, 60, 12],
+  [-52, 12, 8],
+  [-8, -24, 10],
+  [86, -46, 7],
+  [520, 96, 11],
+  [536, 40, 8],
+].map(([u, v, size]) => {
+  const [x, y] = at(u, v, pit).map(round);
+  return { x, y, size };
+});
+---
+
+<svg viewBox="0 0 640 360" aria-hidden="true">
+  <g transform={onGround(0, 0, street)}>
+    <path class="road" d="M-900 160H900V900H-900Z" />
+    <path class="walk" d={`M-900 ${CUT}H900v26H-900ZM-900 214H900v22H-900Z`} />
+    <path
+      class="walk"
+      d="M-900 338H900v12H-900ZM-900 368H900v12H-900ZM-900 470H900v12H-900ZM-900 498H900v12H-900Z"
+    />
+    <path
+      class="joint"
+      d={range(60)
+        .map((i) => `M${-300 + i * 15} ${CUT}v26M${-300 + i * 15} 214v22`)
+        .join("")}
+    />
+    <path class="marking" d="M-900 195H-200M-70 195H900" />
+    <path
+      class="crossing"
+      d={range(6)
+        .map((i) => `M-106 ${179 + i * 6}h30`)
+        .join("")}
+    />
+  </g>
+
+  {neighbors.map((house) => (
+    <g>
+      <path class="turned" d={house.side} />
+      <path class="face" d={house.front} />
+      <path class="lit" d={house.top} />
+      <path class="inset" d={house.parapet} />
+      <path class="opening" transform={house.wall} d={house.openings} />
+      {house.rails && (
+        <path class="lit" transform={house.wall} d={house.rails} />
+      )}
+      <path
+        class="opening deep"
+        transform={house.flank}
+        d={house.sideOpenings}
+      />
+      {house.stairs && (
+        <>
+          <path class="turned" d={house.stairs.side} />
+          <path class="face" d={house.stairs.front} />
+          <path class="lit" d={house.stairs.top} />
+        </>
+      )}
+      {house.panels && (
+        <path
+          class="opening"
+          transform={house.panels.plane}
+          d={house.panels.d}
+        />
+      )}
+      {house.tank?.map((plane, i, all) => (
+        <circle
+          class={i === all.length - 1 ? "lit" : "turned"}
+          transform={plane}
+          r="13"
+        />
+      ))}
+    </g>
+  ))}
+
+  {cars.map(({ body, cabin }) => (
+    <g>
+      <path class="turned" d={body.side + cabin.side} />
+      <path class="face" d={body.front} />
+      <path class="lit" d={body.top} />
+      <path class="opening" d={cabin.front} />
+      <path class="turned" d={cabin.side} />
+      <path class="lit" d={cabin.top} />
+    </g>
+  ))}
+  {trees.map(({ foot: [x, y], shade }) => (
+    <g>
+      <circle class="shade" transform={shade} r="10" />
+      <path class="trunk" d={`M${x} ${y}v-13`} />
+      <g transform={`translate(${x} ${y - 20})`}>
+        <path
+          class="turned"
+          d="M-11 6a8 8 0 0 1 0-12 9 9 0 0 1 16-5 9 9 0 0 1 8 13 8 8 0 0 1-12 7 9 9 0 0 1-12-3Z"
+        />
+        <path
+          class="face"
+          d="M-12 1a7 7 0 0 1 3-9 8 8 0 0 1 13-3 7 7 0 0 1 6 9q-5 5-11 1-5 6-11 2Z"
+        />
+        <path
+          class="lit"
+          d="M-9-5a7 7 0 0 1 12-5 5 5 0 0 1 3 6q-4 3-8 0-4 3-7-1Z"
+        />
+      </g>
+    </g>
+  ))}
+
+  <g transform={onFront(0, CUT, street)}>
+    <path
+      class="soil"
+      d={`M${SOIL.from} 0H${SOIL.to}V${SOIL.depth}H${SOIL.from}Z`}
+    />
+    {beds.map((d, i) => <path class={`bed bed-${i}`} d={d} />)}
+    <path class="grain" d={grains} />
+    <path class="stone" d={stones} />
+    <path class="crack" d={cracks} />
+    <path class="root" d={roots} />
+    <path class="curb" d={`M${SOIL.from} 0H${SOIL.to}v6H${SOIL.from}Z`} />
+  </g>
+
+  <g transform={onGround(0, 0, pit)}>
+    <path class="pit" d={`M-400 ${CUT}H900V-500H-400Z`} />
+    <path class="contact" d={`M-400 ${CUT}H900v-16H-400Z`} />
+    <path class="pebble" d={pebbles} />
+  </g>
+  {rocks.map(({ x, y, size }) => (
+    <g transform={`translate(${x} ${y}) scale(${size / 10})`}>
+      <path class="shade" d="M-9 1L12 3 22-2 8-7Z" />
+      <path class="turned" d="M-10 0L-7-7 2-10 10-5 11 1 2 4Z" />
+      <path class="lit" d="M-7-7L2-10 10-5 1-3Z" />
+      <path class="face" d="M-10 0L-7-7 1-3 2 4Z" />
+    </g>
+  ))}
+</svg>
+
+<style>
+svg {
+  --lit: light-dark(
+    var(--ground),
+    color-mix(in oklab, var(--ink) 13%, var(--ground))
+  );
+  --face: light-dark(
+    color-mix(in oklab, var(--ink) 8%, var(--ground)),
+    color-mix(in oklab, var(--ink) 7%, var(--ground))
+  );
+  --turned: light-dark(
+    color-mix(in oklab, var(--ink) 21%, var(--ground)),
+    color-mix(in oklab, var(--ground) 42%, #000)
+  );
+  --mark: light-dark(
+    color-mix(in oklab, var(--ink) 19%, var(--ground)),
+    color-mix(in oklab, var(--ground) 55%, #000)
+  );
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Its own layer: what moves in front never repaints it. */
+  will-change: transform;
+}
+.lit {
+  fill: var(--lit);
+}
+.face {
+  fill: var(--face);
+}
+.turned {
+  fill: var(--turned);
+}
+.inset {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 0.9;
+}
+.opening {
+  fill: var(--mark);
+}
+.deep {
+  opacity: 0.6;
+}
+.road {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 13%, var(--ground)),
+    color-mix(in oklab, var(--ground) 70%, #000)
+  );
+}
+.walk {
+  fill: var(--face);
+}
+.joint,
+.marking,
+.crossing {
+  stroke: var(--mark);
+}
+.marking,
+.crossing {
+  stroke: var(--lit);
+  stroke-width: 2;
+  stroke-dasharray: 16 12;
+}
+.crossing {
+  stroke-width: 3.4;
+  stroke-dasharray: none;
+}
+.shade {
+  fill: var(--shadow);
+}
+.trunk {
+  stroke: var(--turned);
+  stroke-width: 2.4;
+}
+
+.soil {
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) 30%, var(--ground)),
+    color-mix(in oklab, var(--ink) 15%, var(--ground))
+  );
+}
+.curb {
+  fill: var(--lit);
+}
+.bed {
+  --depth: 20%;
+  fill: light-dark(
+    color-mix(in oklab, var(--ink) var(--depth), var(--ground)),
+    color-mix(in oklab, var(--ink) calc(var(--depth) * 0.5), var(--ground))
+  );
+}
+.bed-1 {
+  --depth: 13%;
+}
+.bed-2 {
+  --depth: 18%;
+}
+.bed-3 {
+  --depth: 26%;
+}
+.stone {
+  fill: var(--lit);
+}
+.grain,
+.pebble {
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 36%, var(--ground)),
+    color-mix(in oklab, var(--ink) 24%, var(--ground))
+  );
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.crack,
+.root {
+  fill: none;
+  stroke: light-dark(
+    color-mix(in oklab, var(--ink) 42%, var(--ground)),
+    color-mix(in oklab, var(--ink) 28%, var(--ground))
+  );
+}
+.pit {
+  fill: var(--floor);
+}
+.contact {
+  fill: var(--shadow);
+}
+.pebble {
+  stroke-width: 3;
+  opacity: 0.6;
+}
+</style>

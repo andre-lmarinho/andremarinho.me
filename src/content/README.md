@@ -55,6 +55,14 @@ regenerate the illustrated ones, run this from the repository root:
 node scripts/project-covers.mjs
 ```
 
+A project can also have an illustrated `Cover.astro` next to its case study.
+Project cards show it instead of `cover.webp`, which still serves social
+previews and metadata, so keep both. Draw it with the theme tokens, make it
+complete at rest, and play it when its `.content-row` is hovered, focused by
+keyboard or marked `data-in-view` (set on touch screens as the card crosses
+the middle of the viewport). Avoid SVG ids and prefix any `@property`, since
+both are global to the page.
+
 ### Screenshots
 
 Keep the source image next to `index.mdx` and use the shared image component:
