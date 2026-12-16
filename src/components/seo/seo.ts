@@ -43,7 +43,7 @@ export const projectJsonLd = (project: Project) => ({
   description: project.seoDescription,
   url: `${siteUrl}/projects/${project.slug}`,
   mainEntityOfPage: `${siteUrl}/projects/${project.slug}`,
-  image: `${siteUrl}${project.image.src.src}`,
+  image: `${siteUrl}/projects/${project.slug}/opengraph-image`,
   keywords: project.tags,
   inLanguage: "en",
   ...(project.date && { datePublished: project.date }),

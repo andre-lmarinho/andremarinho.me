@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { expect, it } from "vitest";
+import { renderOpenGraphSvg } from "@/content/projects/turistar/art";
 import { createOpenGraphImage } from "../opengraph";
 
 it("generates a complete PNG card with the vendored fonts", async () => {
@@ -39,6 +40,31 @@ it("renders a card with a role subtitle", async () => {
   const image = sharp(await response.arrayBuffer());
   const { width, height } = await image.metadata();
   expect([width, height]).toEqual([1200, 630]);
+});
+
+it("renders a card with a project illustration", async () => {
+  const response = await createOpenGraphImage({
+    title: "Turistar",
+    description: "A shared trip planner with maps and budgets.",
+    illustration: renderOpenGraphSvg(),
+    path: "/projects/turistar",
+  });
+  const image = sharp(await response.arrayBuffer());
+  const { width, height } = await image.metadata();
+  expect([width, height]).toEqual([1200, 630]);
+});
+
+it("draws illustration text with the vendored font", async () => {
+  const render = async (family: string) => {
+    const response = await createOpenGraphImage({
+      title: "Example",
+      illustration: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360"><text x="20" y="180" font-size="60" fill="#fff" font-family="${family}">Completed setup</text></svg>`,
+    });
+    return Buffer.from(await response.arrayBuffer());
+  };
+  const vendored = await render("Instrument Sans");
+  const fallback = await render("Missing Font");
+  expect(vendored.equals(fallback)).toBe(false);
 });
 
 // JetBrains Mono advances 0.6em: a 22px footer must fit between the 72px gutters.
