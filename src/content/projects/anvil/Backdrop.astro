@@ -315,7 +315,10 @@ const visible = keys.filter(({ at: [a, row] }) => {
         )}
         <path class="number" d={`M${i > 6 ? 181 : 184} ${y}H190`} />
         {tokens.map(({ x, length, tone }) => (
-          <path class={`token ${tone}`} d={`M${x} ${y}h${length}`} />
+          <path
+            class:list={["token", tone, change === "added" && "fresh"]}
+            d={`M${x} ${y}h${length}`}
+          />
         ))}
       </>
     ))}
@@ -500,7 +503,8 @@ text.open {
     color-mix(in oklab, var(--ink) 9%, var(--ground))
   );
 }
-.added ~ .token.quiet {
+/* On the tinted band of an added line the quietest tokens need more contrast. */
+.token.quiet.fresh {
   stroke: var(--medium);
 }
 .removed {
