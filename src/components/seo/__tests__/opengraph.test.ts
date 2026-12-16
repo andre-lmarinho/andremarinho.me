@@ -30,6 +30,17 @@ it("renders a card without an optional description", async () => {
   expect([width, height]).toEqual([1200, 630]);
 });
 
+it("renders a card with a role subtitle", async () => {
+  const response = await createOpenGraphImage({
+    title: "André Marinho",
+    subtitle: "Software Engineer",
+    description: "A short introduction.",
+  });
+  const image = sharp(await response.arrayBuffer());
+  const { width, height } = await image.metadata();
+  expect([width, height]).toEqual([1200, 630]);
+});
+
 // JetBrains Mono advances 0.6em: a 22px footer must fit between the 72px gutters.
 it("keeps every post footer inside the card", () => {
   const posts = join(process.cwd(), "src/content/posts");
