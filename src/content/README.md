@@ -24,12 +24,14 @@ Add `posts/<slug>.mdx`.
 
 ## Projects
 
-Keep the case study and its cover together:
+Keep the case study and its cover together. Developer tools only need
+`index.mdx`.
 
 ```text
 projects/<slug>/
   index.mdx
-  cover.webp
+  Cover.astro
+  art.ts
 ```
 
 | Field            | Required | Value                                            |
@@ -37,7 +39,6 @@ projects/<slug>/
 | `title`          | yes      | Project name                                     |
 | `summary`        | yes      | Short description for project cards              |
 | `seoDescription` | yes      | Longer description for metadata and text exports |
-| `alt`            | yes      | Description of the cover                         |
 | `category`       | no       | `case-study` (default) or `developer-tool`       |
 | `link`           | no       | Public address of the project                    |
 | `date`           | no       | Date used for sorting                            |
@@ -48,20 +49,21 @@ The tests check for them.
 
 ### Covers
 
-Covers are 16:9 and appear on case study cards and in social previews. To
-regenerate the illustrated ones, run this from the repository root:
+Each case study has an illustrated `Cover.astro` next to `index.mdx`. Its
+geometry lives in `art.ts`, which exports two SVG renderers:
 
-```bash
-node scripts/project-covers.mjs
-```
+- `renderCoverSvg` draws the interactive cover used by `Cover.astro`.
+- `renderOpenGraphSvg` draws the static dark version for the social preview.
 
-A project can also have an illustrated `Cover.astro` next to its case study.
-Project cards show it instead of `cover.webp`, which still serves social
-previews and metadata, so keep both. Draw it with the theme tokens, make it
-complete at rest, and play it when its `.content-row` is hovered, focused by
-keyboard or marked `data-in-view` (set on touch screens as the card crosses
-the middle of the viewport). Avoid SVG ids and prefix any `@property`, since
-both are global to the page.
+The Open Graph endpoint imports every `src/content/projects/*/art.ts` and calls
+`renderOpenGraphSvg`, so keep that export name. Developer tools have no cover.
+Their social preview shows only the title and summary.
+
+Draw the interactive cover with the theme tokens, make it complete at rest, and
+play it when its `.content-row` is hovered, focused by keyboard or marked
+`data-in-view` (set on touch screens as the card crosses the middle of the
+viewport). Avoid SVG ids and prefix any `@property`, since both are global to
+the page.
 
 ### Screenshots
 
