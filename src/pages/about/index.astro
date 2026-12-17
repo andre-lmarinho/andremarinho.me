@@ -1,16 +1,15 @@
 ---
+import Experience from "@/components/about/Experience.astro";
+import WhoIAm from "@/components/about/WhoIAm.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { aboutMetadata } from "@/components/seo/metadata";
 import { profileJsonLd } from "@/components/seo/seo";
-import Base from "@/layouts/Base.astro";
-
-import Experience from "./_components/Experience.astro";
-import WhoIAm from "./_components/WhoIAm.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
-<Base metadata={aboutMetadata}>
+<BaseLayout metadata={aboutMetadata}>
   <JsonLd data={profileJsonLd} />
 
   <WhoIAm />
   <Experience />
-</Base>
+</BaseLayout>

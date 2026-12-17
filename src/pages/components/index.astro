@@ -1,17 +1,17 @@
 ---
+import ComponentList from "@/components/content/ComponentList.astro";
 import { componentsMetadata } from "@/components/seo/metadata";
-import Base from "@/layouts/Base.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getComponents } from "@/lib/components";
-import ComponentList from "@/pages/components/_components/ComponentList.astro";
 
 const components = await getComponents();
 ---
 
-<Base metadata={componentsMetadata}>
+<BaseLayout metadata={componentsMetadata}>
   <section class="page-container">
     <h1 class="page-heading">Components</h1>
     <p class="page-description mt-3">{componentsMetadata.description}</p>
 
     <ComponentList components={components} />
   </section>
-</Base>
+</BaseLayout>

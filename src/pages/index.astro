@@ -1,16 +1,15 @@
 ---
+import DevTools from "@/components/home/DevTools.astro";
+import Intro from "@/components/home/Intro.astro";
+import Projects from "@/components/home/Projects.astro";
+import Writing from "@/components/home/Writing.astro";
 import { homeMetadata } from "@/components/seo/metadata";
-import Base from "@/layouts/Base.astro";
-
-import DevTools from "./_home/_components/DevTools.astro";
-import Intro from "./_home/_components/Intro.astro";
-import Projects from "./_home/_components/Projects.astro";
-import Writing from "./_home/_components/Writing.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
-<Base metadata={homeMetadata}>
+<BaseLayout metadata={homeMetadata}>
   <Intro />
   <Projects />
   <Writing />
   <DevTools />
-</Base>
+</BaseLayout>

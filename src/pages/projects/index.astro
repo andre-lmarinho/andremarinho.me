@@ -1,8 +1,8 @@
 ---
+import ProjectList from "@/components/content/ProjectList.astro";
 import { projectsMetadata } from "@/components/seo/metadata";
-import Base from "@/layouts/Base.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getProjects } from "@/lib/projects";
-import ProjectList from "@/pages/projects/_components/ProjectList.astro";
 
 const projects = await getProjects();
 const caseStudies = projects.filter(
@@ -13,8 +13,8 @@ const developerTools = projects.filter(
 );
 ---
 
-<Base metadata={projectsMetadata}>
-  <section class="page-container">
+<BaseLayout metadata={projectsMetadata}>
+  <div class="page-container">
     <h1 class="page-heading">Projects</h1>
     <p class="page-description mt-3">{projectsMetadata.description}</p>
 
@@ -22,11 +22,12 @@ const developerTools = projects.filter(
       <h2 id="case-studies" class="sr-only">Case studies</h2>
       <ProjectList projects={caseStudies} />
     </section>
+
     <section class="mt-16" aria-labelledby="developer-tools-heading">
       <h2 id="developer-tools-heading" class="section-heading">
         Developer tools
       </h2>
       <ProjectList projects={developerTools} />
     </section>
-  </section>
-</Base>
+  </div>
+</BaseLayout>

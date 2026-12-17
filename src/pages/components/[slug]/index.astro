@@ -4,7 +4,7 @@ import JsonLd from "@/components/seo/JsonLd.astro";
 import { getComponentMetadata } from "@/components/seo/metadata";
 import { breadcrumbJsonLd, componentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import Base from "@/layouts/Base.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getComponents, toComponent } from "@/lib/components";
 
 export async function getStaticPaths() {
@@ -24,7 +24,7 @@ const { Content } = await render(entry);
 const metadata = getComponentMetadata(component);
 ---
 
-<Base metadata={metadata}>
+<BaseLayout metadata={metadata}>
   <JsonLd data={componentJsonLd(component)} />
   <JsonLd
     data={breadcrumbJsonLd([
@@ -38,4 +38,4 @@ const metadata = getComponentMetadata(component);
     title={component.title}
     tags={component.tags}
   />
-</Base>
+</BaseLayout>
