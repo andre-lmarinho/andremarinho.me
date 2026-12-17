@@ -1,8 +1,6 @@
 ---
 import { plane, renderCoverSvg, tripStyle } from "./art";
 import Backdrop from "./Backdrop.astro";
-
-// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
 <div class="trip aspect-video w-full" aria-hidden="true" style={tripStyle}>
@@ -69,7 +67,6 @@ import Backdrop from "./Backdrop.astro";
   --text: var(--ink);
   --weight: 1.1px;
 
-  /* Leaving: back in one quick move, from wherever the stop was. */
   --on: 0;
   --lift-timing: 240ms var(--in-out) 220ms;
   --land-timing: 180ms var(--out);
@@ -80,7 +77,6 @@ import Backdrop from "./Backdrop.astro";
   --ink-fade: 120ms;
   --settle-timing: 180ms ease;
 
-  /* What a stop does on cue: rise off the itinerary and come back down. */
   --rise: 0;
   --travel-timing: var(--yield-timing);
 
@@ -90,8 +86,6 @@ import Backdrop from "./Backdrop.astro";
   pointer-events: none;
 }
 
-/* Entering: pick up, carry across the day and set down. Then ink runs down the
-   threads of that day, and the map changes when it arrives. */
 .content-row:is(:hover, :focus-visible, [data-in-view]) .trip {
   --on: 1;
   --lift-timing: 300ms var(--out);
@@ -243,13 +237,11 @@ import Backdrop from "./Backdrop.astro";
 .trip .carried {
   transform: translate(calc(var(--move-x) * 1px), calc(var(--move-y) * 1px));
 }
-/* The slot marks where the stop would land, so it stays on the slab. */
 .trip .slot {
   --out-x: 0;
   --out-y: 0;
   opacity: var(--height);
 }
-/* The shadow stays on the slab too, and slips away as the stop rises. */
 .trip .cast {
   --out-x: 2;
   --out-y: 12;

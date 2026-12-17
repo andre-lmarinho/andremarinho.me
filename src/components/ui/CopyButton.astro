@@ -4,7 +4,6 @@ import Tooltip from "./Tooltip.astro";
 
 type Props = HTMLAttributes<"pre"> & {
   text?: string;
-  /** `block` overlays a code block; `inline` is a borderless button beside text. */
   variant?: "block" | "inline";
   label?: string;
 };
@@ -24,7 +23,6 @@ const code = inline ? "" : await Astro.slots.render("default");
   data-text={text}
   data-state="idle"
   class:list={[
-    // Feedback stays readable after a click, including on touch screens.
     "group/copy not-data-[state=idle]:[&_.tooltip-bubble]:translate-y-0 not-data-[state=idle]:[&_.tooltip-bubble]:opacity-100 not-data-[state=idle]:[&_.tooltip-bubble]:delay-0",
     inline ? ["inline-flex", className] : "relative block [&_pre]:m-0",
   ]}

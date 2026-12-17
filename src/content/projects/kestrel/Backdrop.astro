@@ -1,9 +1,5 @@
 ---
-// The connected account the lanes come out of, laid on the ground behind the
-// crossing: the week of its calendar, with events standing on it, and the messages
-// of its inbox. Flat tones without outlines leave the ink to the crossing.
 interface Props {
-  /** The projection: along the crossing, towards the viewer, and up. */
   at: (wide: number, near: number, up?: number) => { x: number; y: number };
   wide: { x: number; y: number };
   near: { x: number; y: number };
@@ -18,7 +14,6 @@ const shape = (...points: number[][]) =>
     .map(([w, n, up]) => at(w, n, up))
     .map(({ x, y }) => `${x} ${y}`)
     .join("L")}Z`;
-// A block from its far left corner.
 const block = (
   w: number,
   n: number,
@@ -50,14 +45,12 @@ const SLAB = 8;
 const BACK = -760;
 const FRONT = -128;
 
-// The calendar: a column per day, running back from the names.
 const DAY = 92;
 const HOUR = 58;
 const WEEK = { w: -84, days: ["Mon", "Tue", "Wed", "Thu", "Fri"] };
 const weekWidth = DAY * WEEK.days.length;
 const calendar = block(WEEK.w, BACK, weekWidth, FRONT - BACK, 0, SLAB);
 const events = [
-  // [day, first hour from the front, hours, height]
   [0, 1, 1.5, 12],
   [1, 0.5, 1, 9],
   [1, 2, 2, 16],
@@ -87,7 +80,6 @@ const events = [
   })
   .sort((a, b) => a.n - b.n);
 
-// The inbox: a row per message, some of them unread.
 const INBOX = { w: WEEK.w + weekWidth + 38, l: 470, row: 56 };
 const inbox = block(INBOX.w, BACK, INBOX.l, FRONT - BACK, 0, SLAB);
 const messages = range(11)

@@ -1,9 +1,6 @@
 ---
-import { sourceUrl } from "@/lib/site";
-
 type Props = {
   title: string;
-  // Repository path of the component's folder, linked as its source.
   source: string;
 };
 
@@ -20,6 +17,9 @@ const { title, source }: Props = Astro.props;
     <slot />
   </div>
   <figcaption class="flex justify-end px-3 py-1.5 text-sm">
-    <a href={sourceUrl(source)}>View source</a>
+    <a
+      href={`https://github.com/andre-lmarinho/andremarinho.me/tree/main/${source}`}
+      >View source</a
+    >
   </figcaption>
 </figure>

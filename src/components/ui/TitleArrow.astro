@@ -7,7 +7,6 @@ const { class: className } = Astro.props;
 
 <div class:list={["flex items-start justify-between gap-3", className]}>
   <slot />
-  <!-- The card around it is the group: hover and focus reveal the arrow, a press nudges it. -->
   <span
     class="mt-1 shrink-0 -translate-x-1.5 text-primary opacity-0 transition-[opacity,translate,scale] duration-160 ease-out group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-active:translate-x-1 group-active:scale-85 group-active:opacity-100 group-active:duration-80 pointer-fine:group-hover:translate-x-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-active:translate-x-1 motion-reduce:translate-none! motion-reduce:scale-none! motion-reduce:transition-none"
     aria-hidden="true"

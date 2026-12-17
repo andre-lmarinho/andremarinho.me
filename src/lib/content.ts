@@ -6,14 +6,6 @@ export function contentPath({ collection, id }: ContentEntry) {
   return `/${collection}/${id}`;
 }
 
-export function contentMarkdownPath(entry: ContentEntry) {
-  return `${contentPath(entry)}/index.md`;
-}
-
-export function contentImagePath(entry: ContentEntry) {
-  return `${contentPath(entry)}/opengraph-image`;
-}
-
 export function contentDescription(entry: ContentEntry) {
   return entry.collection === "projects"
     ? entry.data.seoDescription
@@ -37,4 +29,12 @@ export async function getProjects() {
 export async function getComponents() {
   const entries = await getCollection("components");
   return entries.sort((a, b) => a.data.title.localeCompare(b.data.title));
+}
+
+export async function getAllContent(): Promise<ContentEntry[]> {
+  return [
+    ...(await getProjects()),
+    ...(await getComponents()),
+    ...(await getPosts()),
+  ];
 }

@@ -3,7 +3,7 @@ import {
   contentDescription,
   contentPath,
 } from "@/lib/content";
-import { absoluteUrl, siteName, siteUrl } from "@/lib/site";
+import { absoluteUrl, siteUrl } from "@/lib/site";
 import { exportMdx } from "./export-mdx";
 
 export async function renderContentMarkdown(
@@ -11,9 +11,7 @@ export async function renderContentMarkdown(
   context: "standalone" | "aggregate",
 ) {
   const { data } = entry;
-  // Standalone component exports omit the publication date. The aggregate
-  // context is embedded in llms-full, so it adds the source URL and includes
-  // publication dates for every collection.
+  // In llms-full the documents lose their own URL, so each one states its source.
   const aggregate = context === "aggregate";
   const published =
     aggregate || entry.collection !== "components" ? data.date : undefined;
@@ -21,18 +19,8 @@ export async function renderContentMarkdown(
   return [
     `# ${data.title}`,
     `> ${contentDescription(entry)}`,
-    `By [${siteName}](${siteUrl}/about)${published ? `\n\nPublished: ${published}` : ""}`,
+    `By [André Marinho](${siteUrl}/about)${published ? `\n\nPublished: ${published}` : ""}`,
     ...(aggregate ? [`Source: ${absoluteUrl(contentPath(entry))}`] : []),
     await exportMdx(entry),
   ].join("\n\n");
-}
-
-export async function contentMarkdownResponse(entry: ContentEntry) {
-  const markdown = await renderContentMarkdown(entry, "standalone");
-  return new Response(`${markdown}\n`, {
-    headers: {
-      "content-type": "text/markdown; charset=utf-8",
-      Link: `<${absoluteUrl(contentPath(entry))}>; rel="canonical", <${siteUrl}/llms.txt>; rel="describedby"`,
-    },
-  });
 }

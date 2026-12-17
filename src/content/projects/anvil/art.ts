@@ -1,15 +1,8 @@
-// The workspace as an optical bench, pulled apart along its axis. Each agent step
-// is a numbered plate, the sandbox is the glass chamber, and the app is whatever
-// the plate inside it projects. A new step sends the running one back along the
-// rail as a checkpoint; leaving the card brings that checkpoint back.
-//
-// Nothing here uses an SVG id, so any number of covers can share a page.
-//
-// The same geometry feeds the interactive cover and the static Open Graph art.
+// No SVG ids: several covers share a page.
+
 type Point = { x: number; y: number };
 
 const ORIGIN = { x: 205, y: 288 };
-// Screen direction of the bench, and of the width of everything standing on it.
 export const ALONG = { x: 0.93, y: 0.2 };
 export const ACROSS = { x: 0.72, y: -0.3 };
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -19,12 +12,10 @@ export const at = (along: number, across: number, up = 0): Point => ({
 });
 const shape = (...points: Point[]) =>
   `M${points.map(({ x, y }) => `${x} ${y}`).join("L")}Z`;
-// A sheet facing down the bench, with its own origin at the top left.
 const facing = (along: number, up: number, across = 0) => {
   const { x, y } = at(along, across, up);
   return `matrix(${ACROSS.x} ${ACROSS.y} 0 1 ${x} ${y})`;
 };
-// The three sides of a block that face the viewer.
 const block = (
   [from, to]: number[],
   [near, far]: number[],
@@ -67,7 +58,6 @@ const glass = block([from, to], [near, far], [0, height]);
 const PLATE = { w: 165, h: 100, depth: 7 };
 const RACK = -104;
 const LIFT = 130;
-// Every step rewrites part of the one before it.
 const plates = [
   {
     step: 1,
@@ -93,7 +83,6 @@ const plates = [
   ),
 }));
 
-// The app, before and after the step: [x, y, width, height] on the screen.
 const SCREEN = { along: 230, w: 230, h: 168, depth: 10 };
 const screen = block(
   [SCREEN.along - SCREEN.depth, SCREEN.along],
@@ -133,7 +122,6 @@ const parts = [
   };
 });
 
-// The light between the plate in the chamber and the back of the screen.
 const back = SCREEN.along - SCREEN.depth;
 const beam = shape(
   at(0, PLATE.w, PLATE.h),
@@ -260,8 +248,7 @@ export function renderCoverSvg() {
   return `<svg class="optics" viewBox="0 0 640 360" aria-hidden="true">${scene()}</svg>`;
 }
 
-// Static dark treatment for Open Graph images: same geometry, no ambient backdrop,
-// no motion, and colors resolved so sharp can rasterize it on its own.
+// Colors are resolved so sharp can rasterize the SVG on its own.
 const colors = {
   ground: "#141414",
   ink: "#efede9",

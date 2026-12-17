@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "./fonts.css";
 
-/* dark: follows <html data-theme>, which the head script always sets. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
@@ -24,7 +23,6 @@
   color-scheme: light dark;
 }
 
-/* Set before first paint; without JavaScript the system preference decides. */
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -62,7 +60,6 @@ html {
     box-shadow 180ms ease-out;
 }
 
-/* The whole row is the link, so the whole row is the focus target. */
 .content-row:focus-visible {
   outline-offset: -2px;
   background-color: var(--color-accent);
@@ -109,7 +106,6 @@ html {
     line-height: 1.625;
   }
 
-  /* Layout only; compose with .text-link for the editorial appearance. */
   .action-link {
     display: inline-flex;
     align-items: center;

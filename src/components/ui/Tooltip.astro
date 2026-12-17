@@ -4,9 +4,7 @@ import type { HTMLAttributes } from "astro/types";
 type Props = HTMLAttributes<"span"> & {
   /** Visual hint only: the trigger must carry its own accessible name. */
   text?: string;
-  /** Below suits triggers at the top of the page, such as the header. */
   side?: "top" | "bottom";
-  /** A key that triggers the same action, shown as a keycap after the text. */
   shortcut?: string;
 };
 
@@ -25,7 +23,6 @@ const {
   <span
     class:list={[
       "tooltip-bubble pointer-events-none absolute left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-sm bg-primary px-2 py-1 font-body text-xs/4 font-medium tracking-normal whitespace-nowrap text-primary-foreground opacity-0 transition-[opacity,translate] duration-120 ease-out motion-reduce:translate-y-0 motion-reduce:transition-opacity",
-      // A short delay keeps the hint from flashing while the pointer passes by.
       "group-hover/tooltip:translate-y-0 group-hover/tooltip:opacity-100 group-hover/tooltip:delay-300 group-has-focus-visible/tooltip:translate-y-0 group-has-focus-visible/tooltip:opacity-100",
       side === "top"
         ? "bottom-[calc(100%+6px)] translate-y-0.5"

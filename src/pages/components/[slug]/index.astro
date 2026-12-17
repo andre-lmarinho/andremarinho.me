@@ -1,11 +1,7 @@
 ---
-import { type CollectionEntry, render } from "astro:content";
-import JsonLd from "@/components/seo/JsonLd.astro";
-import { getContentMetadata } from "@/components/seo/metadata";
-import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
+import type { CollectionEntry } from "astro:content";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { contentPath, getComponents } from "@/lib/content";
+import { getComponents } from "@/lib/content";
 
 export async function getStaticPaths() {
   return (await getComponents()).map((entry) => ({
@@ -15,24 +11,6 @@ export async function getStaticPaths() {
 }
 
 type Props = { entry: CollectionEntry<"components"> };
-const { entry: component } = Astro.props;
-
-const { Content } = await render(component);
-const metadata = getContentMetadata(component);
 ---
 
-<BaseLayout metadata={metadata}>
-  <JsonLd data={contentJsonLd(component)} />
-  <JsonLd
-    data={breadcrumbJsonLd([
-      { name: "Components", path: "/components" },
-      { name: component.data.title, path: contentPath(component) },
-    ])}
-  />
-  <ArticleLayout
-    Content={Content}
-    id={`component-${component.id}`}
-    title={component.data.title}
-    tags={component.data.tags}
-  />
-</BaseLayout>
+<ArticleLayout entry={Astro.props.entry} />

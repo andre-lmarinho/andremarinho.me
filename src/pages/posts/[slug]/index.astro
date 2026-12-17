@@ -1,13 +1,9 @@
 ---
-import { type CollectionEntry, getEntry, render } from "astro:content";
+import { type CollectionEntry, getEntry } from "astro:content";
 import ProjectList from "@/components/content/ProjectList.astro";
 import RelatedContent from "@/components/content/RelatedContent.astro";
-import JsonLd from "@/components/seo/JsonLd.astro";
-import { getContentMetadata } from "@/components/seo/metadata";
-import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import { contentPath, getPosts } from "@/lib/content";
+import { getPosts } from "@/lib/content";
 
 export async function getStaticPaths() {
   return (await getPosts()).map((entry) => ({
@@ -18,31 +14,15 @@ export async function getStaticPaths() {
 
 type Props = { entry: CollectionEntry<"posts"> };
 const { entry: post } = Astro.props;
-const { Content } = await render(post);
-const metadata = getContentMetadata(post);
 const project = post.data.project
   ? await getEntry("projects", post.data.project)
   : undefined;
 ---
 
-<BaseLayout metadata={metadata}>
-  <JsonLd data={contentJsonLd(post)} />
-  <JsonLd
-    data={breadcrumbJsonLd([
-      { name: "Posts", path: "/posts" },
-      { name: post.data.title, path: contentPath(post) },
-    ])}
-  />
-  <ArticleLayout
-    Content={Content}
-    id={`post-${post.id}`}
-    title={post.data.title}
-    tags={post.data.tags}
-  >
-    {project && (
-      <RelatedContent id="related-project" title="Related project">
-        <ProjectList projects={[project]} />
-      </RelatedContent>
-    )}
-  </ArticleLayout>
-</BaseLayout>
+<ArticleLayout entry={post}>
+  {project && (
+    <RelatedContent id="related-project" title="Related project">
+      <ProjectList projects={[project]} />
+    </RelatedContent>
+  )}
+</ArticleLayout>

@@ -1,17 +1,18 @@
 ---
 import PostFilters from "@/components/content/PostFilters.astro";
 import PostList from "@/components/content/PostList.astro";
-import { postsMetadata } from "@/components/seo/metadata";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPosts } from "@/lib/content";
 
 const posts = await getPosts();
+const description =
+  "Notes on software I build, bugs I investigate, and decisions I would make differently.";
 ---
 
-<BaseLayout metadata={postsMetadata}>
+<BaseLayout title="Posts" description={description}>
   <post-index class="page-container block">
     <h1 class="page-heading">Posts</h1>
-    <p class="page-description mt-3">{postsMetadata.description}</p>
+    <p class="page-description mt-3">{description}</p>
 
     <PostFilters posts={posts} />
     <PostList posts={posts} titleAs="h2" />

@@ -2,33 +2,22 @@ import overview from "@/content/llms.md?raw";
 import {
   type ContentEntry,
   contentDescription,
-  contentMarkdownPath,
+  contentPath,
   getComponents,
   getPosts,
   getProjects,
 } from "@/lib/content";
-import {
-  absoluteUrl,
-  email,
-  siteDescription,
-  siteName,
-  siteUrl,
-  socials,
-} from "@/lib/site";
+import { absoluteUrl, siteUrl } from "@/lib/site";
 
 const entryLine = (entry: ContentEntry) =>
-  `- [${entry.data.title}](${absoluteUrl(contentMarkdownPath(entry))}): ${contentDescription(entry)}`;
+  `- [${entry.data.title}](${absoluteUrl(contentPath(entry))}/index.md): ${contentDescription(entry)}`;
 
 export async function GET() {
   const components = await getComponents();
   const posts = await getPosts();
   const projects = await getProjects();
 
-  const body = `# ${siteName}
-
-> ${siteDescription}
-
-${overview.trim()}
+  const body = `${overview.trim()}
 
 ## Full context
 
@@ -45,14 +34,6 @@ ${posts.map(entryLine).join("\n")}
 ## Components
 
 ${components.map(entryLine).join("\n")}
-
-## Contact
-
-- [Email](mailto:${email}): Professional contact.
-${socials
-  .slice(0, 2)
-  .map(({ label, href }) => `- [${label}](${href}): ${siteName} on ${label}.`)
-  .join("\n")}
 `;
 
   return new Response(body, {
