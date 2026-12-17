@@ -1,0 +1,16 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ArticleLayout from "@/layouts/ArticleLayout.astro";
+import { getComponents } from "@/lib/content";
+
+export async function getStaticPaths() {
+  return (await getComponents()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+type Props = { entry: CollectionEntry<"components"> };
+---
+
+<ArticleLayout entry={Astro.props.entry} />

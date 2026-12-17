@@ -1,25 +1,12 @@
 ---
-import { homeMetadata } from "@/components/seo/metadata";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-
-const title = "Page not found - André Marinho";
-const description = "The page you requested could not be found.";
-const metadata = {
-  ...homeMetadata,
-  title,
-  description,
-  canonical: undefined,
-  noindex: true,
-  openGraph: {
-    ...homeMetadata.openGraph,
-    title,
-    description,
-    url: "/404",
-  },
-};
 ---
 
-<BaseLayout metadata={metadata}>
+<BaseLayout
+  title="Page not found"
+  description="The page you requested could not be found."
+  noindex
+>
   <div class="page-container flex flex-1 flex-col items-center">
     <not-found-motion class="select-none">
       <h1
