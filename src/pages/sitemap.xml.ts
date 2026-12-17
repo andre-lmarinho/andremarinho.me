@@ -1,6 +1,9 @@
-import { getComponents } from "@/lib/components";
-import { getPosts } from "@/lib/posts";
-import { getProjects } from "@/lib/projects";
+import {
+  contentPath,
+  getComponents,
+  getPosts,
+  getProjects,
+} from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 
 type SitemapEntry = {
@@ -31,17 +34,17 @@ export async function GET() {
       path: "/components",
       lastmod: latest(components.map(({ data }) => data.date)),
     },
-    ...components.map(({ id, data }) => ({
-      path: `/components/${id}`,
-      lastmod: data.date,
+    ...components.map((entry) => ({
+      path: contentPath(entry),
+      lastmod: entry.data.date,
     })),
-    ...posts.map(({ id, data }) => ({
-      path: `/posts/${id}`,
-      lastmod: data.date,
+    ...posts.map((entry) => ({
+      path: contentPath(entry),
+      lastmod: entry.data.date,
     })),
-    ...projects.map(({ id, data }) => ({
-      path: `/projects/${id}`,
-      lastmod: data.date,
+    ...projects.map((entry) => ({
+      path: contentPath(entry),
+      lastmod: entry.data.date,
     })),
   ];
   const escapeXml = (value: string) =>

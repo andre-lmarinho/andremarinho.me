@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import TitleArrow from "@/components/ui/TitleArrow.astro";
+import { contentPath } from "@/lib/content";
 
 type Props = { components: CollectionEntry<"components">[] };
 const { components } = Astro.props;
@@ -10,18 +11,24 @@ const { components } = Astro.props;
 <ul
   class="mt-8 divide-y divide-border overflow-hidden rounded-md border border-border"
 >
-  {components.map(({ id, data }) => (
-    <li>
-      <a href={`/components/${id}`} class="content-row group block px-5 py-4">
-        <TitleArrow>
-          <MorphTitle
-            as="h2"
-            title={data.title}
-            id={`component-${id}`}
-            class="text-lg font-medium group-hover:text-primary"
-          />
-        </TitleArrow>
-      </a>
-    </li>
-  ))}
+  {components.map((component) => {
+    const { id, data } = component;
+    return (
+      <li>
+        <a
+          href={contentPath(component)}
+          class="content-row group block px-5 py-4"
+        >
+          <TitleArrow>
+            <MorphTitle
+              as="h2"
+              title={data.title}
+              id={`component-${id}`}
+              class="text-lg font-medium group-hover:text-primary"
+            />
+          </TitleArrow>
+        </a>
+      </li>
+    );
+  })}
 </ul>

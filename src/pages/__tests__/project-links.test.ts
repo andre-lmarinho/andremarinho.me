@@ -7,7 +7,7 @@ import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
 import Article from "@/components/content/__tests__/article.mdx";
 import Turistar from "@/content/projects/turistar/index.mdx";
-import { getPosts } from "@/lib/posts";
+import { getPosts } from "@/lib/content";
 import PostPage from "@/pages/posts/[slug]/index.astro";
 import ProjectPage from "@/pages/projects/[slug]/index.astro";
 
@@ -17,14 +17,20 @@ const postPage = PostPage as unknown as ContainerComponent;
 const projectPage = ProjectPage as unknown as ContainerComponent;
 
 const content = vi.hoisted(() => {
-  const entry = (id: string, data: Record<string, unknown>) => ({
+  const entry = (
+    collection: "posts" | "projects",
+    id: string,
+    data: Record<string, unknown>,
+  ) => ({
     id,
+    collection,
     body: "The content.",
     data: {
       title: id,
       description: `About ${id}.`,
       summary: `About ${id}.`,
       seoDescription: `About the ${id} project.`,
+      category: "case-study",
       tags: [],
       ...data,
     },
@@ -32,16 +38,16 @@ const content = vi.hoisted(() => {
   const published = "2026-07-17";
   return {
     posts: [
-      entry("related", { date: published, project: "turistar" }),
-      entry("general", { date: published }),
-      entry("missing", { date: published, project: "missing" }),
-      entry("undated", { project: "turistar" }),
-      entry("other", { date: published, project: "other" }),
+      entry("posts", "related", { date: published, project: "turistar" }),
+      entry("posts", "general", { date: published }),
+      entry("posts", "missing", { date: published, project: "missing" }),
+      entry("posts", "undated", { project: "turistar" }),
+      entry("posts", "other", { date: published, project: "other" }),
     ],
     projects: [
-      entry("turistar", { date: published }),
-      entry("other", { date: published }),
-      entry("skills", { date: published }),
+      entry("projects", "turistar", { date: published }),
+      entry("projects", "other", { date: published }),
+      entry("projects", "skills", { date: published }),
     ],
   };
 });

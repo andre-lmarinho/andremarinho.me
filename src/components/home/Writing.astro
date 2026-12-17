@@ -1,7 +1,7 @@
 ---
 import PostList from "@/components/content/PostList.astro";
 import Icon from "@/components/ui/Icon.astro";
-import { getPosts } from "@/lib/posts";
+import { getPosts } from "@/lib/content";
 
 const posts = (await getPosts()).slice(0, 6);
 ---

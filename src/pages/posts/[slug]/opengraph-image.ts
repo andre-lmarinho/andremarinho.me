@@ -1,6 +1,6 @@
 import { getEntry } from "astro:content";
 import { createOpenGraphImage } from "@/components/seo/opengraph";
-import { getPosts } from "@/lib/posts";
+import { contentPath, getPosts } from "@/lib/content";
 
 export async function getStaticPaths() {
   return (await getPosts()).map(({ id }) => ({ params: { slug: id } }));
@@ -11,6 +11,6 @@ export async function GET({ params }: { params: { slug?: string } }) {
   if (!post) return new Response(null, { status: 404 });
   return createOpenGraphImage({
     title: post.data.title,
-    path: `/posts/${post.id}`,
+    path: contentPath(post),
   });
 }

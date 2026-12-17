@@ -4,8 +4,14 @@ import { siteUrl } from "@/lib/site";
 import { GET } from "@/pages/sitemap.xml";
 
 const content = vi.hoisted(() => {
-  const entry = (id: string, date?: string, data = {}) => ({
+  const entry = (
+    collection: "posts" | "projects" | "components",
+    id: string,
+    date?: string,
+    data = {},
+  ) => ({
     id,
+    collection,
     body: "",
     data: {
       title: id,
@@ -17,17 +23,17 @@ const content = vi.hoisted(() => {
   });
   return {
     posts: [
-      entry("older-post", "2026-01-02"),
-      entry("newer-post", "2026-03-04"),
-      entry("undated-post"),
+      entry("posts", "older-post", "2026-01-02"),
+      entry("posts", "newer-post", "2026-03-04"),
+      entry("posts", "undated-post"),
     ],
     projects: [
-      entry("first-project", "2026-02-03", {
+      entry("projects", "first-project", "2026-02-03", {
         summary: "A brief card summary.",
         seoDescription: "A longer description.",
       }),
     ],
-    components: [entry("first-component", "2026-04-05")],
+    components: [entry("components", "first-component", "2026-04-05")],
   };
 });
 

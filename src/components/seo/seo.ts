@@ -1,6 +1,12 @@
-import type { CollectionEntry } from "astro:content";
 import portrait from "@/assets/images/me/andre-marinho.webp";
 import {
+  type ContentEntry,
+  contentDescription,
+  contentImagePath,
+  contentPath,
+} from "@/lib/content";
+import {
+  absoluteUrl,
   jobTitle,
   siteDescription,
   siteName,
@@ -19,72 +25,46 @@ const author = {
   sameAs: socials.map(({ href }) => href),
 };
 
-export const postJsonLd = (post: CollectionEntry<"posts">) => {
-  const { id, data } = post;
-  return {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: data.title,
-    description: data.description,
-    url: `${siteUrl}/posts/${id}`,
-    mainEntityOfPage: `${siteUrl}/posts/${id}`,
-    keywords: data.tags,
-    image: `${siteUrl}/posts/${id}/opengraph-image`,
-    inLanguage: "en",
-    ...(data.date && { datePublished: data.date }),
-    author,
-    publisher: author,
-  };
-};
+export const contentJsonLd = (entry: ContentEntry) => {
+  const { collection, data } = entry;
+  const url = absoluteUrl(contentPath(entry));
+  const image = absoluteUrl(contentImagePath(entry));
 
-export const projectJsonLd = (project: CollectionEntry<"projects">) => {
-  const { id, data } = project;
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type":
+      collection === "posts"
+        ? "BlogPosting"
+        : collection === "projects"
+          ? "Article"
+          : "TechArticle",
     headline: data.title,
-    description: data.seoDescription,
-    url: `${siteUrl}/projects/${id}`,
-    mainEntityOfPage: `${siteUrl}/projects/${id}`,
-    image: `${siteUrl}/projects/${id}/opengraph-image`,
+    description: contentDescription(entry),
+    url,
+    mainEntityOfPage: url,
     keywords: data.tags,
-    inLanguage: "en",
-    ...(data.date && { datePublished: data.date }),
-    author,
-    publisher: author,
-  };
-};
-
-export const componentJsonLd = (component: CollectionEntry<"components">) => {
-  const { id, data } = component;
-  return {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: data.title,
-    description: data.description,
-    url: `${siteUrl}/components/${id}`,
-    mainEntityOfPage: `${siteUrl}/components/${id}`,
-    keywords: data.tags,
-    image: `${siteUrl}/components/${id}/opengraph-image`,
+    image,
     inLanguage: "en",
     ...(data.date && {
       datePublished: data.date,
-      dateModified: data.date,
+      ...(collection === "components" && { dateModified: data.date }),
     }),
     author,
     publisher: author,
-    isPartOf: {
-      "@type": "CollectionPage",
-      name: "Components",
-      url: `${siteUrl}/components`,
-    },
-    about: {
-      "@type": "SoftwareSourceCode",
-      name: `${data.title} component`,
-      programmingLanguage: "HTML",
-      codeSampleType: "full solution",
-      runtimePlatform: "Web browser",
-    },
+    ...(collection === "components" && {
+      isPartOf: {
+        "@type": "CollectionPage",
+        name: "Components",
+        url: `${siteUrl}/components`,
+      },
+      about: {
+        "@type": "SoftwareSourceCode",
+        name: `${data.title} component`,
+        programmingLanguage: "HTML",
+        codeSampleType: "full solution",
+        runtimePlatform: "Web browser",
+      },
+    }),
   };
 };
 

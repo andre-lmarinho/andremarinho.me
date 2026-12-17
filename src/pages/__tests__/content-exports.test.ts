@@ -1,5 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { siteName, siteUrl } from "@/lib/site";
+import {
+  GET as componentMarkdown,
+  getStaticPaths as componentParams,
+} from "@/pages/components/[slug]/index.md";
 import { GET as fullContext } from "@/pages/llms-full.txt";
 import {
   GET as postMarkdown,
@@ -13,8 +17,13 @@ import {
 const content = vi.hoisted(() => {
   const body =
     "## Decision\n\nA [reference](/about).\n\n```ts\nconst value = 1;\n```";
-  const entry = (date: string | undefined, data: Record<string, string>) => ({
+  const entry = (
+    collection: "posts" | "projects" | "components",
+    date: string | undefined,
+    data: Record<string, string>,
+  ) => ({
     id: "published",
+    collection,
     body,
     data: {
       title: "Example",
@@ -32,14 +41,14 @@ const content = vi.hoisted(() => {
   return {
     body,
     posts: [
-      entry("2026-07-17", post),
-      { ...entry(undefined, post), id: "undated" },
+      entry("posts", "2026-07-17", post),
+      { ...entry("posts", undefined, post), id: "undated" },
     ],
     projects: [
-      entry("2026-07-17", project),
-      { ...entry(undefined, project), id: "undated" },
+      entry("projects", "2026-07-17", project),
+      { ...entry("projects", undefined, project), id: "undated" },
     ],
-    components: [entry("2026-07-17", component)],
+    components: [entry("components", "2026-07-17", component)],
     descriptions: {
       posts: post.description,
       projects: project.seoDescription,
@@ -100,6 +109,7 @@ it.each([
     ).toBe(true);
     expect(text).toContain(`[${siteName}](${siteUrl}/about)`);
     expect(text).toContain("Published: 2026-07-17");
+    expect(text).not.toContain("Source:");
     expect(text).toContain(content.body);
     expect(text).not.toContain("date:");
 
@@ -116,6 +126,28 @@ it.each([
     expect(undated).not.toContain("Published:");
   },
 );
+
+it("serves components as discoverable Markdown without a publication date", async () => {
+  expect(await componentParams()).toEqual([{ params: { slug: "published" } }]);
+  const response = await componentMarkdown({ params: { slug: "published" } });
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type")).toBe(
+    "text/markdown; charset=utf-8",
+  );
+  expect(response.headers.get("link")).toContain(
+    `<${siteUrl}/components/published>; rel="canonical"`,
+  );
+  const text = await response.text();
+  expect(
+    text.startsWith(`# Example\n\n> ${content.descriptions.components}\n\n`),
+  ).toBe(true);
+  expect(text).toContain(content.body);
+  expect(text).not.toContain("Published:");
+  expect(text).not.toContain("Source:");
+  expect(
+    (await componentMarkdown({ params: { slug: "missing" } })).status,
+  ).toBe(404);
+});
 
 it("exports the public overview and all content bodies", async () => {
   const response = await fullContext();
@@ -136,6 +168,7 @@ it("exports the public overview and all content bodies", async () => {
       document?.startsWith(`# Example\n\n> ${description}\n\n`),
       section,
     ).toBe(true);
+    expect(document).toContain("Published: 2026-07-17");
   }
   for (const section of ["posts", "projects"]) {
     const document = text

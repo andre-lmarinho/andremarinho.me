@@ -1,11 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import { getComponentMetadata } from "@/components/seo/metadata";
-import { breadcrumbJsonLd, componentJsonLd } from "@/components/seo/seo";
+import { getContentMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getComponents } from "@/lib/components";
+import { contentPath, getComponents } from "@/lib/content";
 
 export async function getStaticPaths() {
   return (await getComponents()).map(({ id }) => ({
@@ -20,15 +20,15 @@ const component = await getEntry("components", slug);
 if (!component) throw new Error(`Unknown component: ${slug}`);
 
 const { Content } = await render(component);
-const metadata = getComponentMetadata(component);
+const metadata = getContentMetadata(component);
 ---
 
 <BaseLayout metadata={metadata}>
-  <JsonLd data={componentJsonLd(component)} />
+  <JsonLd data={contentJsonLd(component)} />
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Components", path: "/components" },
-      { name: component.data.title, path: `/components/${component.id}` },
+      { name: component.data.title, path: contentPath(component) },
     ])}
   />
   <ArticleLayout

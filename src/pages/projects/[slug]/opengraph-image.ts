@@ -1,6 +1,6 @@
 import { getEntry } from "astro:content";
 import { createOpenGraphImage } from "@/components/seo/opengraph";
-import { getProjects } from "@/lib/projects";
+import { contentPath, getProjects } from "@/lib/content";
 
 const illustrations = import.meta.glob<{ renderOpenGraphSvg: () => string }>(
   "/src/content/projects/*/art.ts",
@@ -24,6 +24,6 @@ export async function GET({ params }: { params: { slug?: string } }) {
     title: project.data.title,
     description: project.data.summary,
     illustration,
-    path: `/projects/${project.id}`,
+    path: contentPath(project),
   });
 }

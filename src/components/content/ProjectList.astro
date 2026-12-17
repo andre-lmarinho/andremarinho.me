@@ -4,6 +4,7 @@ import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import TagLine from "@/components/ui/TagLine.astro";
 import TitleArrow from "@/components/ui/TitleArrow.astro";
+import { contentPath } from "@/lib/content";
 
 type Props = {
   projects: CollectionEntry<"projects">[];
@@ -23,13 +24,14 @@ const twoColumns =
 <ol
   class:list={["content-list mt-4 grid gap-4", twoColumns && "sm:grid-cols-2"]}
 >
-  {projects.map(({ id, data }) => {
+  {projects.map((project) => {
+    const { id, data } = project;
     const Illustration =
       illustrations[`/src/content/projects/${id}/Cover.astro`];
     return (
       <li>
         <a
-          href={`/projects/${id}`}
+          href={contentPath(project)}
           data-illustrated={Illustration ? "" : undefined}
           class="content-row group flex h-full flex-col gap-2 rounded-md border border-border p-1.5"
         >

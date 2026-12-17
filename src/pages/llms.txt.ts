@@ -1,8 +1,23 @@
 import overview from "@/content/llms.md?raw";
-import { getComponents } from "@/lib/components";
-import { getPosts } from "@/lib/posts";
-import { getProjects } from "@/lib/projects";
-import { email, siteDescription, siteName, siteUrl, socials } from "@/lib/site";
+import {
+  type ContentEntry,
+  contentDescription,
+  contentMarkdownPath,
+  getComponents,
+  getPosts,
+  getProjects,
+} from "@/lib/content";
+import {
+  absoluteUrl,
+  email,
+  siteDescription,
+  siteName,
+  siteUrl,
+  socials,
+} from "@/lib/site";
+
+const entryLine = (entry: ContentEntry) =>
+  `- [${entry.data.title}](${absoluteUrl(contentMarkdownPath(entry))}): ${contentDescription(entry)}`;
 
 export async function GET() {
   const components = await getComponents();
@@ -21,30 +36,15 @@ ${overview.trim()}
 
 ## Projects
 
-${projects
-  .map(
-    ({ id, data }) =>
-      `- [${data.title}](${siteUrl}/projects/${id}/index.md): ${data.seoDescription}`,
-  )
-  .join("\n")}
+${projects.map(entryLine).join("\n")}
 
 ## Writing
 
-${posts
-  .map(
-    ({ id, data }) =>
-      `- [${data.title}](${siteUrl}/posts/${id}/index.md): ${data.description}`,
-  )
-  .join("\n")}
+${posts.map(entryLine).join("\n")}
 
 ## Components
 
-${components
-  .map(
-    ({ id, data }) =>
-      `- [${data.title}](${siteUrl}/components/${id}/index.md): ${data.description}`,
-  )
-  .join("\n")}
+${components.map(entryLine).join("\n")}
 
 ## Contact
 

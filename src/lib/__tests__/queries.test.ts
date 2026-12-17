@@ -1,28 +1,31 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
-import { getComponents } from "../components";
-import { getPosts } from "../posts";
-import { getProjects } from "../projects";
+import { getComponents, getPosts, getProjects } from "../content";
 
 const content = vi.hoisted(() => {
-  const entry = (id: string, data: Record<string, unknown> = {}) => ({
+  const entry = (
+    collection: "posts" | "projects" | "components",
+    id: string,
+    data: Record<string, unknown> = {},
+  ) => ({
     id,
+    collection,
     data: { title: id, tags: [], ...data },
   });
   return {
     posts: [
-      entry("older", { date: "2026-01-02" }),
-      entry("newer", { date: "2026-03-04" }),
-      entry("undated"),
+      entry("posts", "older", { date: "2026-01-02" }),
+      entry("posts", "newer", { date: "2026-03-04" }),
+      entry("posts", "undated"),
     ],
     projects: [
-      entry("older", { date: "2026-01-02" }),
-      entry("newer", { date: "2026-03-04" }),
-      entry("undated"),
+      entry("projects", "older", { date: "2026-01-02" }),
+      entry("projects", "newer", { date: "2026-03-04" }),
+      entry("projects", "undated"),
     ],
     components: [
-      entry("carousel", { title: "Carousel" }),
-      entry("navbar", { title: "Navbar" }),
+      entry("components", "carousel", { title: "Carousel" }),
+      entry("components", "navbar", { title: "Navbar" }),
     ],
   };
 });

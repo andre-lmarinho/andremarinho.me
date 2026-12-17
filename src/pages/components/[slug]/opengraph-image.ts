@@ -1,6 +1,6 @@
 import { getEntry } from "astro:content";
 import { createOpenGraphImage } from "@/components/seo/opengraph";
-import { getComponents } from "@/lib/components";
+import { contentPath, getComponents } from "@/lib/content";
 
 export async function getStaticPaths() {
   return (await getComponents()).map(({ id }) => ({
@@ -18,6 +18,6 @@ export async function GET({ params }: { params: { slug?: string } }) {
   return createOpenGraphImage({
     title: component.data.title,
     description: component.data.description,
-    path: `/components/${component.id}`,
+    path: contentPath(component),
   });
 }

@@ -2,9 +2,9 @@ import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { postsMetadata } from "@/components/seo/metadata";
+import { contentPath, getPosts } from "@/lib/content";
 import { exportMdx } from "@/lib/markdown/export-mdx";
-import { getPosts } from "@/lib/posts";
-import { siteName, siteUrl } from "@/lib/site";
+import { absoluteUrl, siteName, siteUrl } from "@/lib/site";
 
 async function renderFeedContent(body: string, canonicalUrl: string) {
   const processor = await createSatteriMarkdownProcessor({
@@ -39,7 +39,7 @@ export async function GET({ site }: APIContext) {
   const posts = await getPosts();
   const items = await Promise.all(
     posts.map(async (post) => {
-      const link = `${siteUrl}/posts/${post.id}`;
+      const link = absoluteUrl(contentPath(post));
 
       return {
         title: post.data.title,
