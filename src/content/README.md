@@ -84,9 +84,10 @@ _What this screen shows._
 
 ### Home page order
 
-The `FEATURED` and `FEATURED_TOOLS` arrays in
-[`src/pages/index.astro`](../pages/index.astro) choose and order the projects
-on the home page. Slugs without a matching project are skipped.
+`FEATURED_PROJECTS` in [`Projects.astro`](../components/home/Projects.astro) and
+`FEATURED_TOOLS` in [`DevTools.astro`](../components/home/DevTools.astro) choose
+and order the projects on the home page. Slugs without a matching project are
+skipped.
 
 ## Components
 

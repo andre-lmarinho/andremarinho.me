@@ -10,7 +10,7 @@ Use this guide when composing UI, changing shared styles or adding interactions.
 | `content.css` | Editorial typography, Markdown elements and shared article patterns. |
 | `fonts.css`   | Font face declarations.                                              |
 
-`Base.astro` imports the global stylesheet.
+`BaseLayout.astro` imports the global stylesheet.
 `ArticleLayout.astro` imports the editorial stylesheet.
 
 ## Color tokens
@@ -57,7 +57,7 @@ moving rules between layers.
 
 ## Layout and typography
 
-- `Base.astro` controls vertical page padding.
+- `BaseLayout.astro` controls vertical page padding.
 - `.page-container` controls content width and horizontal gutters.
   Header, Footer and page content share this pattern.
 - `.page-heading` defines inner-page title typography.

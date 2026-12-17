@@ -17,7 +17,6 @@ Personal website, blog and portfolio of André Marinho.
 | `src/styles/` | Theme tokens, shared styles and typography |
 | `scripts/` | Development and build tooling |
 | `public/` | Static assets |
-| `docs/` | Engineering and agent documentation |
 
 **Key files:** `package.json`, `astro.config.mjs`, `src/content.config.ts`,
 `vercel.json`, `tsconfig.json`, `biome.json`, `.github/workflows/ci.yml`.
