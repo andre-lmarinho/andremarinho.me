@@ -7,7 +7,6 @@ import { monogram } from "@/lib/site";
 const size = { width: 1200, height: 630 };
 const fontDir = join(process.cwd(), "src/assets/fonts");
 
-// Dark palette from global.css. Open Graph cards stay dark in both schemes.
 const colors = {
   background: "#141414",
   foreground: "#efede9",
@@ -19,8 +18,6 @@ const colors = {
 const svgDataUri = (svg: string) =>
   `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
-// Isometric grid behind project drawings. It follows the 2:1 plan projection
-// and fades out before the text column.
 const projectBackdrop = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <pattern id="iso" width="96" height="48" patternUnits="userSpaceOnUse">
@@ -68,12 +65,10 @@ const registerIllustrationFonts = () => {
   return illustrationFonts;
 };
 
-// Same framing as the header and footer marks: the path's tight 62 × 50 box.
 const mark = svgDataUri(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 13 62 50"><path fill="${colors.foreground}" d="${monogram}"/></svg>`,
 );
 
-// Mirrors the footer: hatch fill, muted outline, and a radial light catch.
 const watermark = svgDataUri(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 13 62 50" fill="none">
     <defs>
@@ -101,7 +96,6 @@ export async function createOpenGraphImage({
   title: string;
   subtitle?: string;
   description?: string;
-  /** Standalone SVG drawn in its own 16:9 viewBox. */
   illustration?: string;
   path?: string;
 }) {
@@ -122,7 +116,6 @@ export async function createOpenGraphImage({
     ? await toPngDataUri(projectBackdrop)
     : undefined;
 
-  // Keep long titles clear of the watermark and footer; leave room for a cover.
   const titleSize = illustration
     ? title.length > 24
       ? 48

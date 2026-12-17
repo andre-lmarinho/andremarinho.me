@@ -1,9 +1,9 @@
-import { postsMetadata } from "@/components/seo/metadata";
-import { createOpenGraphImage } from "@/components/seo/opengraph";
+import { createOpenGraphImage } from "@/lib/opengraph";
 
 export const GET = () =>
   createOpenGraphImage({
     title: "Posts",
-    description: postsMetadata.description,
+    description:
+      "Notes on software I build, bugs I investigate, and decisions I would make differently.",
     path: "/posts",
   });

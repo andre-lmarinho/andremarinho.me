@@ -1,9 +1,9 @@
-import { aboutMetadata } from "@/components/seo/metadata";
-import { createOpenGraphImage } from "@/components/seo/opengraph";
+import { createOpenGraphImage } from "@/lib/opengraph";
 
 export const GET = () =>
   createOpenGraphImage({
     title: "About",
-    description: aboutMetadata.description,
+    description:
+      "About André Marinho, a software engineer in Salvador, Brazil, with a background in business operations, data, and consulting.",
     path: "/about",
   });

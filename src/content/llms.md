@@ -1,3 +1,7 @@
+# André Marinho
+
+> André Marinho is a software engineer in Salvador, Brazil. He likes building things that make people's lives easier, from the interface to everything behind it.
+
 His work covers interface development, APIs, data modeling, authentication, tenant isolation, payments, automated testing, deployment, and maintenance. Accessibility and performance are part of his engineering practice.
 
 His professional background includes financial planning, logistics dashboards, and business intelligence. He founded Duonorth in 2017, shifted its focus to web development in 2020, and became an independent software engineer after the company closed in June 2023.
@@ -9,3 +13,9 @@ Project case studies document his role, key features, technical decisions, and s
 ## Profile
 
 - [About André](https://andremarinho.me/about): Professional background, engineering interests, and life outside software.
+
+## Contact
+
+- [Email](mailto:hey@andremarinho.me): Professional contact.
+- [GitHub](https://github.com/andre-lmarinho): André Marinho on GitHub.
+- [LinkedIn](https://linkedin.com/in/andre-lmarinho): André Marinho on LinkedIn.
