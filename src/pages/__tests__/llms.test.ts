@@ -5,19 +5,20 @@ import { GET as homeMarkdown } from "@/pages/index.md";
 import { GET } from "@/pages/llms.txt";
 
 const content = vi.hoisted(() => {
-  const entry = (id: string, date: string) => ({
+  const entry = (id: string, date?: string) => ({
     id,
     body: "The content.",
     data: {
       title: id,
       description: `About ${id}.`,
-      date,
+      seoDescription: `About the ${id} project.`,
+      ...(date ? { date } : {}),
       tags: [],
     },
   });
   return {
-    posts: [entry("first-post", "2026-07-17"), entry("undated", "")],
-    projects: [entry("first-project", "2026-07-17"), entry("undated", "")],
+    posts: [entry("first-post", "2026-07-17"), entry("undated")],
+    projects: [entry("first-project", "2026-07-17"), entry("undated")],
     components: [entry("first-component", "2026-07-17")],
   };
 });

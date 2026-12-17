@@ -26,10 +26,10 @@ function benchmarkSummary({
 }
 
 export async function exportMdx({
-  body,
+  body = "",
   filePath,
 }: {
-  body: string;
+  body?: string;
   filePath?: string;
 }) {
   const { children } = mdxToMdast(body);

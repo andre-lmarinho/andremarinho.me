@@ -1,11 +1,13 @@
 // @vitest-environment node
+
+import { getEntry } from "astro:content";
 import mdxRenderer from "@astrojs/mdx/server.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
 import Article from "@/components/content/__tests__/article.mdx";
 import Turistar from "@/content/projects/turistar/index.mdx";
-import { getPost, getPosts } from "@/lib/posts";
+import { getPosts } from "@/lib/posts";
 import PostPage from "@/pages/posts/[slug]/index.astro";
 import ProjectPage from "@/pages/projects/[slug]/index.astro";
 
@@ -69,11 +71,9 @@ async function createContainer() {
 
 describe("project links", () => {
   it("reads the optional project field without requiring it on general posts", async () => {
-    expect((await getPost("related"))?.project).toBe("turistar");
-    expect((await getPost("general"))?.project).toBeUndefined();
-    expect((await getPosts()).some((post) => post.slug === "undated")).toBe(
-      true,
-    );
+    expect((await getEntry("posts", "related"))?.data.project).toBe("turistar");
+    expect((await getEntry("posts", "general"))?.data.project).toBeUndefined();
+    expect((await getPosts()).some((post) => post.id === "undated")).toBe(true);
   });
 
   it("links an article to its published project", async () => {

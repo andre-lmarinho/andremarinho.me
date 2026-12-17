@@ -15,9 +15,12 @@ export async function GET() {
       ] as const
     ).flatMap(([section, entries]) =>
       entries.map(async (entry) => {
-        const isProject = "seoDescription" in entry;
+        const description =
+          "seoDescription" in entry.data
+            ? entry.data.seoDescription
+            : entry.data.description;
         const body = await exportMdx(entry);
-        return `# ${entry.title}\n\n> ${isProject ? entry.seoDescription : entry.description}\n\nBy [${siteName}](${siteUrl}/about)${entry.date ? `\n\nPublished: ${entry.date}` : ""}\n\nSource: ${siteUrl}/${section}/${entry.slug}\n\n${body}`;
+        return `# ${entry.data.title}\n\n> ${description}\n\nBy [${siteName}](${siteUrl}/about)${entry.data.date ? `\n\nPublished: ${entry.data.date}` : ""}\n\nSource: ${siteUrl}/${section}/${entry.id}\n\n${body}`;
       }),
     ),
   );

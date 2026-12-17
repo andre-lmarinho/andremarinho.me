@@ -1,7 +1,5 @@
+import type { CollectionEntry } from "astro:content";
 import portrait from "@/assets/images/me/andre-marinho.webp";
-import type { Component } from "@/lib/components";
-import type { Post } from "@/lib/posts";
-import type { Project } from "@/lib/projects";
 import {
   jobTitle,
   siteDescription,
@@ -21,65 +19,74 @@ const author = {
   sameAs: socials.map(({ href }) => href),
 };
 
-export const postJsonLd = (post: Post) => ({
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  headline: post.title,
-  description: post.description,
-  url: `${siteUrl}/posts/${post.slug}`,
-  mainEntityOfPage: `${siteUrl}/posts/${post.slug}`,
-  keywords: post.tags,
-  image: `${siteUrl}/posts/${post.slug}/opengraph-image`,
-  inLanguage: "en",
-  ...(post.date && { datePublished: post.date }),
-  author,
-  publisher: author,
-});
+export const postJsonLd = (post: CollectionEntry<"posts">) => {
+  const { id, data } = post;
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: data.title,
+    description: data.description,
+    url: `${siteUrl}/posts/${id}`,
+    mainEntityOfPage: `${siteUrl}/posts/${id}`,
+    keywords: data.tags,
+    image: `${siteUrl}/posts/${id}/opengraph-image`,
+    inLanguage: "en",
+    ...(data.date && { datePublished: data.date }),
+    author,
+    publisher: author,
+  };
+};
 
-export const projectJsonLd = (project: Project) => ({
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: project.title,
-  description: project.seoDescription,
-  url: `${siteUrl}/projects/${project.slug}`,
-  mainEntityOfPage: `${siteUrl}/projects/${project.slug}`,
-  image: `${siteUrl}/projects/${project.slug}/opengraph-image`,
-  keywords: project.tags,
-  inLanguage: "en",
-  ...(project.date && { datePublished: project.date }),
-  author,
-  publisher: author,
-});
+export const projectJsonLd = (project: CollectionEntry<"projects">) => {
+  const { id, data } = project;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: data.title,
+    description: data.seoDescription,
+    url: `${siteUrl}/projects/${id}`,
+    mainEntityOfPage: `${siteUrl}/projects/${id}`,
+    image: `${siteUrl}/projects/${id}/opengraph-image`,
+    keywords: data.tags,
+    inLanguage: "en",
+    ...(data.date && { datePublished: data.date }),
+    author,
+    publisher: author,
+  };
+};
 
-export const componentJsonLd = (component: Component) => ({
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  headline: component.title,
-  description: component.description,
-  url: `${siteUrl}/components/${component.slug}`,
-  mainEntityOfPage: `${siteUrl}/components/${component.slug}`,
-  keywords: component.tags,
-  image: `${siteUrl}/components/${component.slug}/opengraph-image`,
-  inLanguage: "en",
-  ...(component.date && {
-    datePublished: component.date,
-    dateModified: component.date,
-  }),
-  author,
-  publisher: author,
-  isPartOf: {
-    "@type": "CollectionPage",
-    name: "Components",
-    url: `${siteUrl}/components`,
-  },
-  about: {
-    "@type": "SoftwareSourceCode",
-    name: `${component.title} component`,
-    programmingLanguage: "HTML",
-    codeSampleType: "full solution",
-    runtimePlatform: "Web browser",
-  },
-});
+export const componentJsonLd = (component: CollectionEntry<"components">) => {
+  const { id, data } = component;
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: data.title,
+    description: data.description,
+    url: `${siteUrl}/components/${id}`,
+    mainEntityOfPage: `${siteUrl}/components/${id}`,
+    keywords: data.tags,
+    image: `${siteUrl}/components/${id}/opengraph-image`,
+    inLanguage: "en",
+    ...(data.date && {
+      datePublished: data.date,
+      dateModified: data.date,
+    }),
+    author,
+    publisher: author,
+    isPartOf: {
+      "@type": "CollectionPage",
+      name: "Components",
+      url: `${siteUrl}/components`,
+    },
+    about: {
+      "@type": "SoftwareSourceCode",
+      name: `${data.title} component`,
+      programmingLanguage: "HTML",
+      codeSampleType: "full solution",
+      runtimePlatform: "Web browser",
+    },
+  };
+};
 
 export const profileJsonLd = {
   "@context": "https://schema.org",

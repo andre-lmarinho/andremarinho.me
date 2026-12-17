@@ -1,13 +1,13 @@
 ---
+import { getEntry } from "astro:content";
 import ProjectList from "@/components/content/ProjectList.astro";
 import Icon from "@/components/ui/Icon.astro";
-import { getProject } from "@/lib/projects";
 
 const FEATURED_PROJECTS = ["lawflow", "turistar", "anvil", "northstar"];
 
-const projects = (await Promise.all(FEATURED_PROJECTS.map(getProject))).filter(
-  (project) => project !== null,
-);
+const projects = (
+  await Promise.all(FEATURED_PROJECTS.map((id) => getEntry("projects", id)))
+).filter((project) => project !== undefined);
 ---
 
 <section id="projects" class="page-container pb-20 md:pb-28">

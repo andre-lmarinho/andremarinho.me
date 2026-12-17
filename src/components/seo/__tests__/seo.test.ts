@@ -1,7 +1,6 @@
 // @vitest-environment node
+import type { CollectionEntry } from "astro:content";
 import { expect, it } from "vitest";
-import type { Post } from "@/lib/posts";
-import type { Project } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
 import {
   getPostMetadata as postMetadata,
@@ -14,26 +13,31 @@ import {
   websiteJsonLd,
 } from "../seo";
 
-const post: Post = {
-  slug: "example",
-  title: "Example",
-  description: "A technical decision.",
-  date: "2026-07-17",
-  tags: ["astro", "testing"],
+const post = {
+  id: "example",
+  collection: "posts",
   body: "The content.",
-};
+  data: {
+    title: "Example",
+    description: "A technical decision.",
+    date: "2026-07-17",
+    tags: ["astro", "testing"],
+  },
+} satisfies CollectionEntry<"posts">;
 
-const project: Project = {
-  category: "case-study",
-  slug: "example",
-  title: "Example",
-  summary: "A brief summary.",
-  seoDescription: "A technical decision.",
-  date: "2026-07-17",
-  tags: ["astro", "testing"],
-  link: "",
+const project = {
+  id: "example",
+  collection: "projects",
   body: "The content.",
-};
+  data: {
+    title: "Example",
+    summary: "A brief summary.",
+    seoDescription: "A technical decision.",
+    date: "2026-07-17",
+    tags: ["astro", "testing"],
+    category: "case-study",
+  },
+} satisfies CollectionEntry<"projects">;
 
 it("uses the same identified person for the profile, site, and content authors", () => {
   const person = profileJsonLd.mainEntity;
@@ -46,24 +50,32 @@ it("uses the same identified person for the profile, site, and content authors",
 });
 
 it("describes project cases as articles with topics, not source code or product identities", () => {
-  for (const entry of [project, { ...project, tags: [] }]) {
+  for (const entry of [
+    project,
+    { ...project, data: { ...project.data, tags: [] } },
+  ]) {
     const schema = projectJsonLd(entry);
     expect(schema["@type"]).toBe("Article");
-    expect(schema.headline).toBe(entry.title);
-    expect(schema.keywords).toEqual(entry.tags);
+    expect(schema.headline).toBe(entry.data.title);
+    expect(schema.keywords).toEqual(entry.data.tags);
     expect(schema).not.toHaveProperty("programmingLanguage");
     expect(schema).not.toHaveProperty("sameAs");
   }
 });
 
 it("includes publication dates when available", () => {
-  expect(postJsonLd(post).datePublished).toBe(post.date);
+  expect(postJsonLd(post).datePublished).toBe(post.data.date);
   expect(postJsonLd(post)).not.toHaveProperty("dateModified");
-  expect(projectJsonLd(project).datePublished).toBe(project.date);
-  expect(postJsonLd({ ...post, date: "" })).not.toHaveProperty("datePublished");
-  expect(projectJsonLd({ ...project, date: "" })).not.toHaveProperty(
-    "datePublished",
-  );
+  expect(projectJsonLd(project).datePublished).toBe(project.data.date);
+  expect(
+    postJsonLd({ ...post, data: { ...post.data, date: undefined } }),
+  ).not.toHaveProperty("datePublished");
+  expect(
+    projectJsonLd({
+      ...project,
+      data: { ...project.data, date: undefined },
+    }),
+  ).not.toHaveProperty("datePublished");
 });
 
 it("preserves canonical URLs and identifies the profile as the content author", () => {
@@ -78,7 +90,7 @@ it("preserves canonical URLs and identifies the profile as the content author", 
     ]);
     expect(result.openGraph).toMatchObject({
       type: "article",
-      publishedTime: post.date,
+      publishedTime: post.data.date,
       authors: [`${siteUrl}/about`],
     });
   }
@@ -86,10 +98,14 @@ it("preserves canonical URLs and identifies the profile as the content author", 
 
 it("omits unavailable publication dates from page metadata", () => {
   expect(
-    postMetadata({ ...post, date: "" }).openGraph.publishedTime,
+    postMetadata({ ...post, data: { ...post.data, date: undefined } }).openGraph
+      .publishedTime,
   ).toBeUndefined();
   expect(
-    projectMetadata({ ...project, date: "" }).openGraph.publishedTime,
+    projectMetadata({
+      ...project,
+      data: { ...project.data, date: undefined },
+    }).openGraph.publishedTime,
   ).toBeUndefined();
 });
 

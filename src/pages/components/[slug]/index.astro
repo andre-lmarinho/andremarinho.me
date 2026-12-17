@@ -5,22 +5,21 @@ import { getComponentMetadata } from "@/components/seo/metadata";
 import { breadcrumbJsonLd, componentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getComponents, toComponent } from "@/lib/components";
+import { getComponents } from "@/lib/components";
 
 export async function getStaticPaths() {
-  return (await getComponents()).map(({ slug }) => ({
-    params: { slug },
+  return (await getComponents()).map(({ id }) => ({
+    params: { slug: id },
   }));
 }
 
 const { slug } = Astro.params;
 if (!slug) throw new Error("Missing route slug");
 
-const entry = await getEntry("components", slug);
-if (!entry) throw new Error(`Unknown component: ${slug}`);
+const component = await getEntry("components", slug);
+if (!component) throw new Error(`Unknown component: ${slug}`);
 
-const component = toComponent(entry);
-const { Content } = await render(entry);
+const { Content } = await render(component);
 const metadata = getComponentMetadata(component);
 ---
 
@@ -29,13 +28,13 @@ const metadata = getComponentMetadata(component);
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Components", path: "/components" },
-      { name: component.title, path: `/components/${component.slug}` },
+      { name: component.data.title, path: `/components/${component.id}` },
     ])}
   />
   <ArticleLayout
     Content={Content}
     id={`component-${slug}`}
-    title={component.title}
-    tags={component.tags}
+    title={component.data.title}
+    tags={component.data.tags}
   />
 </BaseLayout>

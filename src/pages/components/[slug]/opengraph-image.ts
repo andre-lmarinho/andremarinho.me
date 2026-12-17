@@ -1,20 +1,23 @@
+import { getEntry } from "astro:content";
 import { createOpenGraphImage } from "@/components/seo/opengraph";
-import { getComponent, getComponents } from "@/lib/components";
+import { getComponents } from "@/lib/components";
 
 export async function getStaticPaths() {
-  return (await getComponents()).map(({ slug }) => ({
-    params: { slug },
+  return (await getComponents()).map(({ id }) => ({
+    params: { slug: id },
   }));
 }
 
 export async function GET({ params }: { params: { slug?: string } }) {
-  const component = params.slug ? await getComponent(params.slug) : null;
+  const component = params.slug
+    ? await getEntry("components", params.slug)
+    : undefined;
 
   if (!component) return new Response(null, { status: 404 });
 
   return createOpenGraphImage({
-    title: component.title,
-    description: component.description,
-    path: `/components/${component.slug}`,
+    title: component.data.title,
+    description: component.data.description,
+    path: `/components/${component.id}`,
   });
 }

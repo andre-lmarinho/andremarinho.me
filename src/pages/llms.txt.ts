@@ -23,8 +23,8 @@ ${overview.trim()}
 
 ${projects
   .map(
-    (project) =>
-      `- [${project.title}](${siteUrl}/projects/${project.slug}/index.md): ${project.seoDescription}`,
+    ({ id, data }) =>
+      `- [${data.title}](${siteUrl}/projects/${id}/index.md): ${data.seoDescription}`,
   )
   .join("\n")}
 
@@ -32,8 +32,8 @@ ${projects
 
 ${posts
   .map(
-    (post) =>
-      `- [${post.title}](${siteUrl}/posts/${post.slug}/index.md): ${post.description}`,
+    ({ id, data }) =>
+      `- [${data.title}](${siteUrl}/posts/${id}/index.md): ${data.description}`,
   )
   .join("\n")}
 
@@ -41,8 +41,8 @@ ${posts
 
 ${components
   .map(
-    (component) =>
-      `- [${component.title}](${siteUrl}/components/${component.slug}/index.md): ${component.description}`,
+    ({ id, data }) =>
+      `- [${data.title}](${siteUrl}/components/${id}/index.md): ${data.description}`,
   )
   .join("\n")}
 

@@ -13,12 +13,12 @@ import {
 const content = vi.hoisted(() => {
   const body =
     "## Decision\n\nA [reference](/about).\n\n```ts\nconst value = 1;\n```";
-  const entry = (date: string, data: Record<string, string>) => ({
+  const entry = (date: string | undefined, data: Record<string, string>) => ({
     id: "published",
     body,
     data: {
       title: "Example",
-      date,
+      ...(date ? { date } : {}),
       tags: [],
       ...data,
     },
@@ -31,10 +31,13 @@ const content = vi.hoisted(() => {
   };
   return {
     body,
-    posts: [entry("2026-07-17", post), { ...entry("", post), id: "undated" }],
+    posts: [
+      entry("2026-07-17", post),
+      { ...entry(undefined, post), id: "undated" },
+    ],
     projects: [
       entry("2026-07-17", project),
-      { ...entry("", project), id: "undated" },
+      { ...entry(undefined, project), id: "undated" },
     ],
     components: [entry("2026-07-17", component)],
     descriptions: {

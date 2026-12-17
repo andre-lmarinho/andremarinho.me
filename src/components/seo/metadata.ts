@@ -1,6 +1,4 @@
-import type { Component } from "@/lib/components";
-import type { Post } from "@/lib/posts";
-import type { Project } from "@/lib/projects";
+import type { CollectionEntry } from "astro:content";
 import { jobTitle, siteDescription, siteName, siteUrl } from "@/lib/site";
 
 type SocialImage = {
@@ -93,82 +91,86 @@ export const componentsMetadata = pageMetadata(
   "Components by André Marinho",
 );
 
-export function getComponentMetadata(component: Component): PageMetadata {
-  const { slug } = component;
+export function getComponentMetadata(
+  component: CollectionEntry<"components">,
+): PageMetadata {
+  const { id, data } = component;
   return {
-    title: `${component.title} - ${siteName}`,
-    description: component.description,
-    canonical: `/components/${slug}`,
-    markdown: `/components/${slug}/index.md`,
+    title: `${data.title} - ${siteName}`,
+    description: data.description,
+    canonical: `/components/${id}`,
+    markdown: `/components/${id}/index.md`,
     authors: [{ name: siteName, url: `${siteUrl}/about` }],
     openGraph: {
-      title: component.title,
-      description: component.description,
+      title: data.title,
+      description: data.description,
       type: "article",
-      publishedTime: component.date || undefined,
+      publishedTime: data.date || undefined,
       authors: [`${siteUrl}/about`],
-      tags: component.tags,
-      url: `/components/${slug}`,
+      tags: data.tags,
+      url: `/components/${id}`,
       image: {
-        url: `/components/${slug}/opengraph-image`,
+        url: `/components/${id}/opengraph-image`,
         type: "image/png",
         width: 1200,
         height: 630,
-        alt: `${component.title} - ${siteName}`,
+        alt: `${data.title} - ${siteName}`,
       },
     },
   };
 }
 
-export function getPostMetadata(post: Post): PageMetadata {
-  const { slug } = post;
+export function getPostMetadata(post: CollectionEntry<"posts">): PageMetadata {
+  const { id, data } = post;
   return {
-    title: `${post.title} - ${siteName}`,
-    description: post.description,
-    canonical: `/posts/${slug}`,
-    markdown: `/posts/${slug}/index.md`,
+    title: `${data.title} - ${siteName}`,
+    description: data.description,
+    canonical: `/posts/${id}`,
+    markdown: `/posts/${id}/index.md`,
     authors: [{ name: siteName, url: `${siteUrl}/about` }],
     openGraph: {
-      title: post.title,
-      description: post.description,
+      title: data.title,
+      description: data.description,
       type: "article",
-      publishedTime: post.date || undefined,
+      publishedTime: data.date || undefined,
       authors: [`${siteUrl}/about`],
-      tags: post.tags,
-      url: `/posts/${slug}`,
+      tags: data.tags,
+      url: `/posts/${id}`,
       image: {
-        url: `/posts/${slug}/opengraph-image`,
+        url: `/posts/${id}/opengraph-image`,
         type: "image/png",
         width: 1200,
         height: 630,
-        alt: `${post.title} - ${siteName}`,
+        alt: `${data.title} - ${siteName}`,
       },
     },
   };
 }
 
-export function getProjectMetadata(project: Project): PageMetadata {
-  const { slug } = project;
+export function getProjectMetadata(
+  project: CollectionEntry<"projects">,
+): PageMetadata {
+  const { id, data } = project;
   return {
-    title: `${project.title} - ${siteName}`,
-    description: project.seoDescription,
-    canonical: `/projects/${slug}`,
-    markdown: `/projects/${slug}/index.md`,
+    title: `${data.title} - ${siteName}`,
+    description: data.seoDescription,
+    canonical: `/projects/${id}`,
+    markdown: `/projects/${id}/index.md`,
     authors: [{ name: siteName, url: `${siteUrl}/about` }],
     openGraph: {
-      title: project.title,
-      description: project.seoDescription,
+      title: data.title,
+      description: data.seoDescription,
       type: "article",
-      publishedTime: project.date || undefined,
+      publishedTime: data.date || undefined,
       authors: [`${siteUrl}/about`],
-      tags: project.tags,
-      url: `/projects/${slug}`,
+      tags: data.tags,
+      url: `/projects/${id}`,
       image: {
-        url: `/projects/${slug}/opengraph-image`,
+        url: `/projects/${id}/opengraph-image`,
         type: "image/png",
         width: 1200,
         height: 630,
-        alt: `${project.title} - ${siteName}`,
+        alt: `${data.title} - ${siteName}`,
       },
     },
   };

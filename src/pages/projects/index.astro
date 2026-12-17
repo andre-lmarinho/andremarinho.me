@@ -6,10 +6,10 @@ import { getProjects } from "@/lib/projects";
 
 const projects = await getProjects();
 const caseStudies = projects.filter(
-  (project) => project.category === "case-study",
+  ({ data }) => data.category === "case-study",
 );
 const developerTools = projects.filter(
-  (project) => project.category === "developer-tool",
+  ({ data }) => data.category === "developer-tool",
 );
 ---
 

@@ -1,10 +1,10 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import MorphTitle from "@/components/motion/MorphTitle.astro";
 import Icon from "@/components/ui/Icon.astro";
 import TitleArrow from "@/components/ui/TitleArrow.astro";
-import type { Post } from "@/lib/posts";
 
-type Props = { posts: Post[]; titleAs?: "h2" | "h3" };
+type Props = { posts: CollectionEntry<"posts">[]; titleAs?: "h2" | "h3" };
 const { posts, titleAs = "h3" }: Props = Astro.props;
 
 const formatDate = (date: string) =>
@@ -18,16 +18,16 @@ const formatDate = (date: string) =>
 
 <!-- Transparent borders space the rows: the gap stays clickable, the highlight keeps its size. -->
 <ol class="content-list mt-2.5 flex flex-col sm:mt-3.5">
-  {posts.map((post) => (
-    <li data-post-tags={JSON.stringify(post.tags)}>
+  {posts.map(({ id, data }) => (
+    <li data-post-tags={JSON.stringify(data.tags)}>
       <a
-        href={`/posts/${post.slug}`}
-        aria-label={post.title}
+        href={`/posts/${id}`}
+        aria-label={data.title}
         class="content-row group -mx-1.5 grid grid-cols-1 items-start rounded-md border-y-[6px] border-transparent bg-clip-padding p-1.5 sm:border-y-2 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-x-4"
       >
-        {post.date && (
+        {data.date && (
           <time
-            datetime={post.date}
+            datetime={data.date}
             class="col-start-1 row-start-2 flex h-6 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums sm:row-start-1"
           >
             <Icon
@@ -35,14 +35,14 @@ const formatDate = (date: string) =>
               class="size-3.5 shrink-0"
               aria-hidden="true"
             />
-            {formatDate(post.date)}
+            {formatDate(data.date)}
           </time>
         )}
         <TitleArrow class="col-start-1 row-start-1 sm:col-start-2">
           <MorphTitle
             as={titleAs}
-            title={post.title}
-            id={`post-${post.slug}`}
+            title={data.title}
+            id={`post-${id}`}
             class="font-medium group-hover:text-primary"
           />
         </TitleArrow>

@@ -7,20 +7,20 @@ import { getPostMetadata } from "@/components/seo/metadata";
 import { breadcrumbJsonLd, postJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPosts, toPost } from "@/lib/posts";
-import { getProject } from "@/lib/projects";
+import { getPosts } from "@/lib/posts";
 
 export async function getStaticPaths() {
-  return (await getPosts()).map((entry) => ({ params: { slug: entry.slug } }));
+  return (await getPosts()).map((entry) => ({ params: { slug: entry.id } }));
 }
 const { slug } = Astro.params;
 if (!slug) throw new Error("Missing route slug");
-const entry = await getEntry("posts", slug);
-if (!entry) throw new Error(`Unknown post: ${slug}`);
-const post = toPost(entry);
-const { Content } = await render(entry);
+const post = await getEntry("posts", slug);
+if (!post) throw new Error(`Unknown post: ${slug}`);
+const { Content } = await render(post);
 const metadata = getPostMetadata(post);
-const project = post.project ? await getProject(post.project) : null;
+const project = post.data.project
+  ? await getEntry("projects", post.data.project)
+  : undefined;
 ---
 
 <BaseLayout metadata={metadata}>
@@ -28,14 +28,14 @@ const project = post.project ? await getProject(post.project) : null;
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Posts", path: "/posts" },
-      { name: post.title, path: `/posts/${slug}` },
+      { name: post.data.title, path: `/posts/${slug}` },
     ])}
   />
   <ArticleLayout
     Content={Content}
     id={`post-${slug}`}
-    title={post.title}
-    tags={post.tags}
+    title={post.data.title}
+    tags={post.data.tags}
   >
     {project && (
       <RelatedContent id="related-project" title="Related project">
