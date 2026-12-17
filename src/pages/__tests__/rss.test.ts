@@ -6,6 +6,7 @@ const content = vi.hoisted(() => ({
   posts: [
     {
       id: "newer",
+      collection: "posts",
       body: "## Decision\n\nRead the [profile](/about).\n\n```ts\nconst value = 1;\n```",
       data: {
         title: "Newer & safer",
@@ -22,6 +23,7 @@ const content = vi.hoisted(() => ({
     },
     {
       id: "older",
+      collection: "posts",
       body: "Older body.",
       data: {
         title: "Older",
@@ -32,6 +34,7 @@ const content = vi.hoisted(() => ({
     },
     {
       id: "undated",
+      collection: "posts",
       body: "Undated article.",
       data: {
         title: "Undated",

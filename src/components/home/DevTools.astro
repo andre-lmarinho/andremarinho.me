@@ -1,0 +1,15 @@
+---
+import { getEntry } from "astro:content";
+import ProjectList from "@/components/content/ProjectList.astro";
+
+const FEATURED_TOOLS = ["devlinger", "skills", "create-mvp"];
+
+const tools = (
+  await Promise.all(FEATURED_TOOLS.map((id) => getEntry("projects", id)))
+).filter((project) => project !== undefined);
+---
+
+<section id="developer-tools" class="page-container">
+  <h2 class="section-heading">Developer tools</h2>
+  <ProjectList projects={tools} />
+</section>

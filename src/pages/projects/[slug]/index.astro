@@ -1,44 +1,46 @@
 ---
-import { getEntry, render } from "astro:content";
+import { type CollectionEntry, render } from "astro:content";
+import PostList from "@/components/content/PostList.astro";
 import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import { getProjectMetadata } from "@/components/seo/metadata";
-import { breadcrumbJsonLd, projectJsonLd } from "@/components/seo/seo";
+import { getContentMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import Base from "@/layouts/Base.astro";
-import { getPosts } from "@/lib/posts";
-import { getProjects, toProject } from "@/lib/projects";
-import PostList from "@/pages/posts/_components/PostList.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { contentPath, getPosts, getProjects } from "@/lib/content";
 
 export async function getStaticPaths() {
   return (await getProjects()).map((entry) => ({
-    params: { slug: entry.slug },
+    params: { slug: entry.id },
+    props: { entry },
   }));
 }
-const { slug } = Astro.params;
-if (!slug) throw new Error("Missing route slug");
-const entry = await getEntry("projects", slug);
-if (!entry) throw new Error(`Unknown project: ${slug}`);
-const project = toProject(entry);
-const { Content } = await render(entry);
-const metadata = getProjectMetadata(project);
-const posts = (await getPosts()).filter((post) => post.project === slug);
+
+type Props = { entry: CollectionEntry<"projects"> };
+const { entry: project } = Astro.props;
+const { Content } = await render(project);
+const metadata = getContentMetadata(project);
+const posts = (await getPosts()).filter(
+  (post) => post.data.project === project.id,
+);
 ---
 
-<Base metadata={metadata}>
-  <JsonLd data={projectJsonLd(project)} />
+<BaseLayout metadata={metadata}>
+  <JsonLd data={contentJsonLd(project)} />
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Projects", path: "/projects" },
-      { name: project.title, path: `/projects/${slug}` },
+      { name: project.data.title, path: contentPath(project) },
     ])}
   />
   <ArticleLayout
     Content={Content}
-    id={`project-${slug}`}
-    title={project.title}
-    tags={project.tags}
-    action={{ href: project.link, label: "View project" }}
+    id={`project-${project.id}`}
+    title={project.data.title}
+    tags={project.data.tags}
+    action={project.data.link
+      ? { href: project.data.link, label: "View project" }
+      : undefined}
   >
     {posts.length > 0 && (
       <RelatedContent id="related-notes" title="Related notes">
@@ -46,4 +48,4 @@ const posts = (await getPosts()).filter((post) => post.project === slug);
       </RelatedContent>
     )}
   </ArticleLayout>
-</Base>
+</BaseLayout>

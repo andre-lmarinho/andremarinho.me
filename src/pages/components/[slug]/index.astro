@@ -1,41 +1,38 @@
 ---
-import { getEntry, render } from "astro:content";
+import { type CollectionEntry, render } from "astro:content";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import { getComponentMetadata } from "@/components/seo/metadata";
-import { breadcrumbJsonLd, componentJsonLd } from "@/components/seo/seo";
+import { getContentMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import Base from "@/layouts/Base.astro";
-import { getComponents, toComponent } from "@/lib/components";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { contentPath, getComponents } from "@/lib/content";
 
 export async function getStaticPaths() {
-  return (await getComponents()).map(({ slug }) => ({
-    params: { slug },
+  return (await getComponents()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
   }));
 }
 
-const { slug } = Astro.params;
-if (!slug) throw new Error("Missing route slug");
+type Props = { entry: CollectionEntry<"components"> };
+const { entry: component } = Astro.props;
 
-const entry = await getEntry("components", slug);
-if (!entry) throw new Error(`Unknown component: ${slug}`);
-
-const component = toComponent(entry);
-const { Content } = await render(entry);
-const metadata = getComponentMetadata(component);
+const { Content } = await render(component);
+const metadata = getContentMetadata(component);
 ---
 
-<Base metadata={metadata}>
-  <JsonLd data={componentJsonLd(component)} />
+<BaseLayout metadata={metadata}>
+  <JsonLd data={contentJsonLd(component)} />
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Components", path: "/components" },
-      { name: component.title, path: `/components/${component.slug}` },
+      { name: component.data.title, path: contentPath(component) },
     ])}
   />
   <ArticleLayout
     Content={Content}
-    id={`component-${slug}`}
-    title={component.title}
-    tags={component.tags}
+    id={`component-${component.id}`}
+    title={component.data.title}
+    tags={component.data.tags}
   />
-</Base>
+</BaseLayout>

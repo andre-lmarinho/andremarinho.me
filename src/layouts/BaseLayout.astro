@@ -1,12 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import Analytics from "@/components/layout/Analytics.astro";
+import Footer from "@/components/layout/Footer.astro";
+import Header from "@/components/layout/Header.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import type { PageMetadata } from "@/components/seo/metadata";
 import PageHead from "@/components/seo/PageHead.astro";
 import { websiteJsonLd } from "@/components/seo/seo";
-import Analytics from "@/layouts/Analytics.astro";
-import Footer from "@/layouts/Footer.astro";
-import Header from "@/layouts/Header.astro";
 import "@/styles/global.css";
 
 type Props = {
@@ -26,23 +26,16 @@ const { metadata } = Astro.props;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Before first paint, so a saved theme never flashes the system one. The swap
-         replaces <html> attributes, so the theme is applied again after it. -->
+         replaces <html> attributes, so ThemeToggle re-applies the theme after it. -->
     <script is:inline>
     (() => {
-      const dark = matchMedia("(prefers-color-scheme: dark)");
-      // The saved choice, or else the system's, so CSS reads one attribute.
-      const apply = () => {
-        const saved = localStorage.getItem("theme");
-        document.documentElement.dataset.theme =
-          saved === "light" || saved === "dark"
-            ? saved
-            : dark.matches
-              ? "dark"
-              : "light";
-      };
-      apply();
-      document.addEventListener("astro:after-swap", apply);
-      dark.addEventListener("change", apply);
+      const saved = localStorage.getItem("theme");
+      document.documentElement.dataset.theme =
+        saved === "light" || saved === "dark"
+          ? saved
+          : matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
     })();
     </script>
     <ClientRouter fallback="swap" />

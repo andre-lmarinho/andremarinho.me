@@ -1,11 +1,13 @@
 // @vitest-environment node
+
+import { getEntry } from "astro:content";
 import mdxRenderer from "@astrojs/mdx/server.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
 import Article from "@/components/content/__tests__/article.mdx";
 import Turistar from "@/content/projects/turistar/index.mdx";
-import { getPost, getPosts } from "@/lib/posts";
+import { getPosts } from "@/lib/content";
 import PostPage from "@/pages/posts/[slug]/index.astro";
 import ProjectPage from "@/pages/projects/[slug]/index.astro";
 
@@ -15,14 +17,20 @@ const postPage = PostPage as unknown as ContainerComponent;
 const projectPage = ProjectPage as unknown as ContainerComponent;
 
 const content = vi.hoisted(() => {
-  const entry = (id: string, data: Record<string, unknown>) => ({
+  const entry = (
+    collection: "posts" | "projects",
+    id: string,
+    data: Record<string, unknown>,
+  ) => ({
     id,
+    collection,
     body: "The content.",
     data: {
       title: id,
       description: `About ${id}.`,
       summary: `About ${id}.`,
       seoDescription: `About the ${id} project.`,
+      category: "case-study",
       tags: [],
       ...data,
     },
@@ -30,16 +38,16 @@ const content = vi.hoisted(() => {
   const published = "2026-07-17";
   return {
     posts: [
-      entry("related", { date: published, project: "turistar" }),
-      entry("general", { date: published }),
-      entry("missing", { date: published, project: "missing" }),
-      entry("undated", { project: "turistar" }),
-      entry("other", { date: published, project: "other" }),
+      entry("posts", "related", { date: published, project: "turistar" }),
+      entry("posts", "general", { date: published }),
+      entry("posts", "missing", { date: published, project: "missing" }),
+      entry("posts", "undated", { project: "turistar" }),
+      entry("posts", "other", { date: published, project: "other" }),
     ],
     projects: [
-      entry("turistar", { date: published }),
-      entry("other", { date: published }),
-      entry("skills", { date: published }),
+      entry("projects", "turistar", { date: published }),
+      entry("projects", "other", { date: published }),
+      entry("projects", "skills", { date: published }),
     ],
   };
 });
@@ -69,17 +77,15 @@ async function createContainer() {
 
 describe("project links", () => {
   it("reads the optional project field without requiring it on general posts", async () => {
-    expect((await getPost("related"))?.project).toBe("turistar");
-    expect((await getPost("general"))?.project).toBeUndefined();
-    expect((await getPosts()).some((post) => post.slug === "undated")).toBe(
-      true,
-    );
+    expect((await getEntry("posts", "related"))?.data.project).toBe("turistar");
+    expect((await getEntry("posts", "general"))?.data.project).toBeUndefined();
+    expect((await getPosts()).some((post) => post.id === "undated")).toBe(true);
   });
 
   it("links an article to its published project", async () => {
     const container = await createContainer();
     const html = await container.renderToString(postPage, {
-      params: { slug: "related" },
+      props: { entry: await getEntry("posts", "related") },
     });
     const page = new JSDOM(html).window.document;
     const section = page.querySelector(
@@ -95,7 +101,7 @@ describe("project links", () => {
     async (slug) => {
       const container = await createContainer();
       const html = await container.renderToString(postPage, {
-        params: { slug },
+        props: { entry: await getEntry("posts", slug) },
       });
       const page = new JSDOM(html).window.document;
       expect(page.querySelector("#related-project")).toBeNull();
@@ -105,7 +111,7 @@ describe("project links", () => {
   it("lists notes assigned to the current project", async () => {
     const container = await createContainer();
     const html = await container.renderToString(projectPage, {
-      params: { slug: "turistar" },
+      props: { entry: await getEntry("projects", "turistar") },
     });
     const page = new JSDOM(html).window.document;
     const links = page.querySelectorAll(
@@ -126,7 +132,7 @@ describe("project links", () => {
   it("omits related notes and a demo when neither is provided", async () => {
     const container = await createContainer();
     const html = await container.renderToString(projectPage, {
-      params: { slug: "skills" },
+      props: { entry: await getEntry("projects", "skills") },
     });
     const page = new JSDOM(html).window.document;
     expect(page.querySelector("#related-notes")).toBeNull();

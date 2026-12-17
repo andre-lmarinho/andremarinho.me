@@ -1,6 +1,10 @@
-import type { Component } from "@/lib/components";
-import type { Post } from "@/lib/posts";
-import type { Project } from "@/lib/projects";
+import {
+  type ContentEntry,
+  contentDescription,
+  contentImagePath,
+  contentMarkdownPath,
+  contentPath,
+} from "@/lib/content";
 import { jobTitle, siteDescription, siteName, siteUrl } from "@/lib/site";
 
 type SocialImage = {
@@ -30,6 +34,14 @@ export type PageMetadata = {
   noindex?: boolean;
 };
 
+const socialImage = (url: string, alt: string): SocialImage => ({
+  url,
+  type: "image/png",
+  width: 1200,
+  height: 630,
+  alt,
+});
+
 function pageMetadata(
   title: string,
   description: string,
@@ -47,13 +59,7 @@ function pageMetadata(
       description,
       type,
       url: path,
-      image: {
-        url: imageUrl,
-        type: "image/png",
-        width: 1200,
-        height: 630,
-        alt: imageAlt,
-      },
+      image: socialImage(imageUrl, imageAlt),
     },
   };
 }
@@ -93,83 +99,29 @@ export const componentsMetadata = pageMetadata(
   "Components by André Marinho",
 );
 
-export function getComponentMetadata(component: Component): PageMetadata {
-  const { slug } = component;
-  return {
-    title: `${component.title} - ${siteName}`,
-    description: component.description,
-    canonical: `/components/${slug}`,
-    markdown: `/components/${slug}/index.md`,
-    authors: [{ name: siteName, url: `${siteUrl}/about` }],
-    openGraph: {
-      title: component.title,
-      description: component.description,
-      type: "article",
-      publishedTime: component.date || undefined,
-      authors: [`${siteUrl}/about`],
-      tags: component.tags,
-      url: `/components/${slug}`,
-      image: {
-        url: `/components/${slug}/opengraph-image`,
-        type: "image/png",
-        width: 1200,
-        height: 630,
-        alt: `${component.title} - ${siteName}`,
-      },
-    },
-  };
-}
+export function getContentMetadata(entry: ContentEntry): PageMetadata {
+  const { data } = entry;
+  const path = contentPath(entry);
+  const description = contentDescription(entry);
 
-export function getPostMetadata(post: Post): PageMetadata {
-  const { slug } = post;
   return {
-    title: `${post.title} - ${siteName}`,
-    description: post.description,
-    canonical: `/posts/${slug}`,
-    markdown: `/posts/${slug}/index.md`,
+    title: `${data.title} - ${siteName}`,
+    description,
+    canonical: path,
+    markdown: contentMarkdownPath(entry),
     authors: [{ name: siteName, url: `${siteUrl}/about` }],
     openGraph: {
-      title: post.title,
-      description: post.description,
+      title: data.title,
+      description,
       type: "article",
-      publishedTime: post.date || undefined,
+      publishedTime: data.date || undefined,
       authors: [`${siteUrl}/about`],
-      tags: post.tags,
-      url: `/posts/${slug}`,
-      image: {
-        url: `/posts/${slug}/opengraph-image`,
-        type: "image/png",
-        width: 1200,
-        height: 630,
-        alt: `${post.title} - ${siteName}`,
-      },
-    },
-  };
-}
-
-export function getProjectMetadata(project: Project): PageMetadata {
-  const { slug } = project;
-  return {
-    title: `${project.title} - ${siteName}`,
-    description: project.seoDescription,
-    canonical: `/projects/${slug}`,
-    markdown: `/projects/${slug}/index.md`,
-    authors: [{ name: siteName, url: `${siteUrl}/about` }],
-    openGraph: {
-      title: project.title,
-      description: project.seoDescription,
-      type: "article",
-      publishedTime: project.date || undefined,
-      authors: [`${siteUrl}/about`],
-      tags: project.tags,
-      url: `/projects/${slug}`,
-      image: {
-        url: `/projects/${slug}/opengraph-image`,
-        type: "image/png",
-        width: 1200,
-        height: 630,
-        alt: `${project.title} - ${siteName}`,
-      },
+      tags: data.tags,
+      url: path,
+      image: socialImage(
+        contentImagePath(entry),
+        `${data.title} - ${siteName}`,
+      ),
     },
   };
 }

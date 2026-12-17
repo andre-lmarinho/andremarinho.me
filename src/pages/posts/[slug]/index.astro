@@ -1,41 +1,43 @@
 ---
-import { getEntry, render } from "astro:content";
+import { type CollectionEntry, getEntry, render } from "astro:content";
+import ProjectList from "@/components/content/ProjectList.astro";
 import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import { getPostMetadata } from "@/components/seo/metadata";
-import { breadcrumbJsonLd, postJsonLd } from "@/components/seo/seo";
+import { getContentMetadata } from "@/components/seo/metadata";
+import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
 import ArticleLayout from "@/layouts/ArticleLayout.astro";
-import Base from "@/layouts/Base.astro";
-import { getPosts, toPost } from "@/lib/posts";
-import { getProject } from "@/lib/projects";
-import ProjectList from "@/pages/projects/_components/ProjectList.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { contentPath, getPosts } from "@/lib/content";
 
 export async function getStaticPaths() {
-  return (await getPosts()).map((entry) => ({ params: { slug: entry.slug } }));
+  return (await getPosts()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
 }
-const { slug } = Astro.params;
-if (!slug) throw new Error("Missing route slug");
-const entry = await getEntry("posts", slug);
-if (!entry) throw new Error(`Unknown post: ${slug}`);
-const post = toPost(entry);
-const { Content } = await render(entry);
-const metadata = getPostMetadata(post);
-const project = post.project ? await getProject(post.project) : null;
+
+type Props = { entry: CollectionEntry<"posts"> };
+const { entry: post } = Astro.props;
+const { Content } = await render(post);
+const metadata = getContentMetadata(post);
+const project = post.data.project
+  ? await getEntry("projects", post.data.project)
+  : undefined;
 ---
 
-<Base metadata={metadata}>
-  <JsonLd data={postJsonLd(post)} />
+<BaseLayout metadata={metadata}>
+  <JsonLd data={contentJsonLd(post)} />
   <JsonLd
     data={breadcrumbJsonLd([
       { name: "Posts", path: "/posts" },
-      { name: post.title, path: `/posts/${slug}` },
+      { name: post.data.title, path: contentPath(post) },
     ])}
   />
   <ArticleLayout
     Content={Content}
-    id={`post-${slug}`}
-    title={post.title}
-    tags={post.tags}
+    id={`post-${post.id}`}
+    title={post.data.title}
+    tags={post.data.tags}
   >
     {project && (
       <RelatedContent id="related-project" title="Related project">
@@ -43,4 +45,4 @@ const project = post.project ? await getProject(post.project) : null;
       </RelatedContent>
     )}
   </ArticleLayout>
-</Base>
+</BaseLayout>

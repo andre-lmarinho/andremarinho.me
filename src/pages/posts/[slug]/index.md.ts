@@ -1,24 +1,13 @@
-import { exportMdx } from "@/lib/markdown/export-mdx";
-import { getPost, getPosts } from "@/lib/posts";
-import { siteName, siteUrl } from "@/lib/site";
+import { type ContentEntry, getPosts } from "@/lib/content";
+import { contentMarkdownResponse } from "@/lib/markdown/document";
 
 export async function getStaticPaths() {
-  return (await getPosts()).map(({ slug }) => ({ params: { slug } }));
+  return (await getPosts()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
 }
 
-export async function GET({ params }: { params: { slug?: string } }) {
-  const { slug } = params;
-  if (!slug) return new Response(null, { status: 404 });
-  const post = await getPost(slug);
-  if (!post) return new Response(null, { status: 404 });
-
-  return new Response(
-    `# ${post.title}\n\n> ${post.description}\n\nBy [${siteName}](${siteUrl}/about)\n\n${post.date ? `Published: ${post.date}\n\n` : ""}${await exportMdx(post)}\n`,
-    {
-      headers: {
-        "content-type": "text/markdown; charset=utf-8",
-        Link: `<${siteUrl}/posts/${slug}>; rel="canonical", <${siteUrl}/llms.txt>; rel="describedby"`,
-      },
-    },
-  );
+export function GET({ props }: { props: { entry: ContentEntry } }) {
+  return contentMarkdownResponse(props.entry);
 }

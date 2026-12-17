@@ -1,6 +1,9 @@
-import { getComponents } from "@/lib/components";
-import { getPosts } from "@/lib/posts";
-import { getProjects } from "@/lib/projects";
+import {
+  contentPath,
+  getComponents,
+  getPosts,
+  getProjects,
+} from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 
 type SitemapEntry = {
@@ -8,7 +11,11 @@ type SitemapEntry = {
   lastmod?: string;
 };
 
-const latest = (dates: string[]) => dates.filter(Boolean).sort().at(-1);
+const latest = (dates: (string | undefined)[]) =>
+  dates
+    .filter((date): date is string => Boolean(date))
+    .sort()
+    .at(-1);
 
 export async function GET() {
   const components = await getComponents();
@@ -18,23 +25,26 @@ export async function GET() {
   const entries: SitemapEntry[] = [
     { path: "" },
     { path: "/about" },
-    { path: "/posts", lastmod: latest(posts.map(({ date }) => date)) },
-    { path: "/projects", lastmod: latest(projects.map(({ date }) => date)) },
+    { path: "/posts", lastmod: latest(posts.map(({ data }) => data.date)) },
+    {
+      path: "/projects",
+      lastmod: latest(projects.map(({ data }) => data.date)),
+    },
     {
       path: "/components",
-      lastmod: latest(components.map(({ date }) => date)),
+      lastmod: latest(components.map(({ data }) => data.date)),
     },
-    ...components.map(({ slug, date }) => ({
-      path: `/components/${slug}`,
-      lastmod: date,
+    ...components.map((entry) => ({
+      path: contentPath(entry),
+      lastmod: entry.data.date,
     })),
-    ...posts.map(({ slug, date }) => ({
-      path: `/posts/${slug}`,
-      lastmod: date,
+    ...posts.map((entry) => ({
+      path: contentPath(entry),
+      lastmod: entry.data.date,
     })),
-    ...projects.map(({ slug, date }) => ({
-      path: `/projects/${slug}`,
-      lastmod: date,
+    ...projects.map((entry) => ({
+      path: contentPath(entry),
+      lastmod: entry.data.date,
     })),
   ];
   const escapeXml = (value: string) =>
