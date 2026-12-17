@@ -1,8 +1,6 @@
 ---
 import { ACROSS, ALONG, at, BASE, benchStyle, renderCoverSvg } from "./art";
 import Backdrop from "./Backdrop.astro";
-
-// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
 <div class="bench aspect-video w-full" aria-hidden="true" style={benchStyle}>
@@ -53,7 +51,6 @@ import Backdrop from "./Backdrop.astro";
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   --back: cubic-bezier(0.4, 0, 0.1, 1);
 
-  /* Leaving restores the checkpoint: the step lifts out and the last one returns. */
   --on: 0;
   --slide-timing: 360ms var(--back) 60ms;
   --drop-timing: 300ms var(--back);
@@ -67,8 +64,6 @@ import Backdrop from "./Backdrop.astro";
   pointer-events: none;
 }
 
-/* Entering: the running step goes to the rack, the new one drops into the
-   chamber, and only then do its rays reach the app and rearrange it. */
 .content-row:is(:hover, :focus-visible, [data-in-view]) .bench {
   --on: 1;
   --slide-timing: 400ms var(--in-out);
@@ -240,7 +235,6 @@ import Backdrop from "./Backdrop.astro";
   stroke-width: 4;
   transform: translate(calc(var(--left) * 1px), calc(var(--top) * 1px));
 }
-/* What the step changed arrives in the ink of its plate. */
 .bench .optics .changed rect {
   fill: color-mix(
     in oklab,

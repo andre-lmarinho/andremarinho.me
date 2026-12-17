@@ -1,14 +1,8 @@
 ---
-// The product around the bench: the IDE in its browser window stands behind, the
-// terminal everything runs in lies underneath, and the developer's keyboard is in
-// front. Everything follows the axes of the bench, in flat tones without outlines,
-// which leaves the ink to the steps and the app.
 interface Props {
-  /** The projection of the bench: down its length, across its width, and up. */
   at: (along: number, across: number, up?: number) => { x: number; y: number };
   along: { x: number; y: number };
   across: { x: number; y: number };
-  /** Height of the desk. */
   table: number;
 }
 const { at, along, across, table } = Astro.props;
@@ -45,8 +39,6 @@ const onDesk = (up = 0) => {
   return `matrix(${along.x} ${along.y} ${across.x} ${across.y} ${x} ${y})`;
 };
 
-// The window. Its front is drawn flat, with the origin at the foot of its left
-// edge and y growing downwards, then set along the bench.
 const WINDOW = { a: -560, c: 346, l: 704, w: 16, h: 180 };
 const frame = block(WINDOW.a, WINDOW.c, 0, WINDOW.l, WINDOW.w, WINDOW.h);
 const corner = at(WINDOW.a, WINDOW.c, table);
@@ -65,7 +57,6 @@ const files = [
   { y: -27, x: 72, name: "tests", folder: true },
 ];
 
-// The file in the editor: an indent, then the length and tone of each token.
 type Token = [length: number, tone: "word" | "name" | "quiet"];
 const code: {
   indent: number;
@@ -162,7 +153,6 @@ const lines = code.map(({ indent, tokens, change }, i) => {
   };
 });
 
-// The terminal: commands and what they print, read along the bench.
 const TERMINAL = { a: -250, c: -34, l: 560, w: 344, h: 4 };
 const terminal = block(
   TERMINAL.a,
@@ -198,7 +188,6 @@ const output = [
   };
 });
 
-// The keyboard. Keys are listed by width, in units, from the row nearest the bench.
 const UNIT = 35;
 const KEYS = { a: -330, c: -62, l: 16 * UNIT, rows: 5 };
 const deck = block(
@@ -234,7 +223,6 @@ const keys = [
     return key;
   });
 });
-// Only the keys the frame would show.
 const visible = keys.filter(({ at: [a, row] }) => {
   const { x, y } = at(a + UNIT, KEYS.c - row * UNIT, table + 15);
   return x > -UNIT && y < 366;
@@ -261,7 +249,6 @@ const visible = keys.filter(({ at: [a, row] }) => {
   <path class="lit" d={frame.top} />
   <path class="frame" d={frame.side} />
   <g transform={front}>
-    {/* The browser, then the bar of the workspace. */}
     <path class="lit" d="M250-173H640v17H250Z" />
     <path
       class="chosen"
@@ -324,7 +311,6 @@ const visible = keys.filter(({ at: [a, row] }) => {
     ))}
     <path class="number" d="M484-112v30" />
 
-    {/* The conversation: a request, the answer, and the step it left. */}
     <path class="cast" d="M564-114h130v26H564Z" />
     <path class="lit" d="M562-116h130v26H562Z" />
     <path class="token name" d="M572-107h92M572-98h58" />
@@ -503,7 +489,6 @@ text.open {
     color-mix(in oklab, var(--ink) 9%, var(--ground))
   );
 }
-/* On the tinted band of an added line the quietest tokens need more contrast. */
 .token.quiet.fresh {
   stroke: var(--medium);
 }

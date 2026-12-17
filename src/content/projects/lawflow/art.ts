@@ -1,11 +1,5 @@
-// The pipeline as a file drawer: one divider per stage, and the proposal standing
-// out of its own. Accepting it is what files it under the next stage, as in the
-// product, where the client's acceptance closes the deal and nobody drags a card.
-//
-// Faces stay frontal and depth runs up and to the right, so every label reads
-// straight. Nothing here uses an SVG id, so any number of covers can share a page.
-//
-// The same geometry feeds the interactive cover and the static Open Graph art.
+// No SVG ids: several covers share a page.
+
 const STEP = { x: 26, y: -21 };
 const FRONT = { x: 84, y: 290, w: 320, h: 84 };
 const DEPTH = 5.5;
@@ -126,7 +120,6 @@ export function renderCoverSvg() {
   return `<svg class="drawer" viewBox="0 0 640 360" aria-hidden="true">${sceneContent()}</svg>`;
 }
 
-// Dark resolution of the cover tokens, matching the Open Graph card palette.
 const colors = {
   ground: "#141414",
   ink: "#efede9",
@@ -139,8 +132,7 @@ const colors = {
   shadow: "#000",
 };
 
-// Static dark treatment for Open Graph images: same geometry, no ambient backdrop,
-// no motion, and colors resolved so sharp can rasterize it on its own.
+// Colors are resolved so sharp can rasterize the SVG on its own.
 export function renderOpenGraphSvg() {
   const style = `
     text { font-family: 'Instrument Sans', 'DejaVu Sans', sans-serif; font-size: 15.5px; font-weight: 600; fill: ${colors.ink}; }

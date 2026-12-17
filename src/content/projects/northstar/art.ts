@@ -1,11 +1,5 @@
-// The product as an instrument for reading a sky. Events are the stars engraved
-// on the plate, and never move. A signal is the figure someone names among them,
-// raised off the plate. An outcome is the part of the rim the rule points at.
-// Turning the rule to another outcome raises the signal associated with it.
-//
-// Nothing here uses an SVG id, so any number of covers can share a page.
-//
-// The same geometry feeds the interactive cover and the static Open Graph art.
+// No SVG ids: several covers share a page.
+
 type Point = [x: number, y: number];
 
 const CENTER = { x: 320, y: 174 };
@@ -23,8 +17,6 @@ const polar = (degrees: number, radius: number): Point => {
   return [round(Math.cos(angle) * radius), round(Math.sin(angle) * radius)];
 };
 
-// Each outcome takes a quarter of the rim. Labels on the near side are turned
-// to read from the front.
 const outcomes = [
   { name: "Revenue", middle: 45, turn: -45 },
   { name: "Conversion", middle: 135, turn: 45 },
@@ -44,7 +36,6 @@ const outcomes = [
   };
 });
 
-// A signal lists the events it gathers, and the strokes that join them.
 const signals: {
   name: string;
   key: string;
@@ -204,8 +195,7 @@ export function renderCoverSvg() {
   return `<svg class="instrument" viewBox="0 0 640 360" aria-hidden="true">${sceneContent()}</svg>`;
 }
 
-// Static dark treatment for Open Graph images: same geometry, no ambient backdrop,
-// no motion, and colors resolved so sharp can rasterize it on its own.
+// Colors are resolved so sharp can rasterize the SVG on its own.
 const colors = {
   ground: "#141414",
   ink: "#efede9",

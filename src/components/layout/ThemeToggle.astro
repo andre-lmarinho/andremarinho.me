@@ -2,8 +2,6 @@
 import Tooltip from "@/components/ui/Tooltip.astro";
 ---
 
-<!-- Switches light and dark; with no choice saved, the system decides. The icon
-     shows the theme in use, by CSS alone, so it is right before any script runs. -->
 <Tooltip text="Toggle theme" shortcut="D" side="bottom" class="sm:-mr-2">
   <button
     type="button"
@@ -12,8 +10,6 @@ import Tooltip from "@/components/ui/Tooltip.astro";
     aria-keyshortcuts="d"
     class="theme-toggle inline-flex rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
   >
-    <!-- One drawing for both: the sun's core grows into the moon, a shadow slides
-       in to carve the crescent, and the rays turn away. -->
     <svg viewBox="0 0 24 24" class="size-5" aria-hidden="true">
       <mask id="theme-icon-shadow">
         <rect width="24" height="24" fill="white" />
@@ -71,14 +67,11 @@ const switchTheme = () => {
   );
 };
 
-// Delegated on document so the listeners survive client-side navigation. Astro
-// loads this script once, so navigation does not register them again.
 document.addEventListener("astro:after-swap", applyTheme);
 dark.addEventListener("change", applyTheme);
 document.addEventListener("click", (event) => {
   if ((event.target as Element).closest("[data-theme-toggle]")) switchTheme();
 });
-// D switches the theme anywhere on the page, except while typing.
 document.addEventListener("keydown", (event) => {
   if (event.key.toLowerCase() !== "d" || event.repeat) return;
   if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;

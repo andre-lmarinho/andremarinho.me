@@ -1,13 +1,7 @@
-// A condominium in section, standing on the money it shares. Every month is a
-// layer of the fund, made of one part from each apartment. Apartment 203 still
-// owes its part, so its place in the month is open. Its payment leaves the room,
-// runs down the building and closes the month, and the apartment is settled.
-//
-// Nothing here uses an SVG id, so any number of covers can share a page.
-// The same geometry feeds the interactive cover and the static Open Graph art.
+// No SVG ids: several covers share a page.
+
 type Pattern = "dots" | "slant" | "ribs";
 
-// The drawing is in three axes: along the front, into the depth, and up.
 const ORIGIN = { x: 54, y: 283 };
 export const ALONG = [0.98, 0.09];
 export const INTO = [0.55, -0.27];
@@ -26,7 +20,6 @@ const shape = (...points: number[][]) =>
 const line = (...points: number[][]) =>
   `M${points.map((point) => point.join(" ")).join("L")}`;
 
-// Each plane lets a pattern or a text be written flat, from its top left corner.
 const front = (u: number, v: number, z: number) =>
   `matrix(${ALONG.join(" ")} 0 1 ${at(u, v, z).join(" ")})`;
 const side = (u: number, v: number, z: number) =>
@@ -85,7 +78,6 @@ const fill = (pattern: Pattern, w: number, h: number) => {
   return "";
 };
 
-// Two floors of four, each with a riser beside it that runs down to the vault.
 const pitch = VAULT.w / 4;
 export const street = VAULT.h + GROUND.h;
 export const pit = -VAULT.base;
@@ -95,7 +87,6 @@ const homes = [1, 2].flatMap((floor) =>
     const u = pitch * (column - 1) + ROOM.x;
     const z = street + (floor - 1) * FLOOR.h + 3;
     const { w, h, d } = ROOM;
-    // How much of the back wall the edge of the opening covers.
     const hidden = (d * INTO[0]) / ALONG[0];
     return {
       unit,
@@ -142,7 +133,6 @@ const months: { name: string; pattern: Pattern }[] = [
 ];
 const level = months.length * MONTH;
 
-// The current month, in parts that sit below the apartments they come from.
 const PART = { w: pitch / 2, h: 23 };
 const parts = [101, 201, 102, 202, 103, 203, 104, 204].map((unit, i) => ({
   unit,
@@ -163,7 +153,6 @@ const block = box(0, 0, street, VAULT.w, VAULT.d, roof - street);
 const tower = box(262, 46, roof, 86, 52, 17);
 const base = box(-5, -5, -VAULT.base, VAULT.w + 10, VAULT.d + 10, VAULT.base);
 const surface = box(0, 0, 0, VAULT.w, VAULT.d, level).top;
-// Down the riser of the column, and into the vault behind the glass.
 const landing = homes[2].riser[0];
 const target = [landing, round(homes[2].riser[1] + street + 8 - level - 6)];
 
@@ -363,8 +352,7 @@ export function renderCoverSvg() {
   return `<svg viewBox="0 0 640 360" aria-hidden="true">${sceneContent()}</svg>`;
 }
 
-// Static dark treatment for Open Graph images: same geometry, no ambient
-// backdrop, no motion, and colors resolved so sharp can rasterize it on its own.
+// Colors are resolved so sharp can rasterize the SVG on its own.
 const colors = {
   ground: "#141414",
   ink: "#efede9",

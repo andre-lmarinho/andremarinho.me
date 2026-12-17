@@ -1,7 +1,5 @@
 ---
 import { renderCoverSvg, skyStyle } from "./art";
-
-// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
 <div class="sky aspect-video w-full" aria-hidden="true" style={skyStyle}>
@@ -44,8 +42,6 @@ import { renderCoverSvg, skyStyle } from "./art";
   --turn-timing: 720ms var(--in-out);
 }
 
-/* Both signals follow the same steps; one is up whenever the other is down.
-   Coming up, the events rise one by one, then are joined, then named. */
 .sky .setup,
 .sky .conversion {
   --up: calc(1 - var(--on));
@@ -54,7 +50,6 @@ import { renderCoverSvg, skyStyle } from "./art";
 .sky .revenue {
   --up: var(--on);
 }
-/* Going down, everything lets go at once. */
 .sky .signal,
 .sky .outcome,
 .sky .trace {
@@ -64,7 +59,6 @@ import { renderCoverSvg, skyStyle } from "./art";
   --name-timing: 100ms ease;
   --reach-timing: 160ms ease;
 }
-/* Leaving: the first signal comes back in the same order, only quicker. */
 .sky :is(.setup, .conversion) {
   --join-timing: 180ms var(--out) 200ms;
   --name-timing: 140ms ease 300ms;
@@ -119,7 +113,6 @@ import { renderCoverSvg, skyStyle } from "./art";
   fill: none;
   stroke: var(--line);
   stroke-width: 8;
-  /* One tick every two degrees of this radius, and a heavier one every ten. */
   stroke-dasharray: 1.2 7.352;
 }
 .sky .tens {
@@ -167,7 +160,6 @@ import { renderCoverSvg, skyStyle } from "./art";
   stroke: var(--ink);
   stroke-width: 7;
 }
-/* Once named, a signal stays on the plate after another one is read. */
 .sky .trace {
   fill: none;
   stroke: var(--line);

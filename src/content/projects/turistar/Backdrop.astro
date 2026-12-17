@@ -1,11 +1,7 @@
 ---
 import { highBlocks, lowBlocks, trees } from "./city";
 
-// Central Rome around the itinerary: the Tiber with its bridges, the blocks and the
-// trees of Villa Borghese, drawn in plan and projected in flat tones, which leaves
-// the ink to the itinerary and the Colosseum.
 interface Props {
-  /** The projection of the plan, raised by a height. */
   plane: (z?: number) => string;
 }
 const { plane } = Astro.props;
@@ -74,7 +70,6 @@ svg {
 .bridge-edge {
   fill: none;
 }
-/* Strokes of one course stacked from wide to narrow draw the water lines. */
 .bank {
   stroke: var(--line);
   stroke-width: 28;

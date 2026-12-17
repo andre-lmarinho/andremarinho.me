@@ -1,8 +1,6 @@
 ---
 import { coverStyle, drawerOpening, renderCoverSvg } from "./art";
 import Backdrop from "./Backdrop.astro";
-
-// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
 <div class="law aspect-video w-full" aria-hidden="true" style={coverStyle}>
@@ -45,7 +43,6 @@ import Backdrop from "./Backdrop.astro";
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   --back: cubic-bezier(0.4, 0, 0.1, 1);
 
-  /* Leaving: up, over the divider and down again in one quick move. */
   --on: 0;
   --lift-timing: 280ms var(--in-out) 110ms;
   --land-timing: 160ms var(--out);
@@ -61,7 +58,6 @@ import Backdrop from "./Backdrop.astro";
   pointer-events: none;
 }
 
-/* Entering: out of the drawer, accepted in the open, filed under Closed. */
 .content-row:is(:hover, :focus-visible, [data-in-view]) .law {
   --on: 1;
   --lift-timing: 440ms var(--out);
@@ -145,7 +141,6 @@ import Backdrop from "./Backdrop.astro";
 .law .drawer .divider text {
   text-anchor: middle;
 }
-/* The stage that holds the proposal is the inked one. */
 .law .drawer .proposal,
 .law .drawer .closed {
   --held: calc(1 - var(--on));
@@ -230,7 +225,6 @@ import Backdrop from "./Backdrop.astro";
   transform: translate(34px, 22px);
 }
 
-/* Acceptance: one outline turns on itself and leaves a rosette behind. */
 .law .drawer .blank,
 .law .drawer .petal {
   fill: none;

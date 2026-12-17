@@ -23,8 +23,6 @@ const features = [
   },
 ];
 
-// Below this width the image sits above the cards and the cards swipe too.
-// The script reads the same query from data-narrow.
 const narrow = "(width < 540px)";
 ---
 
@@ -121,14 +119,12 @@ class FeatureCarousel extends HTMLElement {
       ...this.querySelectorAll<HTMLButtonElement>("[data-dots] button"),
     ];
 
-    // Cards, slides and dots always point at the same index.
     const select = (index: number, animate = true) => {
       mediaTrack.go(index, animate);
       cardTrack.go(index, animate);
       const active = mediaTrack.index;
       cards.forEach((card, i) => {
         card.setAttribute("aria-pressed", String(i === active));
-        // On narrow screens only the visible card is reachable by Tab.
         card.tabIndex = !narrow.matches || i === active ? 0 : -1;
       });
       dots.forEach((dot, i) => {

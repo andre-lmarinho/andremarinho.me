@@ -1,14 +1,8 @@
 ---
-// The lot the condominium stands on, cut open. Behind the building the street and
-// the neighbors sit at its level; below them the cut shows the soil, so the fund
-// reads as something kept underground. Drawn in flat tones without outlines, which
-// leaves the ink to the building.
 interface Props {
-  /** The projection of the building: along the front, into the depth, and up. */
   at: (u: number, v: number, z: number) => number[];
   along: number[];
   into: number[];
-  /** Heights of the street and of the floor of the pit. */
   street: number;
   pit: number;
 }
@@ -53,7 +47,6 @@ const block = (
 });
 const range = (count: number) => Array.from({ length: count }, (_, i) => i);
 
-// Facades are a rhythm of openings, so no two neighbors share one.
 type Facade = "windows" | "ribbons" | "fins" | "balconies";
 const STORY = 17;
 const openings = (facade: Facade, w: number, h: number) => {
@@ -74,7 +67,6 @@ const openings = (facade: Facade, w: number, h: number) => {
     )
     .join("");
 };
-// The rail of each balcony, in front of its opening.
 const rails = (w: number, h: number) =>
   range(Math.floor((h - 6) / STORY))
     .flatMap((i) =>
@@ -86,7 +78,6 @@ const rails = (w: number, h: number) =>
 
 type Roof = "tank" | "stairs" | "panels" | "plain";
 type Neighbor = [u: number, w: number, h: number, facade: Facade, roof: Roof];
-// Rows from the farthest to the nearest, each from left to right.
 const rows: { v: number; d: number; neighbors: Neighbor[] }[] = [
   {
     v: 640,
@@ -138,7 +129,6 @@ const rows: { v: number; d: number; neighbors: Neighbor[] }[] = [
     ],
   },
 ];
-// Left out when the frame, or the building in front, would hide all of them.
 const inFrame = (u: number, w: number, v: number, d: number) =>
   at(u + w, v + d, 0)[0] > 0 &&
   at(u, v, 0)[0] < 640 &&
@@ -201,7 +191,6 @@ const cars = [
   cabin: block(u + 7, v + 1, street + 8, 15, 11, 5),
 }));
 
-// Soil in section: every bed follows the same slow wave, a little less each time.
 const SOIL = { from: -170, to: 540, depth: street - pit };
 const bed = (y: number, swell: number) =>
   range(37)
@@ -224,7 +213,6 @@ const scatter = (count: number, seed: number) =>
     SOIL.from + ((i * 61.8 + seed * 37) % (SOIL.to - SOIL.from)),
     Math.abs(Math.sin(i * 12.9 + seed)),
   ]);
-// The vault covers the middle of the cut.
 const beside = ([x]: number[]) => x < -20 || x > 400;
 const stones = scatter(60, 2)
   .filter(beside)
@@ -254,7 +242,6 @@ const pebbles = range(260)
   })
   .map(([x, y]) => `M${round(x)} ${round(y)}h0`)
   .join("");
-// A few rocks left at the bottom of the pit.
 const rocks = [
   [-30, 60, 12],
   [-52, 12, 8],
