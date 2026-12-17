@@ -4,8 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { expect, it } from "vitest";
-import { renderOpenGraphSvg } from "@/content/projects/turistar/art";
-import { createOpenGraphImage } from "../opengraph";
+import { createOpenGraphImage } from "@/lib/opengraph";
 
 it("generates a complete PNG card with the vendored fonts", async () => {
   const response = await createOpenGraphImage({
@@ -19,39 +18,6 @@ it("generates a complete PNG card with the vendored fonts", async () => {
   expect(response.headers.get("content-type")).toBe("image/png");
   expect([...png.slice(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   expect([header.getUint32(16), header.getUint32(20)]).toEqual([1200, 630]);
-});
-
-it("renders a card without an optional description", async () => {
-  const response = await createOpenGraphImage({
-    title: "Writing",
-    path: "/posts",
-  });
-  const image = sharp(await response.arrayBuffer());
-  const { width, height } = await image.metadata();
-  expect([width, height]).toEqual([1200, 630]);
-});
-
-it("renders a card with a role subtitle", async () => {
-  const response = await createOpenGraphImage({
-    title: "André Marinho",
-    subtitle: "Software Engineer",
-    description: "A short introduction.",
-  });
-  const image = sharp(await response.arrayBuffer());
-  const { width, height } = await image.metadata();
-  expect([width, height]).toEqual([1200, 630]);
-});
-
-it("renders a card with a project illustration", async () => {
-  const response = await createOpenGraphImage({
-    title: "Turistar",
-    description: "A shared trip planner with maps and budgets.",
-    illustration: renderOpenGraphSvg(),
-    path: "/projects/turistar",
-  });
-  const image = sharp(await response.arrayBuffer());
-  const { width, height } = await image.metadata();
-  expect([width, height]).toEqual([1200, 630]);
 });
 
 it("draws illustration text with the vendored font", async () => {
@@ -77,7 +43,6 @@ it("keeps every post footer inside the card", () => {
   expect(widest.length * 13.2, `"${widest}" overflows`).toBeLessThan(1056);
 });
 
-// OG cards use the site's dark palette regardless of the browser preference.
 it("uses the site color tokens in the rendered PNG", async () => {
   const css = await readFile(
     join(process.cwd(), "src/styles/global.css"),

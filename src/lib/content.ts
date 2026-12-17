@@ -38,3 +38,11 @@ export async function getComponents() {
   const entries = await getCollection("components");
   return entries.sort((a, b) => a.data.title.localeCompare(b.data.title));
 }
+
+export async function getAllContent(): Promise<ContentEntry[]> {
+  return [
+    ...(await getProjects()),
+    ...(await getComponents()),
+    ...(await getPosts()),
+  ];
+}

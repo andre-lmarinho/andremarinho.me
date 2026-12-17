@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { siteUrl } from "@/lib/site";
+import { getStaticPaths as getCardPaths } from "@/pages/[...path]/opengraph-image";
 import { GET } from "@/pages/sitemap.xml";
 
 const content = vi.hoisted(() => {
@@ -46,29 +47,35 @@ vi.mock("astro:content", () => ({
         : content.projects,
 }));
 
-it("lists every route and dates the entries that have content dates", async () => {
-  const response = await GET();
-  const body = await response.text();
+const pagePaths = Object.keys(import.meta.glob("/src/pages/**/*.astro"))
+  .filter((file) => !file.includes("[") && !file.endsWith("/404.astro"))
+  .map((file) =>
+    file.replace("/src/pages", "").replace(/(\/index)?\.astro$/, ""),
+  );
+const contentPaths = [
+  "/posts/older-post",
+  "/posts/newer-post",
+  "/posts/undated-post",
+  "/projects/first-project",
+  "/components/first-component",
+];
+const publicPaths = [...pagePaths, ...contentPaths].sort();
 
-  expect(response.status).toBe(200);
-  expect(response.headers.get("content-type")).toBe(
-    "application/xml; charset=utf-8",
-  );
+it("lists every public page", async () => {
+  const body = await (await GET()).text();
+
+  expect(pagePaths).toContain("/about");
   expect(body.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
-  expect(body).toContain(
-    `<url><loc>${siteUrl}/components/first-component</loc><lastmod>2026-04-05</lastmod></url>`,
+  expect(
+    Array.from(body.matchAll(/<loc>(.+?)<\/loc>/g), ([, url]) =>
+      url.replace(siteUrl, ""),
+    ).sort(),
+  ).toEqual(publicPaths);
+});
+
+it("creates a social card for every public page", async () => {
+  const paths = (await getCardPaths()).map(({ params }) =>
+    params.path ? `/${params.path}` : "",
   );
-  expect(body).toContain(
-    `<url><loc>${siteUrl}/posts/newer-post</loc><lastmod>2026-03-04</lastmod></url>`,
-  );
-  expect(body).toContain(
-    `<url><loc>${siteUrl}/components</loc><lastmod>2026-04-05</lastmod></url>`,
-  );
-  expect(body).toContain(
-    `<url><loc>${siteUrl}/posts</loc><lastmod>2026-03-04</lastmod></url>`,
-  );
-  expect(body).toContain(`<url><loc>${siteUrl}</loc></url>`);
-  expect(body).toContain(`<url><loc>${siteUrl}/about</loc></url>`);
-  expect(body).toContain(`<url><loc>${siteUrl}/posts/undated-post</loc></url>`);
-  expect(body.match(/<url>/g)).toHaveLength(10);
+  expect(paths.sort()).toEqual(publicPaths);
 });

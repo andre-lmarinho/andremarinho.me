@@ -1,62 +1,20 @@
-import {
-  contentPath,
-  getComponents,
-  getPosts,
-  getProjects,
-} from "@/lib/content";
+import { contentPath, getAllContent } from "@/lib/content";
 import { siteUrl } from "@/lib/site";
 
-type SitemapEntry = {
-  path: string;
-  lastmod?: string;
-};
-
-const latest = (dates: (string | undefined)[]) =>
-  dates
-    .filter((date): date is string => Boolean(date))
-    .sort()
-    .at(-1);
-
+// No lastmod: entries only record when they were published, not when they changed.
 export async function GET() {
-  const components = await getComponents();
-  const posts = await getPosts();
-  const projects = await getProjects();
-
-  const entries: SitemapEntry[] = [
-    { path: "" },
-    { path: "/about" },
-    { path: "/posts", lastmod: latest(posts.map(({ data }) => data.date)) },
-    {
-      path: "/projects",
-      lastmod: latest(projects.map(({ data }) => data.date)),
-    },
-    {
-      path: "/components",
-      lastmod: latest(components.map(({ data }) => data.date)),
-    },
-    ...components.map((entry) => ({
-      path: contentPath(entry),
-      lastmod: entry.data.date,
-    })),
-    ...posts.map((entry) => ({
-      path: contentPath(entry),
-      lastmod: entry.data.date,
-    })),
-    ...projects.map((entry) => ({
-      path: contentPath(entry),
-      lastmod: entry.data.date,
-    })),
+  const paths = [
+    "",
+    "/about",
+    "/posts",
+    "/projects",
+    "/components",
+    ...(await getAllContent()).map(contentPath),
   ];
-  const escapeXml = (value: string) =>
-    value.replace(/[<>&"']/g, (char) => `&#${char.charCodeAt(0)};`);
-  const urls = entries
-    .map(
-      ({ path, lastmod }) =>
-        `<url><loc>${escapeXml(`${siteUrl}${path}`)}</loc>${
-          lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""
-        }</url>`,
-    )
+  const urls = paths
+    .map((path) => `<url><loc>${siteUrl}${path}</loc></url>`)
     .join("\n");
+
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
     {

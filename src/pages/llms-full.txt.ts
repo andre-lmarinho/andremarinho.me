@@ -1,34 +1,20 @@
 import overview from "@/content/llms.md?raw";
-import { getComponents, getPosts, getProjects } from "@/lib/content";
+import { getAllContent } from "@/lib/content";
 import { renderContentMarkdown } from "@/lib/markdown/document";
-import { email, siteDescription, siteName, siteUrl, socials } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 
 export async function GET() {
-  const entries = [
-    ...(await getProjects()),
-    ...(await getComponents()),
-    ...(await getPosts()),
-  ];
+  const entries = await getAllContent();
   const documents = await Promise.all(
     entries.map((entry) => renderContentMarkdown(entry, "aggregate")),
   );
 
   return new Response(
-    `# ${siteName}
+    `${overview.trim()}
 
-> ${siteDescription}
+## Full content
 
-Public professional overview followed by the complete published project cases, components, and posts. Each document retains its source URL, evidence and limitations.
-
-${overview.trim()}
-
-## Contact
-
-- [Email](mailto:${email})
-${socials
-  .slice(0, 2)
-  .map(({ label, href }) => `- [${label}](${href})`)
-  .join("\n")}
+The complete published project cases, components, and posts follow. Each document retains its source URL, evidence and limitations.
 
 ---
 
