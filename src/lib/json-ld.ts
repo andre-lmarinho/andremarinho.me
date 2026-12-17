@@ -13,7 +13,7 @@ const author = {
   url: `${siteUrl}/about`,
   jobTitle: "Software Engineer",
   description:
-    "André Marinho is a software engineer in Salvador, Brazil. He likes building things that make people's lives easier, from the interface to everything behind it.",
+    "Software engineer in Salvador, Brazil, working across frontend and backend, with earlier experience in finance, logistics, and business consulting.",
   image: `${siteUrl}${portrait.src}`,
   sameAs: [
     "https://github.com/andre-lmarinho",

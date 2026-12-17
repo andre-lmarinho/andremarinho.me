@@ -4,14 +4,18 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getComponents } from "@/lib/content";
 
 const components = await getComponents();
-const description =
-  "Interface components you can try in the browser and copy into your own site.";
 ---
 
-<BaseLayout title="Components" description={description}>
+<BaseLayout
+  title="Components"
+  description="Interface experiments with live demos and source code. The first two are a draggable feature carousel and an animated navbar."
+>
   <section class="page-container">
     <h1 class="page-heading">Components</h1>
-    <p class="page-description mt-3">{description}</p>
+    <p class="page-description mt-3">
+      Interface experiments you can try in the browser and copy into your own
+      site.
+    </p>
 
     <ComponentList components={components} />
   </section>

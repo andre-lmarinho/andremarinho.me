@@ -56,7 +56,7 @@ export async function GET({ site }: APIContext) {
   return rss({
     title: "André Marinho - Posts",
     description:
-      "Notes on software I build, bugs I investigate, and decisions I would make differently.",
+      "Notes by André Marinho on software he builds, bugs he investigates, and decisions he would make differently. Each item has the full post.",
     site: site ?? new URL(siteUrl),
     trailingSlash: false,
     customData: "<language>en-us</language>",
