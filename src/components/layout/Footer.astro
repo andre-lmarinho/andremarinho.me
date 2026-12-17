@@ -2,11 +2,10 @@
 import { execSync } from "node:child_process";
 import CopyButton from "@/components/ui/CopyButton.astro";
 import Tooltip from "@/components/ui/Tooltip.astro";
-import { email, monogram, socials } from "@/lib/site";
+import { monogram } from "@/lib/site";
 
 const year = new Date().getFullYear();
 const buildDate = new Date().toISOString().slice(0, 10);
-// Vercel provides the deployed commit; locally, read HEAD so the stamp can be checked.
 const commit =
   process.env.VERCEL_GIT_COMMIT_SHA ??
   (() => {
@@ -20,11 +19,19 @@ const shortCommit = commit?.slice(0, 7);
 const repo = "https://github.com/andre-lmarinho/andremarinho.me";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 const connect = [
-  ...socials.map(({ label, href }) => ({
-    label,
-    attrs: { href, ...external },
-  })),
-  { label: "Email", attrs: { href: `mailto:${email}` } },
+  {
+    label: "GitHub",
+    attrs: { href: "https://github.com/andre-lmarinho", ...external },
+  },
+  {
+    label: "LinkedIn",
+    attrs: { href: "https://linkedin.com/in/andre-lmarinho", ...external },
+  },
+  {
+    label: "Instagram",
+    attrs: { href: "https://www.instagram.com/andre.lmarinho/", ...external },
+  },
+  { label: "Email", attrs: { href: "mailto:hey@andremarinho.me" } },
 ];
 const colophon = ["Astro", "Tailwind CSS", "Instrument Sans", "JetBrains Mono"];
 const agents = [
@@ -33,13 +40,11 @@ const agents = [
   { label: "index.md", href: "/index.md" },
   { label: "RSS", href: "/rss.xml" },
 ];
-// Mobile: each group is a row, label beside its items, like the post list dates.
 const group =
   "grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline border-t border-border py-3 md:block md:border-0 md:py-0";
 const label =
   "font-mono text-[0.6875rem]/4 tracking-[0.06em] text-muted-foreground uppercase";
 // Padding, not gap, spaces the items so the pointer never rests between links.
-// Hovering one link dims the others.
 const list = "group/links flex flex-wrap text-sm md:mt-2.5 md:flex-col";
 const item = "flex py-[3px] pe-4 has-[a]:p-0 md:pe-0";
 const link =
@@ -64,17 +69,16 @@ const link =
         <p class="mt-4 text-sm text-muted-foreground">
           Software engineer in Salvador, Brazil.
         </p>
-        <!-- The copy button stays in place but hidden: hovering the email reveals it. -->
         <div class="group/email flex items-center">
           <a
-            href={`mailto:${email}`}
+            href="mailto:hey@andremarinho.me"
             class="py-0.5 font-medium text-foreground transition-opacity hover:opacity-60"
           >
-            {email}
+            hey@andremarinho.me
           </a>
           <CopyButton
             variant="inline"
-            text={email}
+            text="hey@andremarinho.me"
             label="Copy email address"
             class="opacity-0 transition-opacity not-data-[state=idle]:opacity-100 has-focus-visible:opacity-100 pointer-fine:group-hover/email:opacity-45 pointer-fine:hover:opacity-100 [@media(hover:none)]:opacity-45"
           />
@@ -157,7 +161,6 @@ const link =
           d={monogram}
           vector-effect="non-scaling-stroke"
         />
-        <!-- The project covers' hatch: lines tilted 38°, about 7px apart. -->
         <pattern
           id="footer-hatch"
           width="1.6"
@@ -201,11 +204,8 @@ const link =
 </footer>
 
 <script>
-// A light follows the pointer anywhere on the page and catches the monogram's outline,
-// as if the drawing sat under a lamp. It rests at the center on touch screens.
 const X = [12, 74];
 const Y = [13, 63];
-// How fast the light closes the distance, per second: quick, and never past the pointer.
 const RATE = 10;
 
 let controller: AbortController | undefined;
