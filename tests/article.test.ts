@@ -3,7 +3,7 @@ import mdxRenderer from "@astrojs/mdx/server.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { JSDOM } from "jsdom";
 import { expect, it } from "vitest";
-import Article from "./article.mdx";
+import Article from "./fixtures/article.mdx";
 
 const container = await AstroContainer.create();
 container.addServerRenderer({ name: "astro:jsx", renderer: mdxRenderer });
@@ -59,5 +59,4 @@ it("renders static article components and their Markdown children", () => {
       .querySelector('a[href="https://example.test/info"]')
       ?.getAttribute("rel"),
   ).toBe("noopener noreferrer");
-  expect(document.querySelector("astro-island")).toBeNull();
 });

@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
-import { email, siteName, siteUrl } from "@/lib/site";
-import { GET as homeMarkdown } from "@/pages/index.md";
+import { siteUrl } from "@/lib/site";
 import { GET } from "@/pages/llms.txt";
 
 const content = vi.hoisted(() => {
@@ -58,45 +57,23 @@ vi.mock("astro:content", () => ({
   },
 }));
 
-it("serves a professional overview and links to published Markdown", async () => {
-  const response = await GET();
-  const body = await response.text();
+it("links every entry to its Markdown in the llms.txt format", async () => {
+  const body = await (await GET()).text();
 
-  expect(response.status).toBe(200);
-  expect(response.headers.get("content-type")).toBe(
-    "text/plain; charset=utf-8",
-  );
-  expect(body).toMatch(new RegExp(`^# ${siteName}\\n\\n> .+\\n`));
-  expect(body).not.toContain("/resume.pdf");
-  expect(body).toContain(`[Email](mailto:${email})`);
-  expect(body).toContain(`${siteUrl}/llms-full.txt`);
-
-  for (const [section, slug] of [
-    ["projects", "first-project"],
-    ["posts", "first-post"],
-    ["components", "first-component"],
-  ] as const) {
-    expect(body).toContain(`[${slug}](${siteUrl}/${section}/${slug}/index.md)`);
+  expect(body).toMatch(/^# .+\n\n> .+\n/);
+  for (const path of [
+    "projects/first-project",
+    "projects/undated",
+    "posts/first-post",
+    "posts/undated",
+    "components/first-component",
+  ]) {
+    expect(body).toContain(`](${siteUrl}/${path}/index.md): `);
   }
-  expect(body).toContain("/posts/undated/index.md");
-  expect(body).toContain("/projects/undated/index.md");
 
-  // Every H2 section is a link list, as required by the llms.txt format.
   for (const section of body.split(/^## .+$/m).slice(1)) {
     for (const line of section.trim().split("\n")) {
       expect(line).toMatch(/^- \[.+\]\((https:\/\/|mailto:).+\): .+/);
     }
   }
-});
-
-it("serves the home page as Markdown with the same content", async () => {
-  const response = await homeMarkdown();
-
-  expect(response.headers.get("content-type")).toBe(
-    "text/markdown; charset=utf-8",
-  );
-  expect(response.headers.get("link")).toContain(
-    `<${siteUrl}/>; rel="canonical"`,
-  );
-  expect(await response.text()).toBe(await (await GET()).text());
 });

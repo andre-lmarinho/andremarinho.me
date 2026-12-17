@@ -15,6 +15,7 @@ Personal website, blog and portfolio of André Marinho.
 | `src/content/` | Posts, projects and component documentation |
 | `src/lib/` | Site configuration, content helpers and utilities |
 | `src/styles/` | Theme tokens, shared styles and typography |
+| `tests/` | Vitest tests and their fixtures |
 | `scripts/` | Development and build tooling |
 | `public/` | Static assets |
 

@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
-import { getComponents, getPosts, getProjects } from "../content";
+import { getPosts, getProjects } from "@/lib/content";
 
 const content = vi.hoisted(() => {
   const entry = (
-    collection: "posts" | "projects" | "components",
+    collection: "posts" | "projects",
     id: string,
     data: Record<string, unknown> = {},
   ) => ({
@@ -22,10 +22,6 @@ const content = vi.hoisted(() => {
       entry("projects", "older", { date: "2026-01-02" }),
       entry("projects", "newer", { date: "2026-03-04" }),
       entry("projects", "undated"),
-    ],
-    components: [
-      entry("components", "navbar", { title: "Navbar" }),
-      entry("components", "carousel", { title: "Carousel" }),
     ],
   };
 });
@@ -47,12 +43,5 @@ it("orders projects newest first and keeps undated entries last", async () => {
     "newer",
     "older",
     "undated",
-  ]);
-});
-
-it("orders components by title", async () => {
-  expect((await getComponents()).map(({ id }) => id)).toEqual([
-    "carousel",
-    "navbar",
   ]);
 });

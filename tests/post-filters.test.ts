@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import "../post-filters";
+import "@/components/content/post-filters";
 
 it("filters by an exact tag, announces the count, and restores all posts", () => {
   document.body.innerHTML = `

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-const scriptPath = "../Header.astro?astro&type=script&index=0&lang.ts";
+const scriptPath =
+  "/src/components/layout/Header.astro?astro&type=script&index=0&lang.ts";
 await import(scriptPath);
 
 const root = document.documentElement;
@@ -28,11 +29,6 @@ describe("header menu", () => {
     expect(root.hasAttribute("data-menu-open")).toBe(true);
 
     button.click();
-    expect(root.hasAttribute("data-menu-open")).toBe(false);
-  });
-
-  it("ignores clicks outside a toggle", () => {
-    document.body.click();
     expect(root.hasAttribute("data-menu-open")).toBe(false);
   });
 

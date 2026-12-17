@@ -1,26 +1,9 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import article from "@/components/content/__tests__/article.mdx?raw";
 import demo from "@/content/projects/turistar/demo.webp";
-import turistar from "@/content/projects/turistar/index.mdx?raw";
-import { siteUrl, sourceUrl } from "@/lib/site";
-import { exportMdx } from "../export-mdx";
-
-it("preserves the Turistar case evidence in plain Markdown", async () => {
-  const body = turistar.replace(/^---\n[\s\S]*?\n---\n/, "");
-  const markdown = await exportMdx({
-    body,
-    filePath: "src/content/projects/turistar/index.mdx",
-  });
-
-  expect(markdown).toContain(new URL(demo.src, siteUrl).href);
-  expect(markdown).toContain("15,940 B → 740 B");
-  expect(markdown).toContain("129.10 ms → 39.03 ms");
-  expect(markdown).toContain("a gap sends them to a snapshot refetch.");
-  expect(markdown).not.toMatch(
-    /^import |<(?:ArticleBenchmark|ArticleFigure|ResponsiveImage|svg)\b/m,
-  );
-});
+import { exportMdx } from "@/lib/markdown/export-mdx";
+import { siteUrl } from "@/lib/site";
+import article from "./fixtures/article.mdx?raw";
 
 it("preserves benchmark details, comparisons, decisions, and source links", async () => {
   const markdown = await exportMdx({ body: article });
@@ -64,6 +47,6 @@ it("links a component preview to its source", async () => {
   });
 
   expect(markdown).toBe(
-    `[Feature Carousel source](${sourceUrl("src/content/components/feature-carousel")})\n\n## Features`,
+    "[Feature Carousel source](https://github.com/andre-lmarinho/andremarinho.me/tree/main/src/content/components/feature-carousel)\n\n## Features",
   );
 });

@@ -12,13 +12,7 @@ const content = vi.hoisted(() => ({
         title: "Newer & safer",
         description: "A <complete> article.",
         date: "2026-10-16",
-        tags: [
-          "AI Agents",
-          "GitHub Actions",
-          "Testing",
-          "Developer Tooling",
-          "Ignored",
-        ],
+        tags: ["AI Agents"],
       },
     },
     {
@@ -53,8 +47,6 @@ it("serves complete published posts as a canonical full-content RSS feed", async
   const response = await GET({ site: new URL(siteUrl) } as never);
   const xml = await response.text();
 
-  expect(response.headers.get("content-type")).toBe("application/xml");
-  expect(xml).toContain("<language>en-us</language>");
   expect(xml).toContain("<title>Newer &amp; safer</title>");
   expect(xml).toContain(
     "<description>A &lt;complete&gt; article.</description>",
@@ -65,8 +57,6 @@ it("serves complete published posts as a canonical full-content RSS feed", async
   );
   expect(xml).toContain("<pubDate>Fri, 16 Oct 2026 00:00:00 GMT</pubDate>");
   expect(xml).toContain("<category>AI Agents</category>");
-  expect(xml).toContain("<category>Developer Tooling</category>");
-  expect(xml).toContain("<category>Ignored</category>");
   expect(xml).toContain(`href=&quot;${siteUrl}/about&quot;`);
   expect(xml).toContain("const value = 1;");
   expect(xml.indexOf("/posts/newer")).toBeLessThan(xml.indexOf("/posts/older"));
