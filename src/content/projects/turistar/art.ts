@@ -1,8 +1,3 @@
-// Drawn in plan and projected: central Rome stands on the ground, the itinerary
-// floats above it, and a thread ties each stop to its place. Moving a stop to
-// another day swings its thread while the place stays where it is.
-//
-// The same geometry feeds the interactive cover and the static Open Graph art.
 type Point = [x: number, y: number];
 
 const CX = 0.88;
@@ -36,7 +31,6 @@ const days = [
   { day: 1, row: 0, shift: 0 },
   { day: 2, row: 3, shift: -1 },
 ];
-// `shift` is how many rows the stop travels when the Colosseum changes days.
 const stops: {
   name: string;
   day: 1 | 2;
@@ -50,7 +44,6 @@ const stops: {
   { name: "Colosseum", day: 1, row: 2, shift: 2, at: [203, 112] },
 ];
 const held = stops[3];
-// Picking a stop up pulls it past the edge of the itinerary, then raises it.
 const OUT = { x: round(22 * CX), y: round(22 * CY - 22) };
 
 export const tripStyle = `--row-x:${round(-ROW * CX)};--row-y:${round(ROW * CY)};--out-x:${OUT.x};--out-y:${OUT.y}`;
@@ -83,10 +76,6 @@ const shadeHatch = Array.from(
   (_, i) => `M${SHADE.x + 2 + i * 5} ${SHADE.y}v${slabLength}`,
 ).join("");
 
-// The Colosseum as people remember it: the tall outer facade on one side, broken
-// off at a slant, and the lower ring it used to enclose showing beside it.
-// Angles run clockwise in plan; 142 is the far left of the drawing, -38 the far
-// right, and everything between them faces the viewer.
 const FACADE = { from: 200, slant: 52, to: 32, height: 39 };
 const RING = { scale: 0.86, height: 26 };
 const TIER = 13;
@@ -109,7 +98,6 @@ const arc = (from: number, to: number, z: number, scale = 1) => {
 const shape = (...points: { x: number; y: number }[][]) =>
   `M${polyline(points.flat())}Z`;
 const oval = (z: number, scale: number) => shape(arc(0, 352, z, scale));
-// Openings are drawn on the curved wall, so they narrow as it turns away.
 const arcade = (angles: number[], z: number, scale = 1) =>
   angles
     .map((angle) =>
@@ -150,7 +138,6 @@ function planContent() {
       const dx = round(head.x - pin.x);
       const dy = round(head.y - pin.y);
       const sag = round(Math.hypot(dx, dy) * 0.19);
-      // Where the thread ends up, for the ink that runs down it afterwards.
       const endX = round(dx - shift * ROW * CX);
       const endY = round(dy + shift * ROW * CY);
       const threadStyle = `--shift:${shift};--sag:${sag};--dx:${dx};--dy:${dy};--x:${pin.x};--y:${pin.y}`;
@@ -231,8 +218,7 @@ export function renderCoverSvg() {
   return `<svg class="plan" viewBox="0 0 640 360" aria-hidden="true">${planContent()}</svg>`;
 }
 
-// Static dark treatment for Open Graph images: same geometry, no ambient backdrop,
-// no motion, and colors resolved so sharp can rasterize it on its own.
+// Colors are resolved so sharp can rasterize the SVG on its own.
 const colors = {
   ground: "#141414",
   ink: "#efede9",

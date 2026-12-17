@@ -1,13 +1,8 @@
-// The permission boundary as a crossing with a lane per policy. What the agent may
-// do on its own passes under an open arm, what is off meets a shutter, and an email
-// waits until someone approves it. Leaving the card brings it back to the line.
-//
-// The same geometry feeds the interactive cover and the static Open Graph art.
-// Nothing here uses an SVG id, so any number of covers can share a page.
+// No SVG ids: several covers share a page.
+
 type Point = { x: number; y: number };
 
 const ORIGIN = { x: 46, y: 304 };
-// Screen direction of the crossing, and of the lanes as they come towards us.
 export const WIDE = { x: 0.95, y: -0.17 };
 export const NEAR = { x: 0.42, y: 0.42 };
 const round = (value: number) => Math.round(value * 10) / 10;
@@ -20,7 +15,6 @@ const shape = (...points: number[][]) =>
     .map(([wide, near, up]) => at(wide, near, up))
     .map(({ x, y }) => `${x} ${y}`)
     .join("L")}Z`;
-// The three sides of a block that face the viewer: front, left end and top.
 const block = (
   [left, right]: number[],
   [back, front]: number[],
@@ -45,7 +39,6 @@ const block = (
     [left, front, high],
   ),
 });
-// An upright sheet facing the viewer, with its own origin at the top left.
 const facing = (wide: number, near: number, up: number) => {
   const { x, y } = at(wide, near, up);
   return `matrix(${WIDE.x} ${WIDE.y} 0 1 ${x} ${y})`;
@@ -70,14 +63,12 @@ const island = (i: number) =>
 const beam = block([-8, LANE * 3 + POST + 8], DEEP, [CLEAR, CLEAR + BEAM]);
 const shutter = [off.left + POST, off.left + LANE];
 
-// Arms swing in the plane of the crossing, from a hinge on the post to their left.
 const ARM = { length: LANE - POST - 10, up: 47, near: 16 };
 const stripes = Array.from(
   { length: 5 },
   (_, i) => `M${18 + i * 30}-5.500h15l-6 11h-15Z`,
 ).join("");
 
-// The sheets in the lanes: [width, height, depth], standing on their near edge.
 const sheet = (
   middle: number,
   near: number,
@@ -216,8 +207,7 @@ export function renderCoverSvg() {
   return `<svg class="gate" viewBox="0 0 640 360" aria-hidden="true">${sceneContent()}</svg>`;
 }
 
-// Static dark treatment for Open Graph images: same geometry, no ambient backdrop,
-// no motion, and colors resolved so sharp can rasterize it on its own.
+// Colors are resolved so sharp can rasterize the SVG on its own.
 const colors = {
   ground: "#141414",
   ink: "#efede9",

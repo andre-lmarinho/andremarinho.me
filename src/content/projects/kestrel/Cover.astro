@@ -9,8 +9,6 @@ import {
   WIDE,
 } from "./art";
 import Backdrop from "./Backdrop.astro";
-
-// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
 <div
@@ -61,8 +59,6 @@ import Backdrop from "./Backdrop.astro";
   pointer-events: none;
 }
 
-/* Entering: the approval is pressed, the arm answers, and the email goes once
-   there is room under it. */
 .content-row:is(:hover, :focus-visible, [data-in-view]) .boundary {
   --on: 1;
   --press-timing: 180ms var(--out) 60ms;

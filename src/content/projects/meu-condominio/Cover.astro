@@ -1,8 +1,6 @@
 ---
 import { ALONG, at, INTO, pit, renderCoverSvg, street } from "./art";
 import Backdrop from "./Backdrop.astro";
-
-// The geometry and static dark SVG live in art.ts with the Open Graph renderer.
 ---
 
 <div class="fund aspect-video w-full" aria-hidden="true">
@@ -32,8 +30,6 @@ import Backdrop from "./Backdrop.astro";
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   --back: cubic-bezier(0.4, 0, 0.1, 1);
 
-  /* Leaving: the part sinks out of the month and the room fills up again.
-     Nothing is poured, so there is no stream. */
   --on: 0;
   --leave-timing: 240ms var(--back) 100ms;
   --read-timing: 80ms linear 200ms;
@@ -48,8 +44,6 @@ import Backdrop from "./Backdrop.astro";
   pointer-events: none;
 }
 
-/* Entering: the room empties, the payment runs down and fills its place in the
-   month, and only then is the apartment marked as paid. */
 .content-row:is(:hover, :focus-visible, [data-in-view]) .fund {
   --on: 1;
   --leave-timing: 460ms var(--in-out);
@@ -152,8 +146,6 @@ import Backdrop from "./Backdrop.astro";
   stroke: var(--body);
   stroke-width: 6.4;
 }
-/* Paid apartments carry a check. The one that owes is full of ink until it pays,
-   and that ink is what moves. */
 .fund .home .check {
   fill: none;
   stroke-width: 2.4;
@@ -194,7 +186,6 @@ import Backdrop from "./Backdrop.astro";
   fill: var(--ink);
   stroke: none;
 }
-/* Waits behind the earlier months, which are drawn over it. */
 .fund .paid {
   --text: var(--ground);
   transform: translateY(calc((1 - var(--on)) * 23px));
@@ -203,7 +194,6 @@ import Backdrop from "./Backdrop.astro";
 .fund .part .paid path {
   fill: var(--ink);
 }
-/* Lighter than the front, so the part keeps its thickness. */
 .fund .part .paid .spread path {
   fill: color-mix(in oklab, var(--ink) 76%, var(--ground));
 }
@@ -211,7 +201,6 @@ import Backdrop from "./Backdrop.astro";
   transform: scale(var(--on));
   transition: transform var(--spread-timing);
 }
-/* A length of ink that leaves the apartment and runs all the way through. */
 .fund .stream {
   fill: none;
   stroke: var(--ink);

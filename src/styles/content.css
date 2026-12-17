@@ -1,8 +1,6 @@
 @layer theme, base, components, utilities;
 
 @layer components {
-  /* Prose */
-
   .prose {
     line-height: 1.8;
   }
@@ -101,8 +99,6 @@
   .prose hr {
     border-color: var(--color-border);
   }
-
-  /* Article elements */
 
   .article-card {
     border: 1px solid var(--color-border);

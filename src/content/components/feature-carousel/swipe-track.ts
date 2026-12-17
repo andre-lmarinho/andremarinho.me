@@ -3,7 +3,6 @@ const SPEED_TRIGGER = 0.12; // px per ms
 const DISPLACEMENT_TRIGGER = 0.2; // share of one slide
 const PROJECTION_MS = 320;
 const MIN_DRAG_PX = 2;
-// A pointer that rests this long before release counts as stopped.
 const STALE_VELOCITY_MS = 80;
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -21,8 +20,6 @@ type Drag = {
   velocity: number;
 };
 
-// A horizontal track of full-width slides that follows the pointer and
-// settles on a slide. The viewport's first child is the moving track.
 export class SwipeTrack {
   index = 0;
   #x = 0;
@@ -34,7 +31,6 @@ export class SwipeTrack {
   constructor(
     readonly viewport: HTMLElement,
     readonly count: number,
-    // Asks the owner to select a slide; the owner calls go() back.
     readonly onRelease: (index: number) => void,
     readonly isEnabled: () => boolean,
     signal: AbortSignal,
@@ -156,11 +152,8 @@ export class SwipeTrack {
     let target: number;
 
     if (Math.abs(velocity) > SPEED_TRIGGER) {
-      // A flick: land where the current speed would carry the track.
       target = Math.round((this.#x + velocity * PROJECTION_MS) / span);
     } else {
-      // A slow drag: move one slide per slide dragged past the trigger,
-      // the same distance in either direction.
       const shift = (this.#x - drag.startX) / span;
       const slides = Math.max(
         0,
