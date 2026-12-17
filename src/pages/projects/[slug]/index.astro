@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from "astro:content";
+import { type CollectionEntry, render } from "astro:content";
 import PostList from "@/components/content/PostList.astro";
 import RelatedContent from "@/components/content/RelatedContent.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
@@ -12,15 +12,17 @@ import { contentPath, getPosts, getProjects } from "@/lib/content";
 export async function getStaticPaths() {
   return (await getProjects()).map((entry) => ({
     params: { slug: entry.id },
+    props: { entry },
   }));
 }
-const { slug } = Astro.params;
-if (!slug) throw new Error("Missing route slug");
-const project = await getEntry("projects", slug);
-if (!project) throw new Error(`Unknown project: ${slug}`);
+
+type Props = { entry: CollectionEntry<"projects"> };
+const { entry: project } = Astro.props;
 const { Content } = await render(project);
 const metadata = getContentMetadata(project);
-const posts = (await getPosts()).filter((post) => post.data.project === slug);
+const posts = (await getPosts()).filter(
+  (post) => post.data.project === project.id,
+);
 ---
 
 <BaseLayout metadata={metadata}>
@@ -33,7 +35,7 @@ const posts = (await getPosts()).filter((post) => post.data.project === slug);
   />
   <ArticleLayout
     Content={Content}
-    id={`project-${slug}`}
+    id={`project-${project.id}`}
     title={project.data.title}
     tags={project.data.tags}
     action={project.data.link

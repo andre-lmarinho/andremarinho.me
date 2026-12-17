@@ -85,7 +85,7 @@ describe("project links", () => {
   it("links an article to its published project", async () => {
     const container = await createContainer();
     const html = await container.renderToString(postPage, {
-      params: { slug: "related" },
+      props: { entry: await getEntry("posts", "related") },
     });
     const page = new JSDOM(html).window.document;
     const section = page.querySelector(
@@ -101,7 +101,7 @@ describe("project links", () => {
     async (slug) => {
       const container = await createContainer();
       const html = await container.renderToString(postPage, {
-        params: { slug },
+        props: { entry: await getEntry("posts", slug) },
       });
       const page = new JSDOM(html).window.document;
       expect(page.querySelector("#related-project")).toBeNull();
@@ -111,7 +111,7 @@ describe("project links", () => {
   it("lists notes assigned to the current project", async () => {
     const container = await createContainer();
     const html = await container.renderToString(projectPage, {
-      params: { slug: "turistar" },
+      props: { entry: await getEntry("projects", "turistar") },
     });
     const page = new JSDOM(html).window.document;
     const links = page.querySelectorAll(
@@ -132,7 +132,7 @@ describe("project links", () => {
   it("omits related notes and a demo when neither is provided", async () => {
     const container = await createContainer();
     const html = await container.renderToString(projectPage, {
-      params: { slug: "skills" },
+      props: { entry: await getEntry("projects", "skills") },
     });
     const page = new JSDOM(html).window.document;
     expect(page.querySelector("#related-notes")).toBeNull();

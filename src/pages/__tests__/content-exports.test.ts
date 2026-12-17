@@ -58,15 +58,6 @@ const content = vi.hoisted(() => {
 });
 
 vi.mock("astro:content", () => ({
-  getEntry: async (name: string, id: string) => {
-    const entries =
-      name === "posts"
-        ? content.posts
-        : name === "components"
-          ? content.components
-          : content.projects;
-    return entries.find((entry) => entry.id === id);
-  },
   getCollection: async (
     name: string,
     filter?: (entry: { id: string }) => boolean,
@@ -86,13 +77,14 @@ it.each([
   ["projects", projectMarkdown, projectParams],
 ] as const)(
   "serves all %s as discoverable Markdown",
-  async (section, get, params) => {
-    expect(await params()).toEqual([
-      { params: { slug: "published" } },
-      { params: { slug: "undated" } },
+  async (section, get, getPaths) => {
+    const paths = await getPaths();
+    expect(paths.map(({ params }) => params.slug)).toEqual([
+      "published",
+      "undated",
     ]);
-    const context = { params: { slug: "published" } };
-    const response = await get(context);
+    const [publishedPath, undatedPath] = paths;
+    const response = await get(publishedPath);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe(
       "text/markdown; charset=utf-8",
@@ -113,12 +105,7 @@ it.each([
     expect(text).toContain(content.body);
     expect(text).not.toContain("date:");
 
-    for (const slug of ["missing", "../../llms"]) {
-      const result = await get({ params: { slug } });
-      expect(result.status, slug).toBe(404);
-    }
-
-    const undatedResponse = await get({ params: { slug: "undated" } });
+    const undatedResponse = await get(undatedPath);
     expect(undatedResponse.status).toBe(200);
 
     const undated = await undatedResponse.text();
@@ -128,8 +115,9 @@ it.each([
 );
 
 it("serves components as discoverable Markdown without a publication date", async () => {
-  expect(await componentParams()).toEqual([{ params: { slug: "published" } }]);
-  const response = await componentMarkdown({ params: { slug: "published" } });
+  const paths = await componentParams();
+  expect(paths.map(({ params }) => params.slug)).toEqual(["published"]);
+  const response = await componentMarkdown(paths[0]);
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe(
     "text/markdown; charset=utf-8",
@@ -144,9 +132,6 @@ it("serves components as discoverable Markdown without a publication date", asyn
   expect(text).toContain(content.body);
   expect(text).not.toContain("Published:");
   expect(text).not.toContain("Source:");
-  expect(
-    (await componentMarkdown({ params: { slug: "missing" } })).status,
-  ).toBe(404);
 });
 
 it("exports the public overview and all content bodies", async () => {

@@ -1,4 +1,3 @@
-import { getEntry } from "astro:content";
 import {
   type ContentEntry,
   contentDescription,
@@ -28,14 +27,7 @@ export async function renderContentMarkdown(
   ].join("\n\n");
 }
 
-export async function contentMarkdownResponse(
-  collection: ContentEntry["collection"],
-  slug: string | undefined,
-) {
-  if (!slug) return new Response(null, { status: 404 });
-  const entry = await getEntry(collection, slug);
-  if (!entry) return new Response(null, { status: 404 });
-
+export async function contentMarkdownResponse(entry: ContentEntry) {
   const markdown = await renderContentMarkdown(entry, "standalone");
   return new Response(`${markdown}\n`, {
     headers: {

@@ -1,4 +1,4 @@
-import { getEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import { createOpenGraphImage } from "@/components/seo/opengraph";
 import { contentPath, getProjects } from "@/lib/content";
 
@@ -8,14 +8,17 @@ const illustrations = import.meta.glob<{ renderOpenGraphSvg: () => string }>(
 );
 
 export async function getStaticPaths() {
-  return (await getProjects()).map(({ id }) => ({ params: { slug: id } }));
+  return (await getProjects()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
 }
 
-export async function GET({ params }: { params: { slug?: string } }) {
-  const project = params.slug
-    ? await getEntry("projects", params.slug)
-    : undefined;
-  if (!project) return new Response(null, { status: 404 });
+export function GET({
+  props: { entry: project },
+}: {
+  props: { entry: CollectionEntry<"projects"> };
+}) {
   const illustration =
     illustrations[
       `/src/content/projects/${project.id}/art.ts`

@@ -1,12 +1,13 @@
-import { getComponents } from "@/lib/content";
+import { type ContentEntry, getComponents } from "@/lib/content";
 import { contentMarkdownResponse } from "@/lib/markdown/document";
 
 export async function getStaticPaths() {
-  return (await getComponents()).map(({ id }) => ({
-    params: { slug: id },
+  return (await getComponents()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
   }));
 }
 
-export async function GET({ params }: { params: { slug?: string } }) {
-  return contentMarkdownResponse("components", params.slug);
+export function GET({ props }: { props: { entry: ContentEntry } }) {
+  return contentMarkdownResponse(props.entry);
 }

@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from "astro:content";
+import { type CollectionEntry, render } from "astro:content";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getContentMetadata } from "@/components/seo/metadata";
 import { breadcrumbJsonLd, contentJsonLd } from "@/components/seo/seo";
@@ -8,16 +8,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { contentPath, getComponents } from "@/lib/content";
 
 export async function getStaticPaths() {
-  return (await getComponents()).map(({ id }) => ({
-    params: { slug: id },
+  return (await getComponents()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
   }));
 }
 
-const { slug } = Astro.params;
-if (!slug) throw new Error("Missing route slug");
-
-const component = await getEntry("components", slug);
-if (!component) throw new Error(`Unknown component: ${slug}`);
+type Props = { entry: CollectionEntry<"components"> };
+const { entry: component } = Astro.props;
 
 const { Content } = await render(component);
 const metadata = getContentMetadata(component);
@@ -33,7 +31,7 @@ const metadata = getContentMetadata(component);
   />
   <ArticleLayout
     Content={Content}
-    id={`component-${slug}`}
+    id={`component-${component.id}`}
     title={component.data.title}
     tags={component.data.tags}
   />
