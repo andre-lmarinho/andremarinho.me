@@ -47,9 +47,11 @@ vi.mock("astro:content", () => ({
         : content.projects,
 }));
 
-const pagePaths = Object.keys(import.meta.glob("/src/pages/**/index.astro"))
-  .filter((file) => !file.includes("["))
-  .map((file) => file.replace("/src/pages", "").replace(/\/index\.astro$/, ""));
+const pagePaths = Object.keys(import.meta.glob("/src/pages/**/*.astro"))
+  .filter((file) => !file.includes("[") && !file.endsWith("/404.astro"))
+  .map((file) =>
+    file.replace("/src/pages", "").replace(/(\/index)?\.astro$/, ""),
+  );
 const contentPaths = [
   "/posts/older-post",
   "/posts/newer-post",

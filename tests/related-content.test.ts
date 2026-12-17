@@ -5,8 +5,8 @@ import mdxRenderer from "@astrojs/mdx/server.js";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { JSDOM } from "jsdom";
 import { describe, expect, it, vi } from "vitest";
-import PostPage from "@/pages/posts/[slug]/index.astro";
-import ProjectPage from "@/pages/projects/[slug]/index.astro";
+import PostPage from "@/pages/posts/[slug].astro";
+import ProjectPage from "@/pages/projects/[slug].astro";
 import Article from "./fixtures/article.mdx";
 
 // Vitest loads server factories; Astro check types page imports as components.
