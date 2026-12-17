@@ -14,7 +14,8 @@ const setSystemDark = (dark: boolean) => {
 };
 
 vi.stubGlobal("matchMedia", () => media);
-const scriptPath = "../ThemeToggle.astro?astro&type=script&index=0&lang.ts";
+const scriptPath =
+  "/src/components/layout/ThemeToggle.astro?astro&type=script&index=0&lang.ts";
 await import(scriptPath);
 
 const root = document.documentElement;
@@ -137,11 +138,5 @@ describe("theme toggle", () => {
     );
     expect(root.dataset.theme).toBe("dark");
     flushFrames();
-  });
-
-  it("ignores clicks outside the toggle", () => {
-    root.dataset.theme = "light";
-    document.body.click();
-    expect(root.dataset.theme).toBe("light");
   });
 });

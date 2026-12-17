@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-const scriptPath = "../CopyButton.astro?astro&type=script&index=0&lang.ts";
+const scriptPath =
+  "/src/components/ui/CopyButton.astro?astro&type=script&index=0&lang.ts";
 await import(scriptPath);
 
 afterEach(() => {

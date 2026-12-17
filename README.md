@@ -72,4 +72,5 @@ TypeScript is pinned to a 7.1 development version because type checking `.astro`
 | [`src/components`](src/components) | Shared interface, article and SEO components |
 | [`src/lib`](src/lib) | Site configuration, content loading and the Markdown exporter |
 | [`src/styles`](src/styles) | Design tokens and [styling conventions](src/styles/README.md) |
+| [`tests`](tests) | Tests for the behavior that a build alone would not catch |
 | [`AGENTS.md`](AGENTS.md) | Working rules for coding agents |

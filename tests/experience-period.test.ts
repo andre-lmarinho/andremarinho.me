@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { afterEach, expect, it, vi } from "vitest";
-import ExperiencePeriod from "../ExperiencePeriod.astro";
+import ExperiencePeriod from "@/components/about/ExperiencePeriod.astro";
 
 afterEach(() => {
   vi.useRealTimers();
