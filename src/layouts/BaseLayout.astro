@@ -26,23 +26,16 @@ const { metadata } = Astro.props;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Before first paint, so a saved theme never flashes the system one. The swap
-         replaces <html> attributes, so the theme is applied again after it. -->
+         replaces <html> attributes, so ThemeToggle re-applies the theme after it. -->
     <script is:inline>
     (() => {
-      const dark = matchMedia("(prefers-color-scheme: dark)");
-      // The saved choice, or else the system's, so CSS reads one attribute.
-      const apply = () => {
-        const saved = localStorage.getItem("theme");
-        document.documentElement.dataset.theme =
-          saved === "light" || saved === "dark"
-            ? saved
-            : dark.matches
-              ? "dark"
-              : "light";
-      };
-      apply();
-      document.addEventListener("astro:after-swap", apply);
-      dark.addEventListener("change", apply);
+      const saved = localStorage.getItem("theme");
+      document.documentElement.dataset.theme =
+        saved === "light" || saved === "dark"
+          ? saved
+          : matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
     })();
     </script>
     <ClientRouter fallback="swap" />

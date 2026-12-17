@@ -24,8 +24,8 @@ const content = vi.hoisted(() => {
       entry("projects", "undated"),
     ],
     components: [
-      entry("components", "carousel", { title: "Carousel" }),
       entry("components", "navbar", { title: "Navbar" }),
+      entry("components", "carousel", { title: "Carousel" }),
     ],
   };
 });
