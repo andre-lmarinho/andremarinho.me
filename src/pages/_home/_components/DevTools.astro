@@ -1,0 +1,15 @@
+---
+import { getProject } from "@/lib/projects";
+import ProjectList from "@/pages/projects/_components/ProjectList.astro";
+
+const FEATURED_TOOLS = ["devlinger", "skills", "create-mvp"];
+
+const tools = (await Promise.all(FEATURED_TOOLS.map(getProject))).filter(
+  (project) => project !== null,
+);
+---
+
+<section id="developer-tools" class="page-container">
+  <h2 class="section-heading">Developer tools</h2>
+  <ProjectList projects={tools} />
+</section>

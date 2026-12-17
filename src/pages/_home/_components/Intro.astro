@@ -1,0 +1,44 @@
+---
+import Icon from "@/components/ui/Icon.astro";
+import { jobTitle, socials } from "@/lib/site";
+---
+
+<section id="intro" class="page-container pb-16 sm:pb-20">
+  <h1 class="text-3xl font-semibold tracking-tight">André Marinho</h1>
+
+  <p class="font-mono text-muted-foreground">{jobTitle}</p>
+
+  <p class="page-description mt-4 sm:max-w-sm">
+    I like building things that make people's lives easier, from the interface
+    to everything behind it.
+  </p>
+
+  <ul class="-mx-3 mt-4 flex flex-wrap items-center text-xs">
+    {socials.slice(0, 2).map(({ label, href, icon }) => (
+      <li>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="action-link gap-x-2 px-3 py-3.5 text-muted-foreground transition-colors hover:text-primary"
+        >
+          <Icon name={icon} class="h-3.5 w-3.5" aria-hidden="true" />
+          {label}
+        </a>
+      </li>
+    ))}
+    <li>
+      <a
+        href="/about"
+        class="action-link group gap-x-2 px-3 py-3.5 text-muted-foreground transition-colors hover:text-primary"
+      >
+        About me
+        <Icon
+          name="arrow-right"
+          class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </a>
+    </li>
+  </ul>
+</section>

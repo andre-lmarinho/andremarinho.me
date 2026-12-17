@@ -1,109 +1,16 @@
 ---
 import { homeMetadata } from "@/components/seo/metadata";
-import Icon from "@/components/ui/Icon.astro";
 import Base from "@/layouts/Base.astro";
-import { getPosts } from "@/lib/posts";
-import { getProject } from "@/lib/projects";
-import { jobTitle, socials } from "@/lib/site";
-import PostList from "@/pages/posts/_components/PostList.astro";
-import ProjectList from "@/pages/projects/_components/ProjectList.astro";
 
-const FEATURED = ["lawflow", "turistar", "anvil", "northstar"];
-const FEATURED_TOOLS = ["devlinger", "skills", "create-mvp"];
-
-const [featuredProjects, featuredTools, latestPosts] = await Promise.all([
-  Promise.all(FEATURED.map(getProject)),
-  Promise.all(FEATURED_TOOLS.map(getProject)),
-  getPosts(),
-]);
-const projects = featuredProjects.filter((project) => project !== null);
-const tools = featuredTools.filter((project) => project !== null);
-const posts = latestPosts.slice(0, 6);
+import DevTools from "./_home/_components/DevTools.astro";
+import Intro from "./_home/_components/Intro.astro";
+import Projects from "./_home/_components/Projects.astro";
+import Writing from "./_home/_components/Writing.astro";
 ---
 
 <Base metadata={homeMetadata}>
-  <section id="intro" class="page-container pb-16 sm:pb-20">
-    <h1 class="text-3xl font-semibold tracking-tight">André Marinho</h1>
-
-    <p class="font-mono text-muted-foreground">{jobTitle}</p>
-
-    <p class="page-description mt-4 sm:max-w-sm">
-      I like building things that make people's lives easier, from the interface
-      to everything behind it.
-    </p>
-
-    <ul class="-mx-3 mt-4 flex flex-wrap items-center text-xs">
-      {socials.slice(0, 2).map(({ label, href, icon }) => (
-        <li>
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="action-link gap-x-2 px-3 py-3.5 text-muted-foreground transition-colors hover:text-primary"
-          >
-            <Icon name={icon} class="h-3.5 w-3.5" aria-hidden="true" />
-            {label}
-          </a>
-        </li>
-      ))}
-      <li>
-        <a
-          href="/about"
-          class="action-link group gap-x-2 px-3 py-3.5 text-muted-foreground transition-colors hover:text-primary"
-        >
-          About me
-          <Icon
-            name="arrow-right"
-            class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-            aria-hidden="true"
-          />
-        </a>
-      </li>
-    </ul>
-  </section>
-
-  <section id="projects" class="page-container pb-20 md:pb-28">
-    <a
-      href="/projects"
-      class="group flex items-center justify-between gap-x-6 rounded-sm"
-    >
-      <h2 class="section-heading">Projects</h2>
-      <span
-        class="flex shrink-0 items-center gap-x-2 rounded-sm border border-border bg-muted px-2.5 py-1.5 text-xs text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-primary"
-      >
-        All projects
-        <Icon
-          name="arrow-right"
-          class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
-      </span>
-    </a>
-    <ProjectList projects={projects} />
-  </section>
-
-  <section id="writing" class="page-container pb-20 md:pb-28">
-    <a
-      href="/posts"
-      class="group flex items-center justify-between gap-x-6 rounded-sm"
-    >
-      <h2 class="section-heading">Writing</h2>
-      <span
-        class="flex shrink-0 items-center gap-x-2 rounded-sm border border-border bg-muted px-2.5 py-1.5 text-xs text-muted-foreground transition-colors group-hover:bg-accent group-hover:text-primary"
-      >
-        All posts
-        <Icon
-          name="arrow-right"
-          class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
-      </span>
-    </a>
-    <PostList posts={posts} />
-  </section>
-
-  <section id="developer-tools" class="page-container">
-    <h2 class="section-heading">Developer tools</h2>
-    <ProjectList projects={tools} />
-  </section>
+  <Intro />
+  <Projects />
+  <Writing />
+  <DevTools />
 </Base>
