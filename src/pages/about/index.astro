@@ -1,62 +1,16 @@
 ---
-import portrait from "@/assets/images/me/andre-marinho.webp";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { aboutMetadata } from "@/components/seo/metadata";
 import { profileJsonLd } from "@/components/seo/seo";
-import Image from "@/components/ui/ResponsiveImage.astro";
 import Base from "@/layouts/Base.astro";
-import WorkExperience from "@/pages/about/_components/WorkExperience.astro";
+
+import Experience from "./_components/Experience.astro";
+import WhoIAm from "./_components/WhoIAm.astro";
 ---
 
 <Base metadata={aboutMetadata}>
   <JsonLd data={profileJsonLd} />
 
-  <section class="page-container" aria-labelledby="about">
-    <div class="grid grid-cols-[1fr_auto] items-start gap-x-6">
-      <h1 class="page-heading self-center sm:self-start" id="about">About</h1>
-      <div
-        class="page-description col-span-2 mt-3 flex flex-col gap-4 text-pretty sm:col-span-1 sm:col-start-1"
-      >
-        <p>
-          Hi, I'm André, a software engineer based in Salvador, Brazil. I've
-          always liked understanding how things work.
-        </p>
-        <p>
-          I work across the whole product, from the interface people use to the
-          data, APIs and infrastructure behind it. I care about the details
-          people notice, like a page that loads fast on a slow phone or a form
-          that works with just a keyboard, and the ones they don't, like a
-          migration that runs cleanly.
-        </p>
-        <p>
-          I didn't start in software. I spent years in finance, logistics and
-          business consulting, and my{" "}
-          <a href="/posts/before-i-called-it-code" class="text-link font-medium"
-            >first program</a
-          >{" "}came out of that work: connecting a spreadsheet to a database,
-          so a report stopped taking two hours of someone's morning. Making
-          someone's day easier is still the part I like most.
-        </p>
-        <p>
-          These days I build web products and maintain{" "}
-          <a href="/projects/turistar" class="text-link font-medium">Turistar</a
-          >, an open-source app for planning trips with friends.
-        </p>
-        <p>
-          Away from the keyboard, you'll usually find me at the beach (it's
-          Salvador, after all), lifting, running, or playing classical guitar. I
-          also read a lot, most of it about how the world works.
-        </p>
-      </div>
-      <Image
-        src={portrait}
-        alt="André Marinho smiling"
-        sizes="(min-width: 640px) 128px, 64px"
-        class="col-start-2 row-start-1 size-16 rounded-md border border-border sm:row-end-3 sm:size-32"
-        priority
-      />
-    </div>
-  </section>
-
-  <WorkExperience />
+  <WhoIAm />
+  <Experience />
 </Base>
