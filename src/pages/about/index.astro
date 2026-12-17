@@ -2,12 +2,15 @@
 import Experience from "@/components/about/Experience.astro";
 import WhoIAm from "@/components/about/WhoIAm.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import { aboutMetadata } from "@/components/seo/metadata";
-import { profileJsonLd } from "@/components/seo/seo";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { profileJsonLd } from "@/lib/json-ld";
 ---
 
-<BaseLayout metadata={aboutMetadata}>
+<BaseLayout
+  title="About"
+  description="About André Marinho, a software engineer in Salvador, Brazil, with a background in business operations, data, and consulting."
+  type="profile"
+>
   <JsonLd data={profileJsonLd} />
 
   <WhoIAm />

@@ -1,19 +1,13 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import type { ComponentProps } from "astro/types";
 import Analytics from "@/components/layout/Analytics.astro";
 import Footer from "@/components/layout/Footer.astro";
 import Header from "@/components/layout/Header.astro";
-import JsonLd from "@/components/seo/JsonLd.astro";
-import type { PageMetadata } from "@/components/seo/metadata";
 import PageHead from "@/components/seo/PageHead.astro";
-import { websiteJsonLd } from "@/components/seo/seo";
 import "@/styles/global.css";
 
-type Props = {
-  metadata: PageMetadata;
-};
-
-const { metadata } = Astro.props;
+type Props = ComponentProps<typeof PageHead>;
 ---
 
 <!doctype html>
@@ -39,15 +33,13 @@ const { metadata } = Astro.props;
     })();
     </script>
     <ClientRouter fallback="swap" />
-    <PageHead metadata={metadata} />
+    <PageHead {...Astro.props} />
     <Analytics />
   </head>
 
   <body
     class="flex min-h-dvh flex-col bg-background font-body text-foreground wrap-anywhere"
   >
-    <JsonLd data={websiteJsonLd} />
-
     <a
       class="fixed top-3 left-3 z-100 translate-y-[-200%] rounded-sm bg-primary px-3 py-2 text-sm font-bold uppercase text-primary-foreground focus:translate-y-0"
       href="#main-content"

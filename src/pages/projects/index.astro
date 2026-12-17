@@ -1,6 +1,5 @@
 ---
 import ProjectList from "@/components/content/ProjectList.astro";
-import { projectsMetadata } from "@/components/seo/metadata";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getProjects } from "@/lib/content";
 
@@ -11,12 +10,14 @@ const caseStudies = projects.filter(
 const developerTools = projects.filter(
   ({ data }) => data.category === "developer-tool",
 );
+const description =
+  "Work and open-source projects, with the problems they solve, my role, and the decisions behind them.";
 ---
 
-<BaseLayout metadata={projectsMetadata}>
+<BaseLayout title="Projects" description={description}>
   <div class="page-container">
     <h1 class="page-heading">Projects</h1>
-    <p class="page-description mt-3">{projectsMetadata.description}</p>
+    <p class="page-description mt-3">{description}</p>
 
     <section class="mt-8" aria-labelledby="case-studies">
       <h2 id="case-studies" class="sr-only">Case studies</h2>

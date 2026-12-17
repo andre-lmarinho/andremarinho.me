@@ -1,24 +1,76 @@
 ---
-import type { render } from "astro:content";
-import type { ComponentProps } from "astro/types";
-import Header from "@/components/content/ArticleHeader.astro";
+import { render } from "astro:content";
+import MorphTitle from "@/components/motion/MorphTitle.astro";
+import JsonLd from "@/components/seo/JsonLd.astro";
 import CopyButton from "@/components/ui/CopyButton.astro";
+import TagLine from "@/components/ui/TagLine.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  type ContentEntry,
+  contentDescription,
+  contentPath,
+} from "@/lib/content";
+import { breadcrumbJsonLd, contentJsonLd } from "@/lib/json-ld";
 
 import "@/styles/content.css";
 
-type Props = ComponentProps<typeof Header> & {
-  Content: Awaited<ReturnType<typeof render>>["Content"];
+type Props = { entry: ContentEntry };
+
+const sections = {
+  posts: "Posts",
+  projects: "Projects",
+  components: "Components",
 };
 
-const { Content, ...header } = Astro.props;
+const { entry } = Astro.props;
+const { collection, id, data } = entry;
+const { Content } = await render(entry);
+const link = entry.collection === "projects" ? entry.data.link : undefined;
 ---
 
-<article class="page-container">
-  <Header {...header} />
+<BaseLayout
+  title={data.title}
+  description={contentDescription(entry)}
+  article={{ date: data.date, tags: data.tags }}
+>
+  <JsonLd data={contentJsonLd(entry)} />
+  <JsonLd
+    data={breadcrumbJsonLd([
+      { name: sections[collection], path: `/${collection}` },
+      { name: data.title, path: contentPath(entry) },
+    ])}
+  />
+  <article class="page-container">
+    <header class="space-y-5">
+      <MorphTitle
+        as="h1"
+        title={data.title}
+        id={`${collection}-${id}`}
+        class="page-heading text-3xl leading-tight sm:text-4xl"
+      />
 
-  <div class="prose mt-10 sm:mt-12">
-    <Content components={{ pre: CopyButton }} />
-  </div>
+      {(data.tags.length > 0 || link) && (
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {data.tags.length > 0 && <TagLine tags={data.tags} />}
 
-  <slot />
-</article>
+          {link && (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="action-link text-link ml-auto shrink-0 text-sm"
+            >
+              View project
+            </a>
+          )}
+        </div>
+      )}
+    </header>
+
+    <div class="prose mt-10 sm:mt-12">
+      <Content components={{ pre: CopyButton }} />
+    </div>
+
+    <slot />
+  </article>
+</BaseLayout>

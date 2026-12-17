@@ -6,14 +6,6 @@ export function contentPath({ collection, id }: ContentEntry) {
   return `/${collection}/${id}`;
 }
 
-export function contentMarkdownPath(entry: ContentEntry) {
-  return `${contentPath(entry)}/index.md`;
-}
-
-export function contentImagePath(entry: ContentEntry) {
-  return `${contentPath(entry)}/opengraph-image`;
-}
-
 export function contentDescription(entry: ContentEntry) {
   return entry.collection === "projects"
     ? entry.data.seoDescription

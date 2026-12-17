@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from "astro:content";
+import PostList from "@/components/content/PostList.astro";
+import RelatedContent from "@/components/content/RelatedContent.astro";
+import ArticleLayout from "@/layouts/ArticleLayout.astro";
+import { getPosts, getProjects } from "@/lib/content";
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+type Props = { entry: CollectionEntry<"projects"> };
+const { entry: project } = Astro.props;
+const posts = (await getPosts()).filter(
+  (post) => post.data.project === project.id,
+);
+---
+
+<ArticleLayout entry={project}>
+  {posts.length > 0 && (
+    <RelatedContent id="related-notes" title="Related notes">
+      <PostList posts={posts} />
+    </RelatedContent>
+  )}
+</ArticleLayout>

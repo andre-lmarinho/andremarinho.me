@@ -10,7 +10,6 @@ type Props = {
   projects: CollectionEntry<"projects">[];
   titleAs?: "h2" | "h3";
 };
-// A project with an illustrated cover keeps it next to its case study.
 const illustrations = import.meta.glob<AstroComponentFactory | undefined>(
   "/src/content/projects/*/Cover.astro",
   { eager: true, import: "default" },
@@ -48,7 +47,7 @@ const twoColumns =
               <MorphTitle
                 as={titleAs}
                 title={data.title}
-                id={`project-${id}`}
+                id={`projects-${id}`}
                 class="font-medium group-hover:text-primary"
               />
             </TitleArrow>

@@ -2,33 +2,29 @@ import portrait from "@/assets/images/me/andre-marinho.webp";
 import {
   type ContentEntry,
   contentDescription,
-  contentImagePath,
   contentPath,
 } from "@/lib/content";
-import {
-  absoluteUrl,
-  jobTitle,
-  siteDescription,
-  siteName,
-  siteUrl,
-  socials,
-} from "@/lib/site";
+import { absoluteUrl, siteUrl } from "@/lib/site";
 
 const author = {
   "@type": "Person",
   "@id": `${siteUrl}/#person`,
-  name: siteName,
+  name: "André Marinho",
   url: `${siteUrl}/about`,
-  jobTitle,
-  description: siteDescription,
+  jobTitle: "Software Engineer",
+  description:
+    "André Marinho is a software engineer in Salvador, Brazil. He likes building things that make people's lives easier, from the interface to everything behind it.",
   image: `${siteUrl}${portrait.src}`,
-  sameAs: socials.map(({ href }) => href),
+  sameAs: [
+    "https://github.com/andre-lmarinho",
+    "https://linkedin.com/in/andre-lmarinho",
+    "https://www.instagram.com/andre.lmarinho/",
+  ],
 };
 
 export const contentJsonLd = (entry: ContentEntry) => {
   const { collection, data } = entry;
   const url = absoluteUrl(contentPath(entry));
-  const image = absoluteUrl(contentImagePath(entry));
 
   return {
     "@context": "https://schema.org",
@@ -43,12 +39,9 @@ export const contentJsonLd = (entry: ContentEntry) => {
     url,
     mainEntityOfPage: url,
     keywords: data.tags,
-    image,
+    image: `${url}/opengraph-image`,
     inLanguage: "en",
-    ...(data.date && {
-      datePublished: data.date,
-      ...(collection === "components" && { dateModified: data.date }),
-    }),
+    ...(data.date && { datePublished: data.date }),
     author,
     publisher: author,
     ...(collection === "components" && {
@@ -75,21 +68,16 @@ export const profileJsonLd = {
   mainEntity: author,
 };
 
-// Names the site as an entity in its own right, so the person and the domain
-// resolve to one thing rather than two unrelated results.
 export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: siteName,
+  name: "André Marinho",
   url: siteUrl,
-  description: siteDescription,
   inLanguage: "en",
   author,
   publisher: author,
 };
 
-// Breadcrumbs give search a labelled path for nested pages instead of letting
-// it infer one from the URL.
 export const breadcrumbJsonLd = (
   trail: readonly { name: string; path: string }[],
 ) => ({
