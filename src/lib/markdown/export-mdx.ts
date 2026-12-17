@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 import { mdxToMdast } from "satteri";
-import { siteUrl, sourceUrl } from "../site";
+import { siteUrl } from "../site";
 import { type BenchmarkProps, defaultBenchmarkLabel } from "./benchmark-props";
 
 const images = import.meta.glob<ImageMetadata>(
@@ -120,7 +120,7 @@ export async function exportMdx({
         break;
       case "ComponentPreview":
         sections.push(
-          `[${value("title")} source](${sourceUrl(value("source") ?? "")})`,
+          `[${value("title")} source](https://github.com/andre-lmarinho/andremarinho.me/tree/main/${value("source")})`,
         );
         break;
       default:
