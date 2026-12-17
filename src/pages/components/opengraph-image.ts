@@ -4,6 +4,6 @@ export const GET = () =>
   createOpenGraphImage({
     title: "Components",
     description:
-      "Interface components you can try in the browser and copy into your own site.",
+      "Interface experiments you can try in the browser and copy into your own site.",
     path: "/components",
   });

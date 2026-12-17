@@ -4,6 +4,6 @@ export const GET = () =>
   createOpenGraphImage({
     title: "Projects",
     description:
-      "Work and open-source projects, with the problems they solve, my role, and the decisions behind them.",
+      "Products and tools I've worked on, and the decisions behind them.",
     path: "/projects",
   });

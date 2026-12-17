@@ -5,14 +5,18 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getPosts } from "@/lib/content";
 
 const posts = await getPosts();
-const description =
-  "Notes on software I build, bugs I investigate, and decisions I would make differently.";
 ---
 
-<BaseLayout title="Posts" description={description}>
+<BaseLayout
+  title="Posts"
+  description="What I learn while building software with React, PostgreSQL, TypeScript, and AI, including the bugs and the benchmarks."
+>
   <post-index class="page-container block">
     <h1 class="page-heading">Posts</h1>
-    <p class="page-description mt-3">{description}</p>
+    <p class="page-description mt-3">
+      Notes on software I build, bugs I investigate, and decisions I would make
+      differently.
+    </p>
 
     <PostFilters posts={posts} />
     <PostList posts={posts} titleAs="h2" />

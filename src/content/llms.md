@@ -1,6 +1,6 @@
 # André Marinho
 
-> André Marinho is a software engineer in Salvador, Brazil. He likes building things that make people's lives easier, from the interface to everything behind it.
+> André Marinho is a software engineer in Salvador, Brazil, working across frontend and backend. On this site he documents the products he has worked on, writes down what he learns, and publishes interface experiments.
 
 His work covers interface development, APIs, data modeling, authentication, tenant isolation, payments, automated testing, deployment, and maintenance. Accessibility and performance are part of his engineering practice.
 

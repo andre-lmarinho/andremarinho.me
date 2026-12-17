@@ -10,14 +10,18 @@ const caseStudies = projects.filter(
 const developerTools = projects.filter(
   ({ data }) => data.category === "developer-tool",
 );
-const description =
-  "Work and open-source projects, with the problems they solve, my role, and the decisions behind them.";
 ---
 
-<BaseLayout title="Projects" description={description}>
+<BaseLayout
+  title="Projects"
+  description="Case studies of products and open-source tools I've worked on, including a CRM for law firms, a shared trip planner, and an email agent that asks before it sends."
+>
   <div class="page-container">
     <h1 class="page-heading">Projects</h1>
-    <p class="page-description mt-3">{description}</p>
+    <p class="page-description mt-3">
+      Products and tools I've worked on, with the problems they solve, my role,
+      and the decisions behind them.
+    </p>
 
     <section class="mt-8" aria-labelledby="case-studies">
       <h2 id="case-studies" class="sr-only">Case studies</h2>

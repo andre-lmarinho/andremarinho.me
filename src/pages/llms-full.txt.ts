@@ -14,7 +14,7 @@ export async function GET() {
 
 ## Full content
 
-The complete published project cases, components, and posts follow. Each document retains its source URL, evidence and limitations.
+All published project cases, components, and posts follow in full, each with its source URL.
 
 ---
 
