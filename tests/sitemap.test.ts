@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
 import { siteUrl } from "@/lib/site";
-import { getStaticPaths as getCardPaths } from "@/pages/[...path]/opengraph-image";
+import { getStaticPaths as getCardPaths } from "@/pages/[collection]/[slug]/opengraph-image";
 import { GET } from "@/pages/sitemap.xml";
 
 const content = vi.hoisted(() => {
@@ -74,8 +74,15 @@ it("lists every public page", async () => {
 });
 
 it("creates a social card for every public page", async () => {
-  const paths = (await getCardPaths()).map(({ params }) =>
-    params.path ? `/${params.path}` : "",
+  const pageCards = Object.keys(
+    import.meta.glob("/src/pages/**/opengraph-image.ts"),
+  )
+    .filter((file) => !file.includes("["))
+    .map((file) =>
+      file.replace("/src/pages", "").replace("/opengraph-image.ts", ""),
+    );
+  const contentCards = (await getCardPaths()).map(
+    ({ params }) => `/${params.collection}/${params.slug}`,
   );
-  expect(paths.sort()).toEqual(publicPaths);
+  expect([...pageCards, ...contentCards].sort()).toEqual(publicPaths);
 });
