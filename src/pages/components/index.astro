@@ -1,5 +1,6 @@
 ---
 import ComponentList from "@/components/content/ComponentList.astro";
+import ComponentsHeader from "@/components/content/ComponentsHeader.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getComponents } from "@/lib/content";
 
@@ -8,14 +9,10 @@ const components = await getComponents();
 
 <BaseLayout
   title="Components"
-  description="Interface experiments with live demos and source code. The first two are a draggable feature carousel and an animated navbar."
+  description="Interface experiments with live demos, source code, and notes on how they work."
 >
   <section class="page-container">
-    <h1 class="page-heading">Components</h1>
-    <p class="page-description mt-3">
-      Interface experiments you can try in the browser and copy into your own
-      site.
-    </p>
+    <ComponentsHeader view="list" />
 
     <ComponentList components={components} />
   </section>

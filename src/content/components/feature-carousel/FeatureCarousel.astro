@@ -28,11 +28,11 @@ const narrow = "(width < 540px)";
 
 <feature-carousel
   data-narrow={narrow}
-  class="grid w-full max-w-190 gap-2.5 max-[540px]:gap-1.5"
+  class="grid w-full min-w-0 max-w-190 grid-cols-1 gap-2.5 max-[540px]:gap-1.5"
 >
   <section
     aria-label="Feature carousel"
-    class="grid grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] gap-3 max-[540px]:flex max-[540px]:flex-col-reverse max-[540px]:gap-2"
+    class="grid min-w-0 grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] gap-3 max-[540px]:flex max-[540px]:flex-col-reverse max-[540px]:gap-2"
   >
     <div
       data-cards
@@ -45,7 +45,7 @@ const narrow = "(width < 540px)";
           <button
             type="button"
             aria-pressed={index === 0}
-            class="grid h-full w-full cursor-pointer gap-0.5 rounded-md border border-border px-2.5 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent"
+            class="grid h-full w-full gap-0.5 rounded-md border border-border px-2.5 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent"
           >
             <span class="text-sm leading-tight font-semibold">{title}</span>
             <span class="text-xs leading-snug text-muted-foreground">
@@ -93,7 +93,7 @@ const narrow = "(width < 540px)";
         aria-label={`Show ${title}`}
         aria-pressed={index === 0}
         tabindex={index === 0 ? 0 : -1}
-        class="grid h-6 min-w-6 cursor-pointer place-items-center rounded-sm px-1.5 before:block before:size-1.5 before:rounded-full before:bg-muted-foreground before:opacity-55 before:transition-[width,background-color] before:duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:min-w-8.5 aria-pressed:before:w-6 aria-pressed:before:bg-primary aria-pressed:before:opacity-100 motion-reduce:before:transition-none"
+        class="grid h-6 w-6 shrink-0 place-items-center rounded-sm px-1.5 transition-[width] duration-300 ease-out before:block before:size-1.5 before:rounded-full before:bg-muted-foreground before:opacity-55 before:transition-[width,background-color,opacity] before:duration-300 before:ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:w-9 aria-pressed:before:w-6 aria-pressed:before:bg-primary aria-pressed:before:opacity-100 motion-safe:focus-visible:transition-[width]! motion-reduce:transition-none motion-reduce:before:transition-none"
       ></button>
     ))}
   </fieldset>
@@ -122,7 +122,9 @@ class FeatureCarousel extends HTMLElement {
     const select = (index: number, animate = true) => {
       mediaTrack.go(index, animate);
       cardTrack.go(index, animate);
-      const active = mediaTrack.index;
+      mark(mediaTrack.index);
+    };
+    const mark = (active: number) => {
       cards.forEach((card, i) => {
         card.setAttribute("aria-pressed", String(i === active));
         card.tabIndex = !narrow.matches || i === active ? 0 : -1;
@@ -177,7 +179,7 @@ class FeatureCarousel extends HTMLElement {
       signal,
     });
 
-    select(0, false);
+    mark(0);
   }
 
   disconnectedCallback() {

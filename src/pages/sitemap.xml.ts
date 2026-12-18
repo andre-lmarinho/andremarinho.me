@@ -9,6 +9,7 @@ export async function GET() {
     "/posts",
     "/projects",
     "/components",
+    "/components/showcase",
     ...(await getAllContent()).map(contentPath),
   ];
   const urls = paths

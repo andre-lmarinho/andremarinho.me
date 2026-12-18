@@ -1,0 +1,83 @@
+---
+title: Theme Switcher
+description: A light and dark theme switcher with an animated sun-to-moon icon and contextual tooltip.
+date: 2026-12-17
+tags: Theme, Animation, Tailwind
+---
+
+import ComponentPreview from "@/components/content/ComponentPreview.astro";
+import ThemeSwitcher from "./ThemeSwitcher.astro";
+
+Click the icon to switch between light and dark themes.
+
+<ComponentPreview title="Theme Switcher" source="src/content/components/theme-switcher">
+  <ThemeSwitcher />
+</ComponentPreview>
+
+## Features
+
+- Morphs a single SVG between sun and moon states.
+- Coordinates the circle, mask, and rays with the same easing and duration.
+- Reveals a tooltip on hover and keyboard focus.
+- Follows the system preference and remembers an explicit theme choice.
+- Keeps the icon synchronized with the active theme and supports reduced motion.
+
+## Use cases
+
+- Light and dark appearance controls.
+- Appearance settings in a dashboard or application.
+- Compact theme controls in a navigation bar or toolbar.
+
+## How it works
+
+The sun and moon share a circle. An SVG mask contains a second circle that
+moves into the main shape to reveal the crescent.
+
+In the sun state, the main circle is scaled down and the mask is offset.
+In the moon state, the circle grows to its full size while the mask moves
+into place. The rays shrink, rotate, and fade out in sync.
+
+```html
+<circle
+  cx="12"
+  cy="12"
+  r="8"
+  class="origin-center scale-50 transform-fill
+         motion-safe:transition-[scale] duration-500
+         ease-[cubic-bezier(0.2,0,0,1)]
+         dark:scale-100"
+/>
+```
+
+The button uses the site's existing theme handler. Clicking it updates
+`data-theme` on the document root, and Tailwind's dark variants apply
+the corresponding SVG transforms and color tokens.
+
+```ts
+const next = root.dataset.theme === "dark" ? "light" : "dark";
+root.dataset.theme = next;
+if (next === systemTheme()) localStorage.removeItem("theme");
+else localStorage.setItem("theme", next);
+```
+
+The active theme survives navigation and reloads. Returning to the system
+theme removes the saved override so appearance follows the device again.
+Both theme controls on this page use the same state.
+
+The tooltip sits beneath the button with a small vertical offset. It fades
+and slides into place on hover or keyboard focus.
+
+## Accessibility
+
+- The native button is reachable with `Tab` and activates with `Enter` or `Space`.
+- The button has an accessible name, and a visible focus outline.
+- The decorative SVG and visual tooltip are hidden from assistive technology.
+- With `prefers-reduced-motion`, the icon swaps immediately.
+
+## References
+
+- [SVG mask](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/mask)
+- [transform-box](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-box)
+- [prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme)
+- [localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+- [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
