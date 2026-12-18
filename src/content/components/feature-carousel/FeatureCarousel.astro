@@ -45,7 +45,7 @@ const narrow = "(width < 540px)";
           <button
             type="button"
             aria-pressed={index === 0}
-            class="grid h-full w-full cursor-pointer gap-0.5 rounded-md border border-border px-2.5 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent"
+            class="grid h-full w-full gap-0.5 rounded-md border border-border px-2.5 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent"
           >
             <span class="text-sm leading-tight font-semibold">{title}</span>
             <span class="text-xs leading-snug text-muted-foreground">
@@ -93,7 +93,7 @@ const narrow = "(width < 540px)";
         aria-label={`Show ${title}`}
         aria-pressed={index === 0}
         tabindex={index === 0 ? 0 : -1}
-        class="grid h-6 min-w-6 cursor-pointer place-items-center rounded-sm px-1.5 before:block before:size-1.5 before:rounded-full before:bg-muted-foreground before:opacity-55 before:transition-[width,background-color] before:duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:min-w-8.5 aria-pressed:before:w-6 aria-pressed:before:bg-primary aria-pressed:before:opacity-100 motion-reduce:before:transition-none"
+        class="grid h-6 w-6 shrink-0 place-items-center rounded-sm px-1.5 transition-[width] duration-300 ease-out before:block before:size-1.5 before:rounded-full before:bg-muted-foreground before:opacity-55 before:transition-[width,background-color,opacity] before:duration-300 before:ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:w-9 aria-pressed:before:w-6 aria-pressed:before:bg-primary aria-pressed:before:opacity-100 motion-safe:focus-visible:transition-[width]! motion-reduce:transition-none motion-reduce:before:transition-none"
       ></button>
     ))}
   </fieldset>
