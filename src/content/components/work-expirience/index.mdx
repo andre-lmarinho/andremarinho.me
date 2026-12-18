@@ -1,0 +1,94 @@
+---
+title: Work Experience
+description: A career timeline with company tenure, role transitions, and expandable responsibilities.
+date: 2026-12-17
+tags: Timeline, Tailwind, TypeScript
+---
+
+import ComponentPreview from "@/components/content/ComponentPreview.astro";
+import WorkExperience from "./WorkExperience.astro";
+
+Select a role at the fictional Low Tide Observatory to expand its responsibilities.
+
+<ComponentPreview
+  title="Work Experience"
+  source="src/content/components/work-expirience"
+>
+  <WorkExperience />
+</ComponentPreview>
+
+## Features
+
+- Groups roles at the same company along a vertical timeline.
+- Displays company tenure and individual role durations in years and months.
+- Keeps technology tags visible while responsibilities expand and collapse independently.
+- Stacks dates below titles on narrow screens and aligns them to the right on wider screens.
+- Uses native HTML disclosure elements and CSS transitions without client-side JavaScript.
+
+## Use cases
+
+- Career history on a personal portfolio or online résumé.
+- Employee profiles that show progression within a company.
+- Project or consulting histories with responsibilities for each role.
+
+## How it works
+
+Roles are listed from newest to oldest. The company period spans the start of
+the oldest role through the end of the newest. Dates use `YYYY-MM`, and an
+omitted end date displays Present and uses the current month at build time.
+
+Each date is converted into a month index so the duration calculation works
+across calendar years. Both the first and last months count toward the
+displayed duration.
+
+```ts
+const monthIndex = (month: string) =>
+  Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1;
+
+const months = monthIndex(end) - monthIndex(start) + 1;
+```
+
+Each role uses its own `<details>` element. The responsibility list is the
+expandable content, while the technologies sit outside it.
+
+CSS transitions the content height from zero to its natural size.
+`interpolate-size` enables the height transition, and `::details-content`
+targets the expandable area.
+
+```css
+details {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    content-visibility 240ms allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 0.72, 0.32, 1);
+}
+```
+
+Where these CSS features are unavailable, the native disclosure still opens
+and closes instantly.
+
+## Accessibility
+
+- Each role summary is keyboard-accessible with `Tab`, and toggles with `Enter` or `Space`.
+- A visible focus outline marks the active summary.
+- Employment dates use semantic `<time>` elements with machine-readable values.
+- Company icons and timeline markers are decorative and hidden from assistive technology.
+- With `prefers-reduced-motion`, the responsibilities expand without animation.
+
+## References
+
+- [HTML details element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details)
+- [::details-content](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::details-content)
+- [interpolate-size](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/interpolate-size)
+- [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
