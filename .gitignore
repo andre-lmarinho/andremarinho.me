@@ -9,8 +9,11 @@ node_modules/
 # Tests & reports
 coverage/
 .lighthouseci/
-.impeccable/
-.claude/
+
+# AI
+.agents
+.claude
+.impeccable
 
 # Environment & secrets
 .env*.local

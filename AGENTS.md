@@ -1,7 +1,7 @@
 
 # AI agent guidelines for andremarinho.me
 
-Personal website, blog and portfolio of André Marinho.
+André Marinho’s personal website, blog and portfolio.
 
 **Stack:** Astro, TypeScript, Tailwind CSS v4, MDX, Biome, Vitest, pnpm, Vercel.
 
@@ -24,18 +24,23 @@ Personal website, blog and portfolio of André Marinho.
 
 ## Development guidelines
 
-- Prefer simple, explicit implementations over premature abstractions.
-- Follow existing conventions and reuse components before creating alternatives.
+- Write the straightforward version first. Add an abstraction when it solves
+  a problem in the current change.
+- Follow the conventions in the surrounding code. Check for a component you
+  can reuse before writing a new one.
 - Use strict TypeScript, type-only imports and the `@/` alias.
 - Import directly from source files instead of introducing barrel files.
-- Write comments that explain why, not what.
+- Use comments to explain decisions the code doesn’t make clear.
 - Use Biome for formatting, linting and import organization.
 - Keep pages prerendered and minimize client-side JavaScript.
-- Account for initialization and cleanup across Astro client navigation.
+- Make sure scripts initialize and clean up as users navigate with Astro’s
+  client router.
 - Use semantic HTML, existing design tokens and Tailwind CSS v4.
 - Preserve responsive layouts, both color schemes, keyboard accessibility
   and reduced-motion behavior.
 - Read [styling conventions](src/styles/README.md) before changing UI or styles.
+- [Website brief](.agents/references/andremarinho.me-brief.md): editorial and
+  design direction for the site.
 - Follow [content conventions](src/content/README.md) when editing MDX.
 - Keep routes, metadata, content exports and internal links consistent.
 - Keep secrets out of source code, browser bundles and logs.
@@ -53,23 +58,23 @@ pnpm test        # Run tests
 pnpm test:watch  # Watch mode
 ```
 
-Use pnpm from the repository root. Consult `package.json` and the CI
-workflow for current command and runtime configuration.
+Run pnpm from the repository root. Check `package.json` and the CI workflow
+for the current commands and runtime settings.
 
 ## Workflow
 
-- Investigation, review and planning do not authorize implementation.
-  Direct implementation requests authorize the requested work.
-- Keep changes focused and proportionate to the task.
-- Preserve existing changes and the user's staging arrangement.
+- For an investigation, review or plan, leave the code as it is. Implement
+  changes when the user asks for them.
+- Keep the diff proportional to the task.
+- Keep the user’s existing changes and staged files intact.
 - Ask before expanding scope, adding dependencies or introducing
   architectural changes.
 - Run lint, type checks and relevant tests for code changes.
-- Run a production build when affected by the changes.
+- Run a production build if the change affects it.
 - Leave Lighthouse audits to CI unless explicitly requested.
-- Use isolated test data for external integrations; never generate
-  synthetic production analytics traffic.
+- Use isolated test data for external integrations. Keep test traffic out of
+  production analytics.
 - Commit, push, publish or deploy only when explicitly requested.
 - Follow Conventional Commits and keep PRs focused.
-- Review the final diff with `git diff --check` and report changes,
-  checks performed and remaining limitations.
+- Run `git diff --check` on the final diff. Report what changed, what you
+  checked and any remaining limitations.
