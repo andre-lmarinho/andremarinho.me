@@ -1,33 +1,37 @@
 ---
 title: Dev Linger
 category: developer-tool
-summary: A Linux tray tool for finding dev servers and containers left running.
-seoDescription: A Linux tray monitor I built in Go to find development servers and Docker containers that are still running after the editor closes.
+summary: A Linux tray app that finds and stops dev servers and containers left running.
+seoDescription: A Linux tray app I built in Go that groups the development servers and Docker containers still running by project, stops them safely, and warns when an editor closes and leaves them behind.
 date: 2026-11-07
-tags: Go, Linux, Docker, Systems Programming, Performance
+tags: Go, Linux, D-Bus, Docker, Systems Programming, Performance
 link: https://github.com/andre-lmarinho/dev.linger
 ---
 
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
+```bash
+curl -fsSL https://andre-lmarinho.github.io/dev.linger/install.sh | bash
+```
+
 ## Context
 
-Closing an editor does not necessarily stop the server it started. The next time I need the same port, I have to work out what is still running and where it came from.
+Closing an editor does not necessarily stop the server it started. The Vite server keeps its port, and the Compose stack keeps its database. The next time I need that port, I have to work out what is still running and where it came from.
 
-I built DevLinger to put that information in the Linux system tray. It looks for recognized development servers and running Docker containers, then shows what it finds without changing or stopping them.
+I built DevLinger to answer that from the Linux system tray. It lists the development servers and Docker containers still running, grouped by project, and stops them from the menu. When an editor closes a project and leaves services behind, it sends a notification with a button that stops them.
 
-I built the Go application, from process and container discovery to the tray integration, tests, and Linux packages.
+I built the Go application, from process and container discovery to the tray menu, notifications, tests, performance budgets, and signed Linux packages.
 
 ## Key features
 
-- **Dev servers:** Project, port, Git branch, uptime, CPU, and memory when available
+- **Grouped by project:** Each project gets a submenu named after its directory, with its servers, Compose containers, and ports
+- **Stop from the menu:** Per service, per project, or everything at once, with a confirmation for the last
+- **Editor-closed notification:** Recognizes VS Code, Cursor, Zed, Neovim, and other editors, and lists what each one left running
 - **Docker containers:** Running containers, grouped by Compose project
-- **Automatic refresh:** The menu updates every ten seconds
-- **Read-only:** Shows what is running without changing or stopping it
-- **Starts at login:** Autostart included in the packages
-- **Linux packages:** DEB, RPM, and AppImage
+- **Automatic refresh:** Every ten seconds and each time the menu opens
+- **Linux packages:** A signed APT repository, plus DEB, RPM, and AppImage releases
 
-Detection uses explicit command signatures. Unknown listeners and sockets shared by multiple processes are omitted, so a missing service does not necessarily mean nothing is listening.
+Recognized servers include Next.js, Vite, Astro, Django, Flask, and Uvicorn. Other listeners appear by process name in their own submenu, where bulk stops never reach them.
 
 ## Decisions
 
@@ -74,10 +78,20 @@ The monitor reads Linux process and socket information from `/proc`. I index the
 
 The command catalog also resolves each candidate path once per matching call instead of once for every signature. That helps with symlinked development tools and needs no cache between scans.
 
+### Never stop the wrong process
+
+A process ID can be reused between the scan and the click. Before sending `SIGTERM`, DevLinger checks that the PID still belongs to the process it listed, using its start time. It does not escalate to `SIGKILL` or signal the whole process tree. Docker entries stop through the Docker API, one container or a whole Compose project.
+
+### Tell when an editor closes a project
+
+An editor counts as open on a project while one of its processes runs inside the project directory. When that stops being true and services are still running, DevLinger notifies once, and the button stops only the services listed in that notification. Containers started by the Supabase CLI do not record their directory, so they join the one project in use with the same name.
+
+### Keep an open menu open
+
+GNOME closes an open tray menu every time the menu layout changes. Menu rows keep stable IDs between scans, and DevLinger skips the update when nothing changed. A refresh no longer closes the menu you are reading.
+
 ### Measure the whole scan
 
-I compared the revision before both changes with the branch containing them. Across five alternating samples per version, the median scan time fell by **44%**. The benchmark initially observed 145 user processes and eight listeners, with no recognized services. It measured elapsed time for `Scan`, not CPU use or the cost of the real desktop tray.
+I compared the revision before the listener index and path resolution changes with the branch containing them. Across five alternating samples per version, the median scan time fell by **44%**. The benchmark observed 145 user processes and eight listeners, with no recognized services. It measured elapsed time for `Scan`, on one host, with Docker state and other activity left uncontrolled.
 
-I also added stage and synthetic benchmarks, and sampled process CPU and resident memory separately. Go allocations per operation are not the application's resident memory, and a short run on a private bus does not show resource use over long desktop sessions.
-
-The comparison covers one host and one workload, and I did not control Docker state or other activity on the machine.
+Elapsed time depends on the machine, so it cannot guard against regressions in CI. The tests now run discovery and menu layout on a fixed workload and fail when allocations exceed a budget. Raising a budget requires a stated product reason.
