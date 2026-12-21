@@ -1,0 +1,32 @@
+---
+title: AI Is a Workshop, Not a Tool
+description: Why I think of AI as a whole woodworking workshop, and why the scale it adds makes what each person brings to it matter more.
+date: 2026-12-21
+tags: AI, Engineering
+---
+
+When people compare AI to a tool, they usually mean a better hammer: you still swing it, it just hits harder. I think that comparison is off by a lot. AI is closer to a whole woodworking workshop. You get the table saw, the planer, the router, the clamps and the drill press at once, and you can go from an idea to a finished piece without first spending years on each machine. The difference is scale.
+
+## Same workshop, different hands
+
+With a single tool, the gap between two people is roughly the gap in how well they use that tool. A workshop multiplies whatever each person brings into it. Give the same workshop to someone who has built furniture for years and to someone who has only used furniture, and both will leave with something. The pieces will not be the same, and the bigger the workshop, the further apart they can end up.
+
+Software works the same way. Two people can ask the same model for the same feature and get very different results. What separates them is what they bring before they type the request and after the code comes back. I call that repertoire: the problems, solutions and consequences someone has already seen.
+
+That repertoire doesn't have to come from software. A good part of mine came from finance, logistics and business consulting, and I have no evidence that one career path gets better results from AI than another.
+
+## What stays with the person
+
+Repertoire shows up in three jobs the workshop doesn't take over.
+
+**Deciding what to build.** My first program came from a finance department where someone copied a printed report into a spreadsheet almost every day ([that story is here](/posts/before-i-called-it-code)). No tool pointed at that report. I knew it was the problem because I worked in that department. A model builds what you describe, and it builds it fast, so a vague or wrong description gets expensive faster too.
+
+**Judging what comes back.** When you know only one solution, it becomes your silver bullet. It wins because it's the only one you've seen, not because it's better. AI can list alternatives as soon as you ask, but you only ask for them if you suspect there is something to compare, and you can only compare them if you know what each one costs. Otherwise the first answer that works becomes the answer.
+
+**Answering for the result.** Someone is responsible for what ships: the record another account can read, the email that went to the wrong person, the migration that stopped halfway. That responsibility doesn't move to the model, and in the agent products I've worked on it shapes the interface. In [Anvil](/projects/anvil), every agent step gets a Git checkpoint, so the developer sees what changed and can step back. In [Kestrel](/projects/kestrel), the agent asks before it sends an email, schedules a meeting or deletes anything.
+
+This is also why "did they use AI?" tells me little when I look at someone's work. Everyone has the workshop now. I'd rather know whether they understood the problem, compared before choosing, and can explain what they shipped and what it would take to change it. I wrote about [the habits I use to check code I didn't write](/posts/learning-to-code-with-ai) in another post.
+
+## What would change my mind
+
+Evidence that the complete deliveries come out equivalent, whoever runs the workshop. I mean the whole delivery, not the demo: the edge cases, the tests, the maintenance, the second requirement that arrives a month later. I don't know yet what a fair test of that would look like. If someone runs one, I want to read it.
