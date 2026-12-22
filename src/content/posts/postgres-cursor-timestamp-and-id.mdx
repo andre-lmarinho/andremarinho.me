@@ -11,9 +11,9 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 Cursor pagination based on a timestamp alone can skip or repeat records when several rows share that timestamp. Adding a unique ID to the cursor fixes it.
 
-I ran into this while replacing offset pagination in the read-notification history of [LawFlow](/projects/lawflow), a multi-tenant CRM. Users load older notifications instead of jumping to a page number, and each deeper offset made PostgreSQL read and discard more rows.
+I ran into this while replacing offset pagination in the read-notification history of [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms. Users load older notifications instead of jumping to a page number, and each deeper offset made PostgreSQL read and discard more rows.
 
-I replaced the offset with a cursor containing `sent_at` and `id`. In a comparison using approximately 50,000 seeded notifications, the cursor query kept the cost of the fiftieth page close to that of the first.
+I replaced the offset with a cursor containing `sent_at` and `id`. In a comparison using approximately 50,000 seeded notifications, the cursor query kept the cost of the fiftieth page close to that of the first. I did not keep the execution times or query plans, so I can't put a number on the difference.
 
 I made the change ahead of growth. At the product's current volume, users would not notice the difference.
 

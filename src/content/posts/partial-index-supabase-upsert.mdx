@@ -14,7 +14,7 @@ A Supabase upsert can fail even when PostgreSQL has a unique index on every colu
 
 If the index is partial, matching its columns may not be enough. PostgreSQL also needs a conflict target that fits the index's predicate, and the Supabase JavaScript upsert API accepts only columns.
 
-I ran into this in [LawFlow](/projects/lawflow), a multi-tenant CRM, when I replaced individual notification inserts with one batched upsert.
+I ran into this in [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms, when I replaced individual notification inserts with one batched upsert.
 
 The fix turned approximately 30–60 insert statements into one and cut elapsed time by roughly 20–40% in an isolated test. The work was in finding out why the index did not match, without weakening the uniqueness rule.
 

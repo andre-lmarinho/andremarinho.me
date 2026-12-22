@@ -14,7 +14,7 @@ import ArticleSource from "@/components/content/ArticleSource.astro";
 
 Batching several tRPC procedures into one HTTP request saves network requests. It does not stop each procedure from running the same database query.
 
-In LawFlow, a multi-tenant CRM, each protected procedure looked up the user's workspace on its own, so one batched request could run the same membership query four to six times.
+In LawFlow, a multi-tenant sales platform for law firms, each protected procedure looked up the user's workspace on its own, so one batched request could run the same membership query four to six times.
 
 I reduced that to one lookup per successful batch by keeping the pending promise in the request context. In an isolated test, that meant approximately 80% fewer membership queries.
 

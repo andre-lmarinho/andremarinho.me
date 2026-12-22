@@ -14,7 +14,7 @@ I wrote it from scratch. A portfolio claiming I write software should be softwar
 ## Selected work
 
 **[LawFlow](https://andremarinho.me/projects/lawflow)**<br>
-A CRM for law firms, in production with paying subscribers.
+A sales workflow platform for law firms, in production with paying subscribers.
 
 **[Turistar](https://andremarinho.me/projects/turistar)**<br>
 An open-source trip planner with shared itineraries, maps and budgets.

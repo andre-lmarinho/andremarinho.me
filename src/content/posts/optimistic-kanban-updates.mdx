@@ -1,6 +1,6 @@
 ---
 title: "Optimistic Kanban Updates with TanStack Query: Rollback and Refetch"
-description: How optimistic updates reduced Kanban drag-and-drop feedback from 350–700 ms to under 16 ms in a React CRM, with cache rollback, server reconciliation, and concurrent mutation limitations.
+description: How optimistic updates reduced Kanban drag-and-drop feedback from 350–700 ms to under 16 ms in a React app, with cache rollback, server reconciliation, and concurrent mutation limitations.
 date: 2026-11-25
 tags: Frontend, Performance
 project: lawflow
@@ -12,7 +12,7 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 Moving a card between Kanban columns should feel immediate, even when saving the change requires a network request.
 
-In LawFlow, a multi-tenant CRM, the board originally waited for a stage mutation and a subsequent refetch before displaying a dropped card in its new column. In an isolated test, visual feedback took approximately 350–700 ms.
+In LawFlow, a multi-tenant sales platform for law firms, the board originally waited for a stage mutation and a subsequent refetch before displaying a dropped card in its new column. In an isolated test, visual feedback took approximately 350–700 ms.
 
 I replaced that sequence with an optimistic cache update using TanStack Query and tRPC. In the same type of test, the card repainted in less than 16 ms.
 

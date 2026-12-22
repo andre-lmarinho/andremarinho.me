@@ -13,11 +13,11 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 A Next.js application can authenticate users on the server and still make them wait for a chain of client-side requests before displaying the dashboard.
 
-In [LawFlow](/projects/lawflow), a multi-tenant CRM, the browser needed to hydrate its session, resolve the current workspace, check billing access, and load shared application data before the authenticated interface became available.
+In [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms, the browser needed to hydrate its session, resolve the current workspace, check billing access, and load shared application data before the authenticated interface became available.
 
 Most of these steps waited for the one before. Making one query faster helped that step and left the rest of the chain in place.
 
-I moved that initial loading to the server and started the React providers from the data it returned. The time from clicking Log in to seeing the CRM fell from approximately 7.4 seconds to 760 milliseconds.
+I moved that initial loading to the server and started the React providers from the data it returned. The time from clicking Log in to seeing the dashboard fell from approximately 7.4 seconds to 760 milliseconds.
 
 ## Why authenticated dashboards develop request waterfalls
 
@@ -173,7 +173,7 @@ The client providers initialize their state from those values. Their mount no lo
   right="Receive authorized initial data → initialize provider → enable dependent components"
 />
 
-Providers still respond to interactions and mutations after that, and each screen still fetches its own data. The snapshot only carries the shared state needed to enter the CRM, which keeps the first response small.
+Providers still respond to interactions and mutations after that, and each screen still fetches its own data. The snapshot only carries the shared state needed to enter the app, which keeps the first response small.
 
 ## Preserve authentication and authorization boundaries
 
@@ -187,11 +187,11 @@ The authorization flow also distinguishes between different outcomes:
 | -------------------------------- | --------------------------------------------------- |
 | No authenticated session         | Redirect to login                                   |
 | Missing or invalid workspace     | Handle the workspace error                          |
-| Billing access permitted         | Load the authorized CRM bootstrap                   |
+| Billing access permitted         | Load the authorized app bootstrap                   |
 | Billing access denied            | Return the information required by the billing gate |
 | Billing verification unavailable | Return an unavailable state with a retry path       |
 
-A denied or unavailable billing result does not fall through to the authorized CRM with empty application defaults.
+A denied or unavailable billing result does not fall through to the authorized app with empty application defaults.
 
 The snapshot is only valid for that render. Every later API operation runs its own authorization checks, as the [Next.js authentication guide](https://nextjs.org/docs/app/guides/authentication) recommends.
 
@@ -230,7 +230,7 @@ This depends on LawFlow's navigation sequence. To diagnose a slow login elsewher
 
 ## Measure the complete login-to-dashboard interaction
 
-I measured the time between clicking Log in and seeing the CRM, during work done in May and June 2026.
+I measured the time between clicking Log in and seeing the dashboard, during work done in May and June 2026.
 
 | Implementation stage                  |                Recorded time |
 | ------------------------------------- | ---------------------------: |
@@ -245,7 +245,7 @@ I measured the time between clicking Log in and seeing the CRM, during work done
   after="≈760 ms"
   beforeLabel="Client waterfall"
   afterLabel="Server bootstrap"
-  note="Login click to rendered CRM · ~90% reduction · approximate figures recorded during implementation · intermediate step measured 5.5–6.0 s · worst observed case above 15 s"
+  note="Login click to rendered dashboard · ~90% reduction · approximate figures recorded during implementation · intermediate step measured 5.5–6.0 s · worst observed case above 15 s"
 />
 
 That is a reduction of approximately 90%. During periods of high server latency, the original flow could take more than 15 seconds.
