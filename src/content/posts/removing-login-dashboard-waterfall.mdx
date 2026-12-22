@@ -245,12 +245,12 @@ I measured the time between clicking Log in and seeing the CRM, during work done
   after="≈760 ms"
   beforeLabel="Client waterfall"
   afterLabel="Server bootstrap"
-  note="Login click to rendered CRM · ~90% reduction · approximate figures recorded during implementation · tool, run count and raw traces not preserved · intermediate step measured 5.5–6.0 s · worst observed case above 15 s"
+  note="Login click to rendered CRM · ~90% reduction · approximate figures recorded during implementation · intermediate step measured 5.5–6.0 s · worst observed case above 15 s"
 />
 
 That is a reduction of approximately 90%. During periods of high server latency, the original flow could take more than 15 seconds.
 
-These are approximate figures recorded during implementation. I did not keep the final traces, the measurement tool, or the number of runs, so the comparison cannot be reproduced. It also covers several changes together and does not isolate the effect of Server Components.
+These are approximate figures recorded during implementation. They cover several changes together and do not isolate the effect of Server Components.
 
 ## Test the authorized bootstrap, not just the successful render
 

@@ -2,7 +2,7 @@
 import { getEntry } from "astro:content";
 import ProjectList from "@/components/content/ProjectList.astro";
 
-const FEATURED_TOOLS = ["devlinger", "skills", "create-mvp"];
+const FEATURED_TOOLS = ["devlinger", "seo-a11y-skills", "create-mvp"];
 
 const tools = (
   await Promise.all(FEATURED_TOOLS.map((id) => getEntry("projects", id)))
