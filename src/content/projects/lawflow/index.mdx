@@ -1,7 +1,7 @@
 ---
 title: LawFlow
-summary: A CRM for law firms to manage leads and proposals.
-seoDescription: A CRM for law firms, in production with paying subscribers, that I built as the sole developer from architecture to deployment, covering leads, follow-ups, proposals, client acceptance, and billing.
+summary: A sales workflow for law firms, from first contact to accepted proposal.
+seoDescription: A sales workflow platform for law firms, in production with paying subscribers, that I built as the sole developer from architecture to deployment, covering leads, follow-ups, proposals, client acceptance, and billing.
 date: 2026-06-15
 tags: Next.js, PostgreSQL, tRPC, SaaS, Multi-tenancy, Billing
 link: https://www.lawflowhub.com/
@@ -34,7 +34,7 @@ I was the sole developer of the version now in production, from the architecture
 - **Sales pipeline:** Drag-and-drop board that sets each client's status by stage
 - **Client records:** Legal area, lead source, urgency, owner, and interaction history
 - **Follow-ups:** Scheduled activities with in-app reminders
-- **Proposals:** Created in the CRM, exported to PDF, or shared by link
+- **Proposals:** Created in the app, exported to PDF, or shared by link
 - **Online acceptance:** Clients accept on a public page, without an account
 - **Fee simulator:** Fees based on costs, taxes, billable hours, and target margin
 - **Message templates:** Reusable messages for client contact
@@ -53,7 +53,7 @@ In the pipeline, I update the local cache first, so a card moves before the serv
   note="Time before visible feedback · isolated test with two sequential round trips to Supabase in São Paulo · the server still validates the change"
 />
 
-Going from the Log in click to a rendered CRM took ≈7,441ms, and more than 15,000ms when the server was slow, because the browser loaded the session, workspace, billing, and screen data one after another. I moved that work to the server, and the average fell to ≈760ms, an ≈90% reduction. The [login waterfall article](/posts/removing-login-dashboard-waterfall) explains the change and the limits of the measurement.
+Going from the Log in click to a rendered dashboard took ≈7,441ms, and more than 15,000ms when the server was slow, because the browser loaded the session, workspace, billing, and screen data one after another. I moved that work to the server, and the average fell to ≈760ms, an ≈90% reduction. The [login waterfall article](/posts/removing-login-dashboard-waterfall) explains the change and the limits of the measurement.
 
 <ArticleBenchmark
   label="Benchmark / LawFlow · login"
@@ -61,7 +61,7 @@ Going from the Log in click to a rendered CRM took ≈7,441ms, and more than 15,
   after="≈760 ms"
   beforeLabel="Client waterfall"
   afterLabel="Server bootstrap"
-  note="Login click to rendered CRM · approximate averages recorded during implementation"
+  note="Login click to rendered dashboard · approximate averages recorded during implementation"
 />
 
 The end-to-end suite covers the paths whose failure would affect the operation directly: authentication, pipeline, proposals, the public acceptance page, and subscription billing.

@@ -38,14 +38,16 @@ const content = vi.hoisted(() => {
     summary: "A brief card summary.",
     seoDescription: "A longer description of the project's goals and results.",
   };
+  const link = "https://example.com/";
   return {
     body,
+    link,
     posts: [
       entry("posts", "2026-07-17", post),
       { ...entry("posts", undefined, post), id: "undated" },
     ],
     projects: [
-      entry("projects", "2026-07-17", project),
+      entry("projects", "2026-07-17", { ...project, link }),
       { ...entry("projects", undefined, project), id: "undated" },
     ],
     components: [entry("components", "2026-07-17", component)],
@@ -100,6 +102,16 @@ it.each(["posts", "projects"] as const)(
     expect(undated).not.toContain("Published:");
   },
 );
+
+it("links a project to its public address when it has one", async () => {
+  const projectLink = `Project link: <${content.link}>`;
+  const text = await (await getMarkdown("projects", "published")).text();
+  expect(text).toContain(projectLink);
+  expect(await (await fullContext()).text()).toContain(projectLink);
+
+  const unlinked = await (await getMarkdown("projects", "undated")).text();
+  expect(unlinked).not.toContain("Project link:");
+});
 
 it("publishes components without a publication date", async () => {
   const text = await (await getMarkdown("components", "published")).text();

@@ -13,7 +13,7 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 A dashboard that shows totals does not need every record behind them. Fetching them all means PostgreSQL has to send them, and the application has to parse them, just to get a few numbers.
 
-That was the case in [LawFlow](/projects/lawflow), a multi-tenant CRM built with PostgreSQL, Supabase, and TypeScript. I moved revenue aggregation from Node.js into PostgreSQL and took the acceptance timestamp out of JSONB into its own column.
+That was the case in [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms, built with PostgreSQL, Supabase, and TypeScript. I moved revenue aggregation from Node.js into PostgreSQL and took the acceptance timestamp out of JSONB into its own column.
 
 In an isolated comparison with approximately 1,000 seeded accepted proposals, the results were:
 

@@ -21,6 +21,9 @@ export async function renderContentMarkdown(
     `> ${contentDescription(entry)}`,
     `By [André Marinho](${siteUrl}/about)${published ? `\n\nPublished: ${published}` : ""}`,
     ...(aggregate ? [`Source: ${absoluteUrl(contentPath(entry))}`] : []),
+    ...(entry.collection === "projects" && entry.data.link
+      ? [`Project link: <${entry.data.link}>`]
+      : []),
     await exportMdx(entry),
   ].join("\n\n");
 }

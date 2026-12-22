@@ -12,7 +12,7 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 When two operations run in parallel, the first failure is not the end of the work. A database write can fail while an external API request is still running. If cleanup starts before that request finishes, it can miss a resource created afterward.
 
-I ran into this while speeding up paid signup in LawFlow, a multi-tenant CRM. Creating the payment customer while the local account was being set up cut the median from 5.4 to 4.4 seconds in payment-provider sandbox runs. It also created in-between states that the rollback had to handle.
+I ran into this while speeding up paid signup in LawFlow, a multi-tenant sales platform for law firms. Creating the payment customer while the local account was being set up cut the median from 5.4 to 4.4 seconds in payment-provider sandbox runs. It also created in-between states that the rollback had to handle.
 
 ## Identify independent operations before introducing concurrency
 
