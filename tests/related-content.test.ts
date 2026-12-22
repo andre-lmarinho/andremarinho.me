@@ -45,7 +45,7 @@ const content = vi.hoisted(() => {
     projects: [
       entry("projects", "turistar", { date: published }),
       entry("projects", "other", { date: published }),
-      entry("projects", "skills", { date: published }),
+      entry("projects", "seo-a11y-skills", { date: published }),
     ],
   };
 });
@@ -117,7 +117,7 @@ describe("related content", () => {
   it("omits related notes when a project has none", async () => {
     const container = await createContainer();
     const html = await container.renderToString(projectPage, {
-      props: { entry: await getEntry("projects", "skills") },
+      props: { entry: await getEntry("projects", "seo-a11y-skills") },
     });
     const page = new JSDOM(html).window.document;
     expect(page.querySelector("#related-notes")).toBeNull();
