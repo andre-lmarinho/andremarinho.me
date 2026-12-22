@@ -144,8 +144,8 @@ The [review record](https://github.com/andre-lmarinho/andremarinho.me/pull/36) h
 
 ## How releases are published
 
-The [release workflow](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/.github/workflows/release.yml) runs validation, synchronizes the manifest versions, builds the ZIP, and publishes a GitHub release. It rejects an existing tag and checks `main` again before pushing the release commit and tag together.
+The [release workflow](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/.github/workflows/release.yml) runs when a new `plugin.json` version reaches `main`. It runs validation, builds the ZIP, tags the merged commit, and publishes a GitHub release. It rejects a version older than the latest tag.
 
-Creating the GitHub release is a separate step and can fail after that push. The release guide explains how to rebuild from the existing tag without bumping the version again.
+Creating the GitHub release happens after the tag is pushed and can fail. The release guide explains how to rerun the failed jobs without bumping the version again.
 
 The latest [release ZIP](https://github.com/andre-lmarinho/seo-a11y-skills/releases/latest) is available on GitHub. Directory submissions are done separately.
