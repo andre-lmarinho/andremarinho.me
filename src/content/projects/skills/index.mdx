@@ -5,7 +5,7 @@ summary: Agent skills for checking SEO, content, and usability.
 seoDescription: Open-source agent skills that check how search engines can access a site, whether its content supports its claims, and how people use its interface.
 date: 2026-10-16
 tags: AI Agents, Developer Tooling, Accessibility, SEO, Automation
-link: https://github.com/andre-lmarinho/skills
+link: https://github.com/andre-lmarinho/seo-a11y-skills
 ---
 
 ## Context
@@ -24,7 +24,7 @@ I created and maintain the collection: the workflows, their references, the vali
 - **Independent installs:** Add one skill through the Skills CLI, or all of them through the plugin
 - **References included:** Extra detail for the parts of a review that need it
 
-Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
+Install from the current branch for the three skills described here. The [v0.1.0 release ZIP](https://github.com/andre-lmarinho/seo-a11y-skills/releases/tag/v0.1.0) contains the earlier four-skill collection.
 
 ## Decisions
 
@@ -32,17 +32,17 @@ Install from the current branch for the three skills described here. The [v0.1.0
 
 The main `SKILL.md` contains the decisions that apply throughout a review. Conditional details live beside it. For example, technical SEO has separate references for media and agent discovery; accessibility has checks grouped by the affected interface.
 
-Each skill can then work alone, without copying every checklist into its main workflow. The [repository conventions](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/AGENTS.md) define that boundary.
+Each skill can then work alone, without copying every checklist into its main workflow. The [repository conventions](https://github.com/andre-lmarinho/seo-a11y-skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/AGENTS.md) define that boundary.
 
 ### Preserve the authority and scope of each source
 
 The source files distinguish standards, informative guidance, provider behavior and local review judgments. A technique demonstrated by one website does not become a requirement for every website.
 
-The [technical SEO reference](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/skills/technical-seo/AGENT-DISCOVERY.md) treats `llms-full.txt` as a choice for a bounded reading task. The [accessibility checks](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/skills/web-accessibility/CHECKS.md) require checking a criterion's applicability and exceptions before reporting a failure.
+The [technical SEO reference](https://github.com/andre-lmarinho/seo-a11y-skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/skills/technical-seo/AGENT-DISCOVERY.md) treats `llms-full.txt` as a choice for a bounded reading task. The [accessibility checks](https://github.com/andre-lmarinho/seo-a11y-skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/skills/web-accessibility/CHECKS.md) require checking a criterion's applicability and exceptions before reporting a failure.
 
 ### Test distribution separately from review quality
 
-The validation workflow checks skill metadata and plugin manifests. Three [Python tests](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/scripts/test_package.py) check archive contents, synchronized versions, and rejection of mismatched manifests or symlinks. They can catch a broken package, but not a bad recommendation from an agent.
+The validation workflow checks skill metadata and plugin manifests. Three [Python tests](https://github.com/andre-lmarinho/seo-a11y-skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/scripts/test_package.py) check archive contents, synchronized versions, and rejection of mismatched manifests or symlinks. They can catch a broken package, but not a bad recommendation from an agent.
 
 When a skill's decisions change, the contribution instructions require an independent agent to try a realistic task in a temporary workspace. The repository has no repeatable test suite for agent behavior.
 
@@ -50,6 +50,6 @@ When a skill's decisions change, the contribution instructions require an indepe
 
 The release workflow validates the repository, synchronizes the portable and Claude-compatible manifest versions, builds the ZIP, and pushes the release commit and tag atomically. It checks whether `main` changed during preparation and stops if the release would use an outdated base.
 
-The [workflow](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/.github/workflows/release.yml) publishes GitHub releases. Official directories have their own accounts and review processes, which the [release documentation](https://github.com/andre-lmarinho/skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/docs/releasing.md) keeps separate.
+The [workflow](https://github.com/andre-lmarinho/seo-a11y-skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/.github/workflows/release.yml) publishes GitHub releases. Official directories have their own accounts and review processes, which the [release documentation](https://github.com/andre-lmarinho/seo-a11y-skills/blob/f8239030fb7e24444e42b53a08ce0aaeb06c2bd2/docs/releasing.md) keeps separate.
 
 I wrote more about this in [the technical note on skill design and validation](/posts/engineering-skills-evidence-and-checks).

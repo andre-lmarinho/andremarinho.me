@@ -60,7 +60,7 @@ Web accessibility is separate for the same reason. A control can have the right 
 
 Each skill can be installed on its own, with its instructions and references in its own directory.
 
-The [current repository](https://github.com/andre-lmarinho/skills) contains these three skills. The code linked below is from October 2026, when the collection also had a documentation skill that I later removed.
+The [current repository](https://github.com/andre-lmarinho/seo-a11y-skills) contains these three skills. The code linked below is from October 2026, when the collection also had a documentation skill that I later removed.
 
 ## Put decisions in the entry point
 
@@ -79,7 +79,7 @@ technical-seo/
 
 This follows the [Agent Skills format](https://agentskills.io/specification), where a main file can point to resources loaded when needed. Splitting the files is not enough: the main one has to say which task needs which reference.
 
-For example, a social image review has to fetch and decode the image, check its crop, and verify the metadata. The [media reference](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/skills/technical-seo/MEDIA.md) carries those checks without adding them to every SEO task.
+For example, a social image review has to fetch and decode the image, check its crop, and verify the metadata. The [media reference](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/skills/technical-seo/MEDIA.md) carries those checks without adding them to every SEO task.
 
 ## Record what a source can establish
 
@@ -87,9 +87,9 @@ Each skill has a `SOURCES.md` file with primary references, their status and sco
 
 A W3C Recommendation, a tutorial, and a community checklist do not have the same authority. A checklist can point to something worth checking, but the standard and the observed behavior decide whether it is a failure. The accessibility skill asks the agent to check whether a WCAG criterion applies, and its exceptions, before citing it.
 
-Navigation is an example. Contextual links, search, or a site map can all be a second way to reach a page, so the agent must check which paths exist instead of demanding a specific one. The [accessibility source record](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/skills/web-accessibility/SOURCES.md) also separates requirements from tutorials and drafts.
+Navigation is an example. Contextual links, search, or a site map can all be a second way to reach a page, so the agent must check which paths exist instead of demanding a specific one. The [accessibility source record](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/skills/web-accessibility/SOURCES.md) also separates requirements from tutorials and drafts.
 
-Search guidance has the same problem. A file with the full context can help a tool read related material in one fetch, but it does not guarantee indexing or citations. The [agent discovery reference](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/skills/technical-seo/AGENT-DISCOVERY.md) asks the agent to decide whether it is useful for that site.
+Search guidance has the same problem. A file with the full context can help a tool read related material in one fetch, but it does not guarantee indexing or citations. The [agent discovery reference](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/skills/technical-seo/AGENT-DISCOVERY.md) asks the agent to decide whether it is useful for that site.
 
 The source records stay inside each skill, so one installed alone still carries the references behind its advice.
 
@@ -97,13 +97,13 @@ The source records stay inside each skill, so one installed alone still carries 
 
 ### Skill and manifest validation
 
-[`scripts/check.py`](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/scripts/check.py) validates the portable plugin manifest against its schema, compares shared fields with the Claude-compatible manifest, invokes the Agent Skills reference validator for each skill, and runs Claude's strict plugin validators.
+[`scripts/check.py`](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/scripts/check.py) validates the portable plugin manifest against its schema, compares shared fields with the Claude-compatible manifest, invokes the Agent Skills reference validator for each skill, and runs Claude's strict plugin validators.
 
 These checks catch malformed metadata, incompatible manifests, and invalid names. They cannot tell whether the advice is right or whether an agent will make a good decision.
 
 ### Packaging tests
 
-[`scripts/test_package.py`](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/scripts/test_package.py) creates disposable copies and checks three paths:
+[`scripts/test_package.py`](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/scripts/test_package.py) creates disposable copies and checks three paths:
 
 - The archive contains both manifests, the license and the skill files, with bytes matching the source. An unrelated `.env` file stays outside the ZIP.
 - A version change updates both manifests. Invalid versions and downgrades leave their contents unchanged.
@@ -113,7 +113,7 @@ The packager includes only the two manifests, `LICENSE`, and the `skills/` tree.
 
 ### Behavioral review
 
-When a skill's decisions or dispatch description change, the [contribution instructions](https://github.com/andre-lmarinho/skills/blob/main/AGENTS.md) require an independent agent to try it on a realistic task. This is not automated: in October there was no committed test suite for agent behavior.
+When a skill's decisions or dispatch description change, the [contribution instructions](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/AGENTS.md) require an independent agent to try it on a realistic task. This is not automated: in October there was no committed test suite for agent behavior.
 
 Using the accessibility skill on this portfolio showed why runtime checks matter. My animated headings wrap each word in an `inline-block` span with its own view-transition name. In Orca 46.1 with Chromium 149, line reading announced the title word by word, and a long title repeated part of its second line. Inspecting the DOM had not shown that.
 
@@ -144,8 +144,8 @@ The [review record](https://github.com/andre-lmarinho/andremarinho.me/pull/36) h
 
 ## How releases are published
 
-The [release workflow](https://github.com/andre-lmarinho/skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/.github/workflows/release.yml) runs validation, synchronizes the manifest versions, builds the ZIP, and publishes a GitHub release. It rejects an existing tag and checks `main` again before pushing the release commit and tag together.
+The [release workflow](https://github.com/andre-lmarinho/seo-a11y-skills/blob/289a6e5a73cede26a6002cdac7d4dd3c7d1c2f84/.github/workflows/release.yml) runs validation, synchronizes the manifest versions, builds the ZIP, and publishes a GitHub release. It rejects an existing tag and checks `main` again before pushing the release commit and tag together.
 
 Creating the GitHub release is a separate step and can fail after that push. The release guide explains how to rebuild from the existing tag without bumping the version again.
 
-The latest [release ZIP](https://github.com/andre-lmarinho/skills/releases/latest) is available on GitHub. Directory submissions are done separately.
+The latest [release ZIP](https://github.com/andre-lmarinho/seo-a11y-skills/releases/latest) is available on GitHub. Directory submissions are done separately.
