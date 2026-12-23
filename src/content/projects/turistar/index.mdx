@@ -10,6 +10,8 @@ link: https://turistar.me/
 import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import board from "./board.webp";
+import budget from "./budget.webp";
 import demo from "./demo.webp";
 
 <ResponsiveImage
@@ -39,6 +41,14 @@ I created and maintain Turistar, from product design and the data model to the d
 - **Share links:** Share a plan by link and revoke the link later
 - **World map:** Visited countries on one interactive map
 
+<ResponsiveImage
+  src={budget}
+  alt="Budget for the Rome trip, with the trip total, a list of expenses, and spending by category"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+/>
+
+_The budget lists each expense and totals spending by category._
+
 ## Evidence
 
 The [live product](https://turistar.me/) is the version I use, and the complete [source code is public](https://github.com/andre-lmarinho/turistar) under the AGPL-3.0 license. The repository includes the implementation, tests, CI, and architectural history.
@@ -59,6 +69,14 @@ I also measured the collaboration payload with the production diff code. For a m
 ## Decisions
 
 ### Keep the gesture local
+
+<ResponsiveImage
+  src={board}
+  alt="Board for the Rome trip, with one column of activities for each of the four days"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+/>
+
+_The board shows all four days of the Rome demo side by side._
 
 The January implementation updated a [local draft in the board component](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/components/ActivityBoard.tsx) so the card followed the pointer without waiting on a network write. The [drag handlers saved the move once on drop](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/hooks/useDragHandlers.ts).
 
@@ -126,7 +144,7 @@ One PostgreSQL query supplies the trip cards and the map, and counts activities 
 
 ### Let visitors use the real product
 
-The [demo button on the login page](https://turistar.me/login) opens a real shared account with prepared trips. When someone enters the dashboard and at least an hour has passed since the last reset, the database restores the original trips, without a scheduler. Visitors can see each other's changes, and tabs that are already open need a refresh after a reset. [The demo note](/posts/shared-demo-without-reset-scheduler) covers how the reset works and who can trigger it.
+The [demo button on the home page](https://turistar.me/) opens a real shared account with prepared trips. When someone enters the dashboard and at least an hour has passed since the last reset, the database restores the original trips, without a scheduler. Visitors can see each other's changes, and tabs that are already open need a refresh after a reset. [The demo note](/posts/shared-demo-without-reset-scheduler) covers how the reset works and who can trigger it.
 
 ### Enforce access below the interface
 
