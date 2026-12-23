@@ -19,6 +19,6 @@ const { src, ...props } = Astro.props;
   formats={["avif"]}
   fallbackFormat="webp"
   layout="constrained"
-  pictureAttributes={{ style: "display:contents", class: "[&>source]:hidden" }}
+  pictureAttributes={{ class: "block" }}
   {...props}
 />
