@@ -1,7 +1,11 @@
 ---
 title: Anvil
 summary: A browser IDE for reviewing and running AI-written code.
-seoDescription: A browser IDE where developers can inspect and run an AI agent's code changes, then undo a step if needed.
+seoDescription: A browser IDE that cut the time spent on repetitive development tasks by 15%. Developers ask an AI agent for a change, inspect it, run it, and undo a step if needed.
+result:
+  value: "15%"
+  text: less time on repetitive development tasks
+architecture: https://planner.andremarinho.me/#gh=andre-lmarinho/andremarinho.me&path=src/content/projects/anvil/architecture.json
 date: 2026-05-22
 tags: TypeScript, AI Agents, WebSockets, Sandboxing, IDE
 ---
@@ -17,40 +21,57 @@ import demo from "./demo.webp";
   priority
 />
 
-_The recreated workspace keeps the agent conversation in view while the developer checks the running app._
+_The conversation stays in view while the developer checks the running app (recreated screen)._
 
-## Context
+In Anvil, a developer asks an AI agent for a change, sees which files it touched, runs the app, and goes back a step if something is wrong. It all happens in the browser.
 
-An agent can write code faster than a developer can check it. The client wanted a browser workspace where the developer stays in control: ask the agent for a change, see which files it touched, run the result, and step back if it went wrong.
+## My part
 
-That only works if every panel tells the same story. If the editor, terminal, and preview drift apart, a panel can show code that is no longer running, and the developer stops trusting the tool.
+There were three of us, and we worked closely with design and product. I built the interface: the conversation, file tree, editor, terminal, and live preview. I also worked on the Go service that runs each project in its own isolated environment, chose the architecture and stack, and reviewed pull requests.
 
-I built the workspace interface: the agent conversation, file tree, editor, terminal, and preview. I also chose the architecture and stack, reviewed pull requests, and contributed to the sandbox infrastructure.
+## Keeping every panel in step
 
-## Key features
+Terminal output, file changes, and agent updates reached the workspace over WebSockets as they happened, which kept the editor, terminal, and preview on the same version of the code. Edits were in the sandbox within 2 seconds at p95, and typed commands echoed back in under 300 ms.
 
-- **Agent conversation:** Plans changes and applies them to the project's files
-- **File tree and editor:** Navigable files with syntax highlighting
-- **Browser terminal:** A real shell running inside the project
-- **Live activity:** Agent, file, and process events streamed as they happen
-- **Code and Preview:** Switch between the source and the running app, with hot reload
-- **Checkpoints:** A Git checkpoint for every agent step
-- **Run and deploy:** Controls for both from the workspace
+## Going back a step
 
-## Decisions
-
-### Keep the development loop in one frame
-
-Conversation, files, code, process output, and preview share one workspace, so the developer can follow a change from request to running app without switching pages.
-
-### Treat live output as product state
-
-Terminal output, file events, and agent updates reached the workspace over WebSockets as they happened, while project data, sessions, tool calls, and checkpoints were persisted.
-
-Each project ran in an isolated, temporary environment. A Go sandbox manager orchestrated execution on Firecracker.
+Every step the agent took left a Git checkpoint. The developer could open any of them, see what had changed, and return to it from the interface.
 
 <ArticleFigure
   label="FIG. 01"
+  meta="ANVIL / CHECKPOINTS"
+  caption="Each agent step leaves a Git checkpoint. The developer can inspect any checkpoint or return to it from the interface."
+>
+
+<svg width="360" viewBox="0 0 360 150" role="img" aria-labelledby="fig-anvil-checkpoints">
+  <title id="fig-anvil-checkpoints">Three agent steps, each followed by a Git checkpoint. The developer can inspect any checkpoint or return the project to it.</title>
+  <g class="font-body" text-anchor="middle">
+    <path d="M40 60 H320" fill="none" class="stroke-muted-foreground"/>
+    <g class="fill-background stroke-muted-foreground">
+      <rect x="18" y="40" width="88" height="40" rx="4"/>
+      <rect x="136" y="40" width="88" height="40" rx="4"/>
+      <rect x="254" y="40" width="88" height="40" rx="4" class="stroke-primary"/>
+    </g>
+    <g font-size="9.5" class="fill-foreground">
+      <text x="62" y="56">Agent step 1</text>
+      <text x="62" y="70" font-size="8.5" class="fill-muted-foreground">checkpoint</text>
+      <text x="180" y="56">Agent step 2</text>
+      <text x="180" y="70" font-size="8.5" class="fill-muted-foreground">checkpoint</text>
+      <text x="298" y="56" class="fill-primary">Agent step 3</text>
+      <text x="298" y="70" font-size="8.5" class="fill-muted-foreground">checkpoint</text>
+    </g>
+    <text x="180" y="112" font-size="9" class="fill-muted-foreground">Inspect any checkpoint or return to it.</text>
+  </g>
+</svg>
+
+</ArticleFigure>
+
+## Running the agent's code
+
+Each project got its own temporary Firecracker sandbox. A Go service started them, up to ten at once within 30 seconds at p95. Each sandbox had quotas, timeouts, and limits on network access, and a project's secrets only ever reached its own sandbox. Destructive commands asked for confirmation first.
+
+<ArticleFigure
+  label="FIG. 02"
   meta="ANVIL / EXECUTION"
   caption="Each project runs in its own temporary sandbox. Persistence keeps the session state. WebSockets return output and events to the workspace."
 >
@@ -88,40 +109,3 @@ Each project ran in an isolated, temporary environment. A Go sandbox manager orc
 </svg>
 
 </ArticleFigure>
-
-### Make reversibility visible
-
-Each agent step became a Git checkpoint the developer could inspect or return to from the interface.
-
-<ArticleFigure
-  label="FIG. 02"
-  meta="ANVIL / CHECKPOINTS"
-  caption="Each agent step leaves a Git checkpoint. The developer can inspect any checkpoint or return to it from the interface."
->
-
-<svg width="360" viewBox="0 0 360 150" role="img" aria-labelledby="fig-anvil-checkpoints">
-  <title id="fig-anvil-checkpoints">Three agent steps, each followed by a Git checkpoint. The developer can inspect any checkpoint or return the project to it.</title>
-  <g class="font-body" text-anchor="middle">
-    <path d="M40 60 H320" fill="none" class="stroke-muted-foreground"/>
-    <g class="fill-background stroke-muted-foreground">
-      <rect x="18" y="40" width="88" height="40" rx="4"/>
-      <rect x="136" y="40" width="88" height="40" rx="4"/>
-      <rect x="254" y="40" width="88" height="40" rx="4" class="stroke-primary"/>
-    </g>
-    <g font-size="9.5" class="fill-foreground">
-      <text x="62" y="56">Agent step 1</text>
-      <text x="62" y="70" font-size="8.5" class="fill-muted-foreground">checkpoint</text>
-      <text x="180" y="56">Agent step 2</text>
-      <text x="180" y="70" font-size="8.5" class="fill-muted-foreground">checkpoint</text>
-      <text x="298" y="56" class="fill-primary">Agent step 3</text>
-      <text x="298" y="70" font-size="8.5" class="fill-muted-foreground">checkpoint</text>
-    </g>
-    <text x="180" y="112" font-size="9" class="fill-muted-foreground">Inspect any checkpoint or return to it.</text>
-  </g>
-</svg>
-
-</ArticleFigure>
-
-### Keep the blast radius small
-
-The product asked for confirmation before destructive commands. Each sandbox ran with quotas, timeouts, and an egress policy, and project secrets were encrypted and injected only into that project's sandbox.

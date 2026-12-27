@@ -2,12 +2,12 @@
 title: Turistar
 summary: A shared trip planner with maps and budgets.
 seoDescription: An open-source trip planner I built and maintain, with shared itineraries, maps, budgets, and real-time collaboration.
+architecture: https://planner.andremarinho.me/#gh=andre-lmarinho/turistar
 date: 2025-10-20
 tags: React, Next.js, PostgreSQL, Real-time, Event Sourcing, Collaboration
 link: https://turistar.me/
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import board from "./board.webp";
@@ -21,25 +21,11 @@ import demo from "./demo.webp";
   priority
 />
 
-_The Rome demo shows a day of the itinerary and its stops on the same screen._
+_A day in Rome, with every stop on the map._
 
-## Context
+I used to plan trips in note apps. They were fine for saving places, but they didn't show me how far apart the stops were or what the trip would cost.
 
-I kept planning trips in note apps. They were good at collecting places and bad at showing how those places became a trip: what belonged on each day, how far apart the stops were, what the plan would cost, and what had changed since the last edit.
-
-Turistar puts the itinerary, map, and budget in one place. It started as a tool for my own trips and became a production, open-source product where a group can build the same plan together.
-
-I created and maintain Turistar, from product design and the data model to the deployed application, its tests, and CI.
-
-## Key features
-
-- **Day-by-day board:** Drag-and-drop itinerary that also works from the keyboard
-- **Place search:** Cities, addresses, and attractions, with photos
-- **Trip map:** Every planned stop on an interactive map
-- **Budget:** Planned and actual expenses by category
-- **Shared planning:** Collaborators with owner, admin, and member roles
-- **Share links:** Share a plan by link and revoke the link later
-- **World map:** Visited countries on one interactive map
+Turistar keeps the itinerary, map, and budget in one place. Add a dinner with an address and a price, and it shows up on the map and in the total. When someone in the group changes the plan, everyone else sees it without reloading.
 
 <ResponsiveImage
   src={budget}
@@ -47,28 +33,13 @@ I created and maintain Turistar, from product design and the data model to the d
   sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
 />
 
-_The budget lists each expense and totals spending by category._
+_The budget adds up each expense and shows spending by category._
 
-## Evidence
+## My part
 
-The [live product](https://turistar.me/) is the version I use, and the complete [source code is public](https://github.com/andre-lmarinho/turistar) under the AGPL-3.0 license. The repository includes the implementation, tests, CI, and architectural history.
+I designed it, built it, and still maintain it. It's open source, and I use it for my own trips. You can [open a sample trip](https://turistar.me/demo) without creating an account, or [read the code](https://github.com/andre-lmarinho/turistar).
 
-The test suite includes Vitest unit and integration checks and Playwright journeys covering authentication, the dashboard, inspirations, the world map, and the planner surfaces: activities, drag-and-drop, map, budget, members, search, and sharing.
-
-I also measured the collaboration payload with the production diff code. For a modeled seven-day itinerary with four enriched activities per day, one edit serialized to 740 bytes as an event instead of resending a 15,940-byte snapshot.
-
-<ArticleBenchmark
-  label="Measurement / Turistar · collaboration"
-  before="15,940 B"
-  after="740 B"
-  beforeLabel="Snapshot"
-  afterLabel="Event"
-  note="Modeled seven-day itinerary · four enriched activities per day · one edit · production diff code · code-level payload, not user telemetry"
-/>
-
-## Decisions
-
-### Keep the gesture local
+## Moving a card while someone else edits
 
 <ResponsiveImage
   src={board}
@@ -76,19 +47,13 @@ I also measured the collaboration payload with the production diff code. For a m
   sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
 />
 
-_The board shows all four days of the Rome demo side by side._
+_All four days of the trip, side by side._
 
-The January implementation updated a [local draft in the board component](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/components/ActivityBoard.tsx) so the card followed the pointer without waiting on a network write. The [drag handlers saved the move once on drop](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/activityBoard/hooks/useDragHandlers.ts).
+A card follows the pointer right away and is saved once, when you drop it. In a simulated drag across two days, seven writes became one. Only the activity and its new place are sent, so the move doesn't overwrite what someone else changed in the meantime. [Keeping drag-and-drop stable during realtime updates](/posts/drag-and-drop-with-realtime)
 
-In a simulation using that revision's code, moving a card across a full column and into the next on a four-day board with four activities per day reduced seven potential writes to one. Changes from other people did not move the card during the drag, but they could be misread when the whole draft was saved, a known edge case of that revision.
+## Sending the change, not the whole trip
 
-The [later implementation commits an activity ID and destination](https://github.com/andre-lmarinho/turistar/blob/151498387e729ca5759137a7de6a37686452a817/src/modules/planner/hooks/useDragHandlers.ts), and calculates the preview over the current shared state instead of submitting an entire draft. I explain the conflict and the fix in [Keeping drag-and-drop stable during realtime updates](/posts/drag-and-drop-with-realtime).
-
-### Send each change as an event
-
-Each itinerary-board change becomes an immutable event such as `activity.moved` or `day.reordered`, appended with a monotonic version. The originating client applies the change optimistically; other clients receive the versioned event through Supabase Realtime.
-
-Snapshots limit how many events have to be replayed, and a gap in the versions triggers a refetch. The [collaboration tests cover version gaps and snapshot recovery](https://github.com/andre-lmarinho/turistar/blob/acec418455c17b70977bbc64a58e165ab703964f/src/features/events/hooks/usePlanCollaboration.test.ts). Fractional positions make concurrent reordering deterministic. When two people edit the same field, the last write wins; there is no CRDT conflict resolution.
+Each edit travels as a small numbered event. For a seven-day trip, that's 740 bytes instead of the 15,940 it took to send the full plan. If a browser notices a gap in the numbers, it fetches the latest version and catches up.
 
 <ArticleFigure
   label="FIG. 01"
@@ -127,29 +92,12 @@ Snapshots limit how many events have to be replayed, and a gap in the versions t
 </svg>
 </ArticleFigure>
 
-I also fixed a bug that could advance a snapshot's version while keeping the old content. [The event-version investigation](/posts/event-version-and-stale-snapshot) follows the missing RPC argument, the fix on the server, and what it does not recover.
+I once had to track down an itinerary whose version kept moving forward while its content stayed old. [How I found the missing argument behind it](/posts/event-version-and-stale-snapshot)
 
-### Load the dashboard's summaries
+## Opening the dashboard sooner
 
-One PostgreSQL query supplies the trip cards and the map, and counts activities without sending each itinerary. In a controlled benchmark with 50 plans, 40 activities per plan, and 30 ms of added database API latency, median data-loading time fell from 129.10 ms to 39.03 ms. That covers HTTP to parsed JSON, not full-page rendering. [The dashboard note](/posts/dashboard-summaries-instead-of-snapshots) explains the query, the access rules, and why the 50-card limit must not cut destinations from the map.
+The dashboard used to load every itinerary in full. One PostgreSQL query now returns just what the cards and the map need. With 50 trips, loading the data went from 129 ms to 39 ms. [The query and the access rules behind it](/posts/dashboard-summaries-instead-of-snapshots)
 
-<ArticleBenchmark
-  label="Benchmark / Turistar · dashboard"
-  before="129.10 ms"
-  after="39.03 ms"
-  beforeLabel="Snapshot requests"
-  afterLabel="Summary RPC"
-  note="Median data loading · 50 plans × 40 activities · 30 ms added API latency · HTTP request to parsed JSON"
-/>
+## A demo that cleans up after itself
 
-### Let visitors use the real product
-
-The [demo button on the home page](https://turistar.me/) opens a real shared account with prepared trips. When someone enters the dashboard and at least an hour has passed since the last reset, the database restores the original trips, without a scheduler. Visitors can see each other's changes, and tabs that are already open need a refresh after a reset. [The demo note](/posts/shared-demo-without-reset-scheduler) covers how the reset works and who can trigger it.
-
-### Enforce access below the interface
-
-Plans have owner, admin, and member roles. Membership checks and Row-Level Security protect the data, privileged credentials stay on the server, and share links can be revoked without changing the plan itself.
-
-## Outcome
-
-Turistar replaced the notes I used to plan trips, and it is in use for real itineraries. Anyone can try the full product through the shared demo account, and each decision on this page links to the code that implements it.
+The demo is a real account that everyone shares. When someone opens it an hour or more after the last reset, the database puts the original trips back, with no scheduled job to maintain. [How the reset works](/posts/shared-demo-without-reset-scheduler)

@@ -1,35 +1,38 @@
 ---
 title: Meu Condomínio
-summary: An app for condo finances and resident access.
-seoDescription: "In beta with more than 20 users: a client app for managing condominium finances and giving residents access to condominium information."
+summary: An app that shows residents where their condominium's money goes.
+seoDescription: "A finance app for condominiums, in beta with more than 20 users. It tracks income, expenses, and fees, issues receipts anyone can verify, and shows residents where the money goes."
+result:
+  value: "20+"
+  text: people using the beta
+architecture: https://planner.andremarinho.me/#gh=andre-lmarinho/andremarinho.me&path=src/content/projects/meu-condominio/architecture.json
 date: 2026-11-07
 tags: Next.js, PostgreSQL, Multi-tenancy, Data Integrity, Finances
 ---
 
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import fees from "./fees.webp";
+import home from "./home.webp";
 
-## Context
+<ResponsiveImage
+  src={home}
+  alt="Meu Condomínio home screen with the cash balance, overdue fees, the month’s income and expenses, and the latest transactions"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+  priority
+/>
 
-A condominium's finances belong to everyone who pays the fees, so a manager has to be able to explain any number, including one someone else entered or corrected. I built Meu Condomínio for a client to track income, expenses, and monthly fees with that history intact.
+_The home screen opens with the cash balance and what is overdue (sample data)._
 
-The app is in beta with more than 20 users. We are testing what information residents can access, how easily they find it, and which features they need, and that decides what we build next.
+A condominium's money belongs to everyone who pays the fees, so anyone should be able to follow it. Meu Condomínio tracks income, expenses, and fees. Residents see where the money goes and whether their own fees are paid.
 
-I build and maintain the product, from the financial model and interface to authentication, tests, and deployment.
+## My part
 
-## Key features
+I build and maintain the app for a client, together with design and product. We're watching what residents look for and how easily they find it, and that decides what we build next.
 
-- **Income and expenses:** Tracked from the opening balance, with filters
-- **Monthly fees:** Tracked by unit
-- **Partial payments:** Recorded where allowed
-- **Correction history:** Every correction or cancellation keeps the earlier record
-- **Guided setup:** Onboarding for a new condominium
-- **Mobile install:** Can be installed from the phone's browser
+## Corrections that leave a trail
 
-## Decisions
-
-### Keep the previous financial fact
-
-A correction or cancellation creates a new movement revision instead of overwriting the previous value. The history retains the earlier record, reason, and time of the change. Financial facts and the cash balance are updated in the same transaction, so the balance can be reconstructed from the records.
+A manager has to be able to explain any number, including one someone else entered. Correcting or canceling an entry adds a new version with the reason and the time, and the earlier one stays in the history. The balance changes in the same transaction and can be rebuilt from the records at any time.
 
 <ArticleFigure
   label="FIG. 01"
@@ -68,12 +71,26 @@ A correction or cancellation creates a new movement revision instead of overwrit
 
 </ArticleFigure>
 
-### Enforce the condominium boundary in the database
+## Knowing who owes what
 
-Users only see condominiums where they are members. Row Level Security and composite foreign keys protect tenant boundaries; financial RPCs check membership and serialize writes for the condominium. Database tests run migrations against a clean database and use pgTAP to check permissions and financial invariants.
+Monthly fees and one-off charges add up in the same place for each home, with how much is overdue and for how long.
 
-### Make the next screen ready sooner
+<ResponsiveImage
+  src={fees}
+  alt="Fees screen listing four of twelve homes with overdue charges, the amount each one owes, and how long it has been overdue"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+/>
 
-I prefetched the main routes, ran their queries in parallel, and removed a repeated membership query from authenticated tRPC calls. I also waited for classifications before displaying the setup checklist, so it did not flash with incomplete data.
+_Overdue charges by home._
 
-In a desktop browser comparison with the previous production build, the settings form became usable in 617 ms instead of 1,845 ms on the first visit in a session, and in 33 ms instead of 544 ms on a return visit. The measurement ended when the fields and button were enabled, with the browser's HTTP cache left intact.
+Every payment produces a PDF receipt that goes to the residents by email, and a year with every monthly fee paid produces an annual one. Anyone can scan the QR code to confirm a receipt is genuine.
+
+## Signing in once a month
+
+Residents open the app about once a month, which is plenty of time to forget a password. They sign in with a six-digit code sent by email, and only people the manager has registered can get in.
+
+I also made it quicker to move around. Preloading routes and running queries in parallel took the settings form from 1.8 to 0.6 seconds on a first visit.
+
+## Each condominium on its own
+
+The database itself decides what each person can see, so one condominium never reads another's records. Every change runs against a clean database in CI, with tests for permissions and for the financial rules.

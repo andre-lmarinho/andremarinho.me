@@ -8,48 +8,27 @@ tags: AI Agents, Developer Tooling, Accessibility, SEO, Automation
 link: https://github.com/andre-lmarinho/seo-a11y-skills
 ---
 
-## Context
 
-I built this collection around a simple rule: each review should use evidence that fits the question. A technical SEO audit must distinguish a page that can be fetched from one that is indexed. A content review checks whether claims are useful and supported. An accessibility review tests the interaction, not just its markup.
+I built these three skills so an agent reviews a website from evidence: what the server returned, what the page says, and what happens when someone uses it.
 
-The repository now contains three independent skills: `technical-seo`, `search-content-review`, and `web-accessibility`. Each can be installed on its own through the Skills CLI, or used through the collection plugin.
+- **[`technical-seo`](https://github.com/andre-lmarinho/seo-a11y-skills/tree/main/skills/technical-seo)** follows a page from the source code to the HTTP response and the rendered result.
+- **[`search-content-review`](https://github.com/andre-lmarinho/seo-a11y-skills/tree/main/skills/search-content-review)** checks whether each passage is useful, supported, and clear on its own.
+- **[`web-accessibility`](https://github.com/andre-lmarinho/seo-a11y-skills/tree/main/skills/web-accessibility)** goes through complete interactions against WCAG 2.2.
 
-I created and maintain the collection: the workflows, their references, the validation scripts, and the releases.
+You can install one or all of them. I created and maintain the collection, including the references, the validation scripts, and the [releases](https://github.com/andre-lmarinho/seo-a11y-skills/releases/latest).
 
-## Key features
+## Tested on this site
 
-- **`technical-seo`:** Follows public pages from source to HTTP response and rendered output
-- **`search-content-review`:** Checks whether a passage is useful, supported, and accurate on its own
-- **`web-accessibility`:** Reviews complete interactions against the applicable WCAG criteria
-- **Independent installs:** Add one skill through the Skills CLI, or all of them through the plugin
-- **References included:** Extra detail for the parts of a review that need it
+Running the accessibility skill here showed that a screen reader was reading my animated titles in pieces. I gave each title one complete name and hid the animated parts from assistive technology, and the animation stayed. [The fix](https://github.com/andre-lmarinho/andremarinho.me/pull/36)
 
-The latest [release ZIP](https://github.com/andre-lmarinho/seo-a11y-skills/releases/latest) is available on GitHub.
+## Loading only what the task needs
 
-## Decisions
+Each skill keeps the decisions that always apply in one file and opens the details, such as image checks or form checks, only when the page calls for them.
 
-### Keep the workflow small and load detail by task
+## Telling a rule from an opinion
 
-The main `SKILL.md` contains the decisions that apply throughout a review. Conditional details live beside it. For example, technical SEO has separate references for media and agent discovery; accessibility has checks grouped by the affected interface.
+The references separate WCAG criteria and search engine documentation from general advice. The agent checks whether a rule applies before it reports a failure.
 
-Each skill can then work alone, without copying every checklist into its main workflow. The [repository conventions](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/AGENTS.md) define that boundary.
+## Releases without manual steps
 
-### Preserve the authority and scope of each source
-
-The source files distinguish standards, informative guidance, provider behavior and local review judgments. A technique demonstrated by one website does not become a requirement for every website.
-
-The [technical SEO reference](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/skills/technical-seo/AGENT-DISCOVERY.md) treats `llms-full.txt` as a choice for a bounded reading task. The [accessibility checks](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/skills/web-accessibility/CHECKS.md) require checking a criterion's applicability and exceptions before reporting a failure.
-
-### Test distribution separately from review quality
-
-The validation workflow checks skill metadata and plugin manifests. Three [Python tests](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/scripts/test_package.py) check archive contents, synchronized versions, and rejection of mismatched manifests or symlinks. They can catch a broken package, but not a bad recommendation from an agent.
-
-When a skill's decisions change, the contribution instructions require an independent agent to try a realistic task in a temporary workspace. The repository has no repeatable test suite for agent behavior.
-
-### Automate releases from one source tree
-
-Each push to `main` compares the version in `plugin.json` with the published tags. For a new version, the workflow validates the repository, builds the ZIP, tags the merged commit, and publishes the release. It never commits to `main`.
-
-The [workflow](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/.github/workflows/release.yml) publishes GitHub releases. Official directories have their own accounts and review processes, which the [release documentation](https://github.com/andre-lmarinho/seo-a11y-skills/blob/main/docs/releasing.md) keeps separate.
-
-I wrote more about this in [the technical note on skill design and validation](/posts/engineering-skills-evidence-and-checks).
+A new version number on `main` is enough. The workflow validates the skills, checks the package contents, tags the commit, and publishes the release. [Designing agent skills around evidence and checks](/posts/engineering-skills-evidence-and-checks)

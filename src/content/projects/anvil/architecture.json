@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.4.0",
+  "project": {
+    "id": "anvil",
+    "name": "Anvil",
+    "description": "Browser IDE where developers review, run, and undo changes made by an AI agent.",
+    "mode": "existing"
+  },
+  "strategies": {},
+  "pieces": [
+    {
+      "id": "workspace",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "Browser workspace"
+      },
+      "status": "existing",
+      "notes": "Conversation, file tree, editor, terminal, and live preview.",
+      "app": {
+        "role": "web",
+        "eco": "ts"
+      }
+    },
+    {
+      "id": "agent",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "AI agent"
+      },
+      "status": "existing",
+      "notes": "Plans a change and applies it to the project files.",
+      "app": {
+        "role": "api",
+        "eco": "ts"
+      }
+    },
+    {
+      "id": "manager",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "Sandbox manager (Go)"
+      },
+      "status": "existing",
+      "notes": "Starts a sandbox for each project, up to ten at once within 30 seconds at p95.",
+      "app": {
+        "role": "api",
+        "eco": "go"
+      }
+    },
+    {
+      "id": "sandbox",
+      "kind": "hosting",
+      "tech": "custom",
+      "custom": {
+        "name": "Firecracker sandbox"
+      },
+      "status": "existing",
+      "notes": "Temporary and isolated, with quotas, timeouts, and limits on network access."
+    },
+    {
+      "id": "git",
+      "kind": "storage",
+      "tech": "custom",
+      "custom": {
+        "name": "Git checkpoints"
+      },
+      "status": "existing",
+      "notes": "One for each step the agent takes.",
+      "provides": ["storage.files"]
+    },
+    {
+      "id": "state",
+      "kind": "database",
+      "tech": "custom",
+      "custom": {
+        "name": "Project state"
+      },
+      "status": "existing",
+      "notes": "Projects, sessions, and tool calls.",
+      "provides": ["persistence"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "workspace--agent",
+      "from": "workspace",
+      "to": "agent",
+      "kind": "calls",
+      "status": "existing"
+    },
+    {
+      "id": "agent--manager",
+      "from": "agent",
+      "to": "manager",
+      "kind": "calls",
+      "status": "existing"
+    },
+    {
+      "id": "manager--sandbox",
+      "from": "manager",
+      "to": "sandbox",
+      "kind": "calls",
+      "status": "existing"
+    },
+    {
+      "id": "workspace--manager",
+      "from": "workspace",
+      "to": "manager",
+      "kind": "subscribes",
+      "via": "websocket",
+      "status": "existing"
+    },
+    {
+      "id": "agent--git",
+      "from": "agent",
+      "to": "git",
+      "kind": "writes",
+      "status": "existing"
+    },
+    {
+      "id": "workspace--git",
+      "from": "workspace",
+      "to": "git",
+      "kind": "reads",
+      "status": "existing"
+    },
+    {
+      "id": "agent--state",
+      "from": "agent",
+      "to": "state",
+      "kind": "reads-writes",
+      "status": "existing"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "in-step",
+      "text": "Editor, terminal, and preview show the same code",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "An edit reaches the sandbox within 2 seconds at p95.",
+      "pieces": ["workspace", "manager"]
+    },
+    {
+      "id": "undo",
+      "text": "A developer can go back a step",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "Opening a checkpoint shows what changed, and the project can return to it.",
+      "pieces": ["git", "workspace"]
+    },
+    {
+      "id": "isolated",
+      "text": "One project never reaches another",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "Each project runs in its own sandbox, and its secrets go only there.",
+      "pieces": ["sandbox", "manager"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "vm",
+      "subject": {
+        "pieces": ["sandbox", "manager"]
+      },
+      "question": "Where should code written by an agent run?",
+      "reason": "A temporary sandbox for each project keeps its files, secrets, and network access apart.",
+      "outcome": "adopt"
+    },
+    {
+      "id": "checkpoint",
+      "subject": {
+        "pieces": ["git"]
+      },
+      "question": "How should a change be undone?",
+      "reason": "Git already records every file, so each step of the agent becomes a checkpoint.",
+      "outcome": "adopt"
+    }
+  ],
+  "flows": []
+}

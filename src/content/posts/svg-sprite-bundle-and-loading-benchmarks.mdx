@@ -3,7 +3,6 @@ title: "SVG Sprites vs. Inline SVG in React: Performance Benchmarks"
 description: A reproducible comparison of inline React icons, external SVG sprites, and runtime SVG injection across 375 browser navigations, measuring bundle size, network payload, LCP, and icon readiness.
 date: 2026-10-27
 tags: Frontend, Performance
-project: typed-svg-sprite
 ---
 
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
@@ -12,7 +11,7 @@ Moving icons out of JavaScript and into an SVG sprite makes the bundle smaller. 
 
 In my benchmark, a shared SVG sprite reduced gzip JavaScript by 6.45% and increased the first page's total compressed payload by 1.73%. The text painted earlier, but the icons resolved later.
 
-I built [typed-svg-sprite](/projects/typed-svg-sprite) to generate a sprite and its TypeScript icon names from one catalog. Type safety solves a development problem, so I measured runtime performance separately, with two benchmarks:
+I built [typed-svg-sprite](https://github.com/andre-lmarinho/typed-svg-sprite) to generate a sprite and its TypeScript icon names from one catalog. Type safety solves a development problem, so I measured runtime performance separately, with two benchmarks:
 
 - A synthetic React dashboard comparing inline icons with scoped and full-catalog SVG sprites.
 - An isolated extraction of the icon components and SVG sprite from Cal.diy, the project that inspired the approach.

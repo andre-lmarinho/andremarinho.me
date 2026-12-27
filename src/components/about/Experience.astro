@@ -10,7 +10,7 @@ type Role = {
   title: string;
   start: string;
   end?: string;
-  tags: string[];
+  tags?: string[];
 };
 
 const experience: {
@@ -22,9 +22,9 @@ const experience: {
     company: "Independent Contractor",
     roles: [
       {
-        title: "Full Stack Engineer",
+        title: "Software Engineer",
         start: "2023-07",
-        tags: ["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL"],
+        tags: ["TypeScript", "React", "Next.js", "Node.js", "Go", "PostgreSQL"],
       },
     ],
   },
@@ -33,13 +33,18 @@ const experience: {
     logo: duonorth,
     roles: [
       {
-        title: "Full Stack Developer",
+        title: "Founder",
+        start: "2017-08",
+        end: "2023-06",
+      },
+      {
+        title: "Full-Stack Engineer",
         start: "2020-11",
         end: "2023-06",
         tags: ["WordPress", "JavaScript", "PHP", "Laravel", "Python"],
       },
       {
-        title: "Business Consultant",
+        title: "Business Intelligence Consultant",
         start: "2017-08",
         end: "2020-10",
         tags: ["Power BI", "Excel", "VBA", "Data Modeling"],
@@ -54,13 +59,13 @@ const experience: {
         title: "Logistics Supervisor",
         start: "2015-08",
         end: "2017-08",
-        tags: ["Power BI", "Excel", "Sapiens ERP"],
+        tags: ["Power BI", "SQL", "Excel", "Sapiens ERP"],
       },
       {
         title: "Finance Assistant",
         start: "2014-03",
         end: "2015-07",
-        tags: ["Excel", "SQL", "VBA"],
+        tags: ["SQL", "Excel", "VBA", "Sapiens ERP"],
       },
     ],
   },
@@ -112,12 +117,14 @@ const experience: {
             </div>
           </div>
           {isSingleRole ? (
-            <TagLine
-              tags={latestRole.tags}
-              class="mt-2 ms-10"
-              label="Tools and technologies"
-              wrap
-            />
+            latestRole.tags && (
+              <TagLine
+                tags={latestRole.tags}
+                class="mt-2 ms-10"
+                label="Tools and technologies"
+                wrap
+              />
+            )
           ) : (
             /* biome-ignore lint/a11y/noRedundantRoles: Safari needs the role when list markers are hidden. */
             <ol role="list" class="mt-2.5">
@@ -136,12 +143,14 @@ const experience: {
                         class="text-muted-foreground"
                       />
                     </div>
-                    <TagLine
-                      tags={tags}
-                      class="mt-1"
-                      label="Tools and technologies"
-                      wrap
-                    />
+                    {tags && (
+                      <TagLine
+                        tags={tags}
+                        class="mt-1"
+                        label="Tools and technologies"
+                        wrap
+                      />
+                    )}
                   </div>
                 </li>
               ))}
