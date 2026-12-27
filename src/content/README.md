@@ -32,6 +32,7 @@ projects/<slug>/
   index.mdx
   Cover.astro
   art.ts
+  architecture.json
 ```
 
 | Field            | Required | Value                                            |
@@ -41,11 +42,21 @@ projects/<slug>/
 | `seoDescription` | yes      | Longer description for metadata and text exports |
 | `category`       | no       | `case-study` (default) or `developer-tool`       |
 | `link`           | no       | Public address of the project                    |
+| `result`         | no       | Main result, with `value` and `text`             |
+| `architecture`   | no       | Link to the project map in Architecture Planner  |
 | `date`           | no       | Date used for sorting                            |
 | `tags`           | no       | Technologies and topics                          |
 
-Every project needs `Context`, `Key features` and `Decisions` sections.
-The tests check for them.
+Open with what the product does and its main result, which goes in `result` and
+appears under the title. Then say what André did and with whom, and tell the
+decisions that shaped the product under headings that name them. Leave out
+caveats and explanations the reader wouldn't ask for.
+
+### Architecture maps
+
+`projects/<slug>/architecture.json` holds the map of a project whose code is
+private or has no map of its own. It carries only what the project
+page already makes public. Architecture Planner reads it from the `main` branch.
 
 ### Covers
 
