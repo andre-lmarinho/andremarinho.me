@@ -20,7 +20,7 @@ const url = absoluteUrl(path);
 // The 404 page has no card of its own, so it shares the home card.
 const image = absoluteUrl(`${noindex ? "" : path}/opengraph-image`);
 const imageAlt = noindex ? homeTitle : pageTitle;
-const hasMarkdown = article || path === "";
+const hasMarkdown = article || path === "" || path === "/about";
 ---
 
 <title>{pageTitle}</title>

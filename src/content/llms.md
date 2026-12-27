@@ -12,7 +12,7 @@ Each project page says what the product does, what André did and with whom, and
 
 ## Profile
 
-- [About André](https://andremarinho.me/about): Professional background, engineering interests, and life outside software.
+- [About André](https://andremarinho.me/about/index.md): Professional background, roles and tools, and life outside software.
 
 ## Contact
 
