@@ -2,12 +2,15 @@
 title: LawFlow
 summary: A sales workflow for law firms, from first contact to accepted proposal.
 seoDescription: A sales workflow platform for law firms, in production with paying subscribers, that I built as the sole developer from architecture to deployment, covering leads, follow-ups, proposals, client acceptance, and billing.
+result:
+  value: "7.4s → 0.76s"
+  text: from login to the dashboard
+architecture: https://planner.andremarinho.me/#gh=andre-lmarinho/andremarinho.me&path=src/content/projects/lawflow/architecture.json
 date: 2026-06-15
 tags: Next.js, PostgreSQL, tRPC, SaaS, Multi-tenancy, Billing
 link: https://www.lawflowhub.com/
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
 import demo from "./demo.webp";
@@ -21,60 +24,27 @@ import demo from "./demo.webp";
 
 _The sales pipeline shows where each contact stands._
 
-## Context
+LawFlow takes a law firm from the first contact with a client to an accepted proposal. Firms track leads, schedule follow-ups, work out their fees, and send proposals that clients accept online without creating an account. It's live and has paying subscribers.
 
-When leads live across messages, notes, and individual follow-ups, opportunities disappear without anyone deciding to lose them. LawFlow puts that work in one flow, from intake and qualification to proposal, acceptance, and follow-up.
+## My part
 
-Firms pay a monthly subscription, so onboarding, billing, and team access belong to the product too.
+The client first hired me in 2025 for the backend, then brought me back in March 2026 to rebuild the whole product. I worked directly with them and built the current version on my own: interface, API, data model, authentication, billing, tests, and deployment.
 
-I was the sole developer of the version now in production, from the architecture and interface to the API, data model, authentication, billing, tests, and deployment.
+## Two plans instead of twelve
 
-## Key features
+The client had planned four tiers, each billed monthly, quarterly, or annually. We went through what each combination would change for a law firm, and most of the differences wouldn't have mattered to a buyer. We cut the offer to two monthly plans.
 
-- **Sales pipeline:** Drag-and-drop board that sets each client's status by stage
-- **Client records:** Legal area, lead source, urgency, owner, and interaction history
-- **Follow-ups:** Scheduled activities with in-app reminders
-- **Proposals:** Created in the app, exported to PDF, or shared by link
-- **Online acceptance:** Clients accept on a public page, without an account
-- **Fee simulator:** Fees based on costs, taxes, billable hours, and target margin
-- **Message templates:** Reusable messages for client contact
-- **Team and billing:** Invitations, owner-only settings, guided onboarding, and subscription management
+## Less waiting
 
-## Performance and testing
+Logging in used to take about 7.4 seconds to reach the dashboard, because the browser loaded the session, workspace, billing, and screen data one after another. I moved that work to the server and brought it down to about 0.76 seconds. [How I removed the login waterfall](/posts/removing-login-dashboard-waterfall)
 
-In the pipeline, I update the local cache first, so a card moves before the server responds. If the change fails, a snapshot and a refetch restore the board. In an isolated test with two sequential round trips to Supabase in São Paulo, the card moved within one frame, which removed roughly 350–700 milliseconds of waiting before visible feedback.
+The dashboard also received every accepted proposal just to add up the revenue. Now PostgreSQL does the math, and with around 1,000 proposals the payload went from 1–3 MB to under 1 KB. [Moving the aggregation to the database](/posts/postgres-dashboard-revenue-aggregation)
 
-<ArticleBenchmark
-  label="Benchmark / LawFlow · pipeline"
-  before="~350–700 ms"
-  after="one frame"
-  beforeLabel="Mutation and refetch"
-  afterLabel="Optimistic update"
-  note="Time before visible feedback · isolated test with two sequential round trips to Supabase in São Paulo · the server still validates the change"
-/>
+Cards in the pipeline used to wait 350–700 ms for the server before they moved. Now they move within one frame, and go back if the server rejects the change. [Optimistic updates in the pipeline](/posts/optimistic-kanban-updates)
 
-Going from the Log in click to a rendered dashboard took ≈7,441ms, and more than 15,000ms when the server was slow, because the browser loaded the session, workspace, billing, and screen data one after another. I moved that work to the server, and the average fell to ≈760ms, an ≈90% reduction. The [login waterfall article](/posts/removing-login-dashboard-waterfall) explains the change and the limits of the measurement.
+## Keeping each firm's data apart
 
-<ArticleBenchmark
-  label="Benchmark / LawFlow · login"
-  before="≈7,441 ms"
-  after="≈760 ms"
-  beforeLabel="Client waterfall"
-  afterLabel="Server bootstrap"
-  note="Login click to rendered dashboard · approximate averages recorded during implementation"
-/>
-
-The end-to-end suite covers the paths whose failure would affect the operation directly: authentication, pipeline, proposals, the public acceptance page, and subscription billing.
-
-## Decisions
-
-### Price on the differences firms would notice
-
-The client planned four plans, each billed monthly, quarterly, or annually. When we compared what each plan would change for a law firm, the product did not have enough real differences to justify twelve combinations. We reduced the offer to two monthly plans, so each plan stands for a difference a buyer can see.
-
-### Keep tenant boundaries explicit
-
-Every domain record carries a `workspace_id`. A protected tRPC procedure resolves the caller and workspace, a service applies the business rule, and a repository runs a query limited to that workspace and to the columns it needs.
+Every record belongs to one firm. The server works out who is asking and which firm they belong to, and each query is limited to that firm and to the columns it needs.
 
 <ArticleFigure
   label="FIG. 01"
@@ -118,18 +88,4 @@ Every domain record carries a `workspace_id`. A protected tRPC procedure resolve
 
 </ArticleFigure>
 
-### Aggregate revenue in the database
-
-The first dashboard sent every accepted proposal to Node and added up the revenue in JavaScript. I moved the acceptance date from JSON to its own column and the calculation to Postgres, so the proposal history no longer crosses the network. At around 1,000 proposals, the payload fell from 1–3 MB to under 1 KB.
-
-### Handle billing retries safely
-
-Billing webhook events are authenticated, persisted before processing, and handled idempotently so a gateway retry cannot apply the same transition twice.
-
-### Persist notification candidates in one batch
-
-Reminder calculations return candidate notifications, and one batch insert skips those that already exist. At first Postgres rejected the insert because the unique index was partial. The [upsert article](/posts/partial-index-supabase-upsert) explains the index change and why existing notifications are left alone.
-
-### Page through notification history by position
-
-Loading older read notifications continues from the timestamp and ID of the last one shown. The [pagination article](/posts/postgres-cursor-timestamp-and-id) covers timestamp ties, the extra row used to detect another page, and the limits of the available indexes.
+Each billing event is authenticated, saved before it's processed, and applied only once, even if the payment provider sends it twice. End-to-end tests cover login, the pipeline, proposals, the public acceptance page, and subscriptions.

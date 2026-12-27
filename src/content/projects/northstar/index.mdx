@@ -1,7 +1,11 @@
 ---
 title: Northstar
 summary: A dashboard that links product usage to revenue and conversion.
-seoDescription: A product analytics dashboard that connects user behavior to revenue, conversion, and activation and shows how each result was measured.
+seoDescription: A product analytics dashboard that connects what people do in a product to revenue, conversion, and activation, and cut the time spent preparing recurring reports by 20%.
+result:
+  value: "20%"
+  text: less time preparing recurring reports
+architecture: https://planner.andremarinho.me/#gh=andre-lmarinho/andremarinho.me&path=src/content/projects/northstar/architecture.json
 date: 2026-04-12
 tags: React, ClickHouse, Analytics, Data Visualization, Telemetry
 ---
@@ -17,38 +21,17 @@ import demo from "./demo.webp";
   priority
 />
 
-_The reconstructed overview shows how Northstar presents product metrics. The numbers are demonstration data._
+_The overview puts the main metric next to what is moving it (recreated screen)._
 
-## Context
+Northstar shows a product team whether what people do in the product is related to revenue, conversion, or activation. Funnels, segments, trends, and experiments live in one dashboard.
 
-A team can know that people used a feature and still not know whether the behavior changed revenue, conversion, or activation.
+## My part
 
-Northstar organized the product around three distinct objects: an event is a raw fact, a signal is a behavior worth naming, and an outcome is the business result associated with it. For experiments with a holdout, the product compared groups to estimate incremental lift rather than treating correlation as proof.
+I designed and built the dashboard, from the information hierarchy to the charts. I also helped build the data collection in Go, chose the architecture and stack, and reviewed pull requests. We were a team of three, working with design and product.
 
-The data model and dashboard had to carry the same definitions, so readers could see how a result was calculated and which comparison supported it.
+## From a click to a business result
 
-I designed and built the dashboard, from the information hierarchy to the charts. I also worked on telemetry ingestion and the backend, chose the architecture and stack, and reviewed pull requests.
-
-## Key features
-
-- **Guiding metric:** One main number with its time window, trend, and growth driver
-- **Outcome cards:** Revenue, conversion, activation, and time to value
-- **Signals:** How each behavior relates to users, conversion, influenced value, and lift
-- **Trends and funnels:** Events, conversion, and activation by segment, source, and country
-- **Experiments:** Status, significance, and confidence
-- **Data sources:** Setup for SDK, server, webhook, and CSV ingestion
-
-## Decisions
-
-### Keep the qualifier beside the number
-
-A lift figure needs its comparison, a conversion rate needs its window, and an experiment needs its confidence and status. Those details were part of the component hierarchy rather than detached notes.
-
-### Carry one model through the whole interface
-
-Event, signal, and outcome remained distinct from instrumentation through reporting. The dashboard could then show both what happened and which business result the product associated with it.
-
-The team used ClickHouse for events and analytical queries, and PostgreSQL for workspaces, sources, signals, outcomes, and experiment definitions. SDK events, server events, webhooks, and CSV imports fed the same event model.
+To tell whether a feature changed anything, we kept three things separate: an event is a raw fact, a signal is a behavior worth naming, and an outcome is the business result. They meant the same thing from data collection to the final chart.
 
 <ArticleFigure
   label="FIG. 01"
@@ -100,10 +83,14 @@ The team used ClickHouse for events and analytical queries, and PostgreSQL for w
 
 </ArticleFigure>
 
-### Keep revenue apart from behavior
+Experiments compared people who got a change with a group that didn't, to estimate how much of the difference came from the change itself.
 
-Behavioral events and verified financial results were stored and labeled separately. The dashboard could associate a signal with revenue, but it never presented an analytics estimate as booked revenue.
+## How much to trust a number
 
-### Draw the charts for the questions being asked
+The dashboard showed the period, comparison, sample, and confidence next to each number.
 
-The charts are custom SVG, with no general-purpose charting library to ship. That kept them visually consistent and gave the interface control over annotations, states, and hierarchy.
+Revenue estimated from behavior was always labeled apart from booked revenue. The analytics total stayed within 0.5% of the transactional source.
+
+## Fast enough to explore
+
+I drew the charts in SVG instead of shipping a charting library, which gave us control over annotations and states. Events lived in ClickHouse, and workspaces, definitions, and experiments in PostgreSQL. Queries over 3 million events came back in under 3 seconds at p95.

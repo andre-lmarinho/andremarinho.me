@@ -1,0 +1,54 @@
+---
+title: Architecture Planner
+category: developer-tool
+summary: A visual map for planning a system and every change to it.
+seoDescription: An open-source visual planner for agreeing on a new architecture or a change to an existing one, and turning the plan into one implementation prompt.
+date: 2026-12-26
+tags: TypeScript, JavaScript, Software Architecture, Developer Tooling, AI Agents
+link: https://planner.andremarinho.me
+---
+
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import decision from "./decision.webp";
+import map from "./map.webp";
+
+<ResponsiveImage
+  src={map}
+  alt="Architecture Planner showing Turistar’s architecture as a map of requirements, application, data and external services, with the requirements listed beside it"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+  priority
+/>
+
+_Turistar's architecture. [Open the live map](https://planner.andremarinho.me/#gh=andre-lmarinho/turistar) and click a service to see why it's there._
+
+People working on the same system often picture it a little differently. I built Architecture Planner so our team could look at the same map, settle the requirements, and decide whether a new piece is worth adding. It works for a new project and for a system that already exists, and my team uses it whenever we start something new.
+
+It's [open source](https://github.com/andre-lmarinho/planner) and runs in the browser, with no account and nothing to install.
+
+## Seeing what a choice brings with it
+
+Payments need a database, for example, and separating customers' data needs permissions by organization. Each choice on the map shows what it depends on, what already does the same job, and what it takes to keep: the settings it needs, who runs it, and what has to be maintained.
+
+<ResponsiveImage
+  src={decision}
+  alt="A decision about adding Stripe, showing what it depends on, the connections it adds, and what it costs to keep"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+/>
+
+_Deciding whether to add payments to a sample project._
+
+We can bring a piece in, leave it for later, or turn it down, and the reason stays on record.
+
+## Changing a system that already exists
+
+Open the architecture of a running system, propose a piece, or mark one for removal. The map shows which requirements and connections depend on that piece, and the plan covers only what changes.
+
+## Building for today, with an eye on what's next
+
+I usually build for what the project needs now. But when something is certain to arrive in the next 10 or 15 pull requests, and a small step today makes it easier, it's worth taking early. Those cases are easier to spot with the whole system on one map.
+
+## From the plan to the first pull request
+
+Once the requirements are met, the plan becomes a single implementation prompt, divided into pull requests in the order they depend on each other. The same plan always produces the same prompt.
+
+The architecture lives in one `architecture.json` file, versioned with the code. Any public repository that has one can be opened as a live map from a link, and the map follows the project as it changes. [Link your own project](https://github.com/andre-lmarinho/planner#readme)

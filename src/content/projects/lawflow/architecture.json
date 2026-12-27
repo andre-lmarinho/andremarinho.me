@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.4.0",
+  "project": {
+    "id": "lawflow",
+    "name": "LawFlow",
+    "description": "CRM for law firms, from the first contact with a client to an accepted proposal.",
+    "mode": "existing"
+  },
+  "strategies": {},
+  "pieces": [
+    {
+      "id": "web",
+      "kind": "app",
+      "tech": "nextjs",
+      "status": "existing",
+      "notes": "The CRM the firm uses, and the public page where a client accepts a proposal.",
+      "app": {
+        "role": "web",
+        "eco": "ts"
+      }
+    },
+    {
+      "id": "api",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "tRPC API"
+      },
+      "status": "existing",
+      "notes": "Works out who is asking and which firm they belong to before any query runs.",
+      "app": {
+        "role": "api",
+        "eco": "ts"
+      }
+    },
+    {
+      "id": "supabase",
+      "kind": "platform",
+      "tech": "supabase",
+      "status": "existing"
+    },
+    {
+      "id": "supabase-auth",
+      "kind": "auth",
+      "tech": "supabase-auth",
+      "status": "existing",
+      "partOf": "supabase"
+    },
+    {
+      "id": "postgres",
+      "kind": "database",
+      "tech": "postgres",
+      "status": "existing",
+      "partOf": "supabase"
+    },
+    {
+      "id": "billing",
+      "kind": "payments",
+      "tech": "custom",
+      "custom": {
+        "name": "Payment provider"
+      },
+      "status": "existing",
+      "notes": "Monthly subscriptions. Each event is authenticated, saved, and applied only once.",
+      "provides": ["payments"]
+    },
+    {
+      "id": "e2e",
+      "kind": "tooling",
+      "tech": "custom",
+      "custom": {
+        "name": "End-to-end tests"
+      },
+      "status": "existing",
+      "notes": "Cover login, pipeline, proposals, public acceptance, and subscriptions."
+    }
+  ],
+  "connections": [
+    {
+      "id": "web--api",
+      "from": "web",
+      "to": "api",
+      "kind": "calls",
+      "via": "trpc",
+      "status": "existing"
+    },
+    {
+      "id": "web--supabase-auth",
+      "from": "web",
+      "to": "supabase-auth",
+      "kind": "authenticates",
+      "status": "existing"
+    },
+    {
+      "id": "api--postgres",
+      "from": "api",
+      "to": "postgres",
+      "kind": "reads-writes",
+      "via": "sql",
+      "status": "existing"
+    },
+    {
+      "id": "api--billing",
+      "from": "api",
+      "to": "billing",
+      "kind": "calls",
+      "via": "http",
+      "status": "existing"
+    },
+    {
+      "id": "billing--api",
+      "from": "billing",
+      "to": "api",
+      "kind": "calls",
+      "via": "webhook",
+      "status": "existing"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "firm-data",
+      "text": "Each firm sees only its own data",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "Every query is limited to the firm of the signed-in person.",
+      "pieces": ["api", "postgres"]
+    },
+    {
+      "id": "accept",
+      "text": "Clients accept a proposal without an account",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "A client opens the public page and accepts the proposal without signing in.",
+      "pieces": ["web", "api"]
+    },
+    {
+      "id": "subscription",
+      "text": "Firms pay a monthly subscription",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "An event sent twice by the payment provider changes the subscription once.",
+      "pieces": ["billing", "api"]
+    },
+    {
+      "id": "fast-login",
+      "text": "The dashboard opens right after login",
+      "source": "free",
+      "priority": "should",
+      "acceptance": "Session, workspace, billing, and screen data are ready when the page arrives.",
+      "pieces": ["web", "api"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "server-login",
+      "subject": {
+        "pieces": ["web", "api"]
+      },
+      "question": "Where should the data for the first screen load?",
+      "reason": "Loading it on the server took login to dashboard from about 7.4 to 0.76 seconds.",
+      "outcome": "adopt",
+      "alternatives": ["Loading each part from the browser"]
+    },
+    {
+      "id": "sql-revenue",
+      "subject": {
+        "pieces": ["postgres"]
+      },
+      "question": "Where should revenue be added up?",
+      "reason": "PostgreSQL returns the total, so accepted proposals no longer travel to the application.",
+      "outcome": "adopt",
+      "alternatives": ["Adding it up in JavaScript"]
+    }
+  ],
+  "flows": []
+}

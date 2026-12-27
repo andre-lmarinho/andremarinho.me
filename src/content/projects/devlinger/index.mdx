@@ -9,35 +9,39 @@ link: https://github.com/andre-lmarinho/dev.linger
 ---
 
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import menu from "./menu.webp";
+
+<ResponsiveImage
+  src={menu}
+  alt="Dev Linger tray menu listing a Vite server and a Docker Compose stack still running in one project, each with a button to stop it"
+  sizes="(min-width: 64rem) 704px, (min-width: 48rem) 720px, calc(100vw - 48px)"
+  priority
+/>
+
+_One project with a Vite server and a database still running._
+
+Closing your editor doesn't always stop the servers it started. They keep running and hold on to their ports, and the next time you need one, you have to work out what is using it.
+
+Dev Linger sits in the Linux system tray, shows what's still running in each project, and lets you stop it from the menu. If you close an editor and leave something behind, it tells you.
 
 ```bash
 curl -fsSL https://andre-lmarinho.github.io/dev.linger/install.sh | bash
 ```
 
-## Context
+I wrote it in Go, from finding processes and containers to the menu, the notifications, and the signed Linux packages. It recognizes servers such as Next.js, Vite, Astro, and Django, and groups Docker containers by Compose project.
 
-Closing an editor does not necessarily stop the server it started. The Vite server keeps its port, and the Compose stack keeps its database. The next time I need that port, I have to work out what is still running and where it came from.
+## Never stopping the wrong process
 
-I built DevLinger to answer that from the Linux system tray. It lists the development servers and Docker containers still running, grouped by project, and stops them from the menu. When an editor closes a project and leaves services behind, it sends a notification with a button that stops them.
+Linux can give an old process's number to a new one between the moment you open the menu and the moment you click. Before stopping anything, Dev Linger checks that the number still belongs to the process it listed, using the time it started. Processes it doesn't recognize stay in their own submenu, out of reach of "Stop all".
 
-I built the Go application, from process and container discovery to the tray menu, notifications, tests, performance budgets, and signed Linux packages.
+## Noticing when an editor closes
 
-## Key features
+An editor counts as open while one of its processes is running inside the project folder. When that ends and services are still up, Dev Linger sends one notification, with a button that stops only what it listed. It works with VS Code, Cursor, Zed, Neovim, and others.
 
-- **Grouped by project:** Each project gets a submenu named after its directory, with its servers, Compose containers, and ports
-- **Stop from the menu:** Per service, per project, or everything at once, with a confirmation for the last
-- **Editor-closed notification:** Recognizes VS Code, Cursor, Zed, Neovim, and other editors, and lists what each one left running
-- **Docker containers:** Running containers, grouped by Compose project
-- **Automatic refresh:** Every ten seconds and each time the menu opens
-- **Linux packages:** A signed APT repository, plus DEB, RPM, and AppImage releases
+## Staying out of the way
 
-Recognized servers include Next.js, Vite, Astro, Django, Flask, and Uvicorn. Other listeners appear by process name in their own submenu, where bulk stops never reach them.
-
-## Decisions
-
-### Find the listener before doing more work
-
-The monitor reads Linux process and socket information from `/proc`. I index the listener inodes and defer process recognition until a matching descriptor is found. A shared socket still has to be detected even when one of its owners is not a recognized server.
+Dev Linger checks every ten seconds. I changed the scan to find open ports first and look up only the processes behind them, which cut the median scan time by 44%. CI now fails if a change makes the scan allocate more memory than its budget.
 
 <ArticleFigure
   label="FIG. 01"
@@ -76,22 +80,4 @@ The monitor reads Linux process and socket information from `/proc`. I index the
 
 </ArticleFigure>
 
-The command catalog also resolves each candidate path once per matching call instead of once for every signature. That helps with symlinked development tools and needs no cache between scans.
-
-### Never stop the wrong process
-
-A process ID can be reused between the scan and the click. Before sending `SIGTERM`, DevLinger checks that the PID still belongs to the process it listed, using its start time. It does not escalate to `SIGKILL` or signal the whole process tree. Docker entries stop through the Docker API, one container or a whole Compose project.
-
-### Tell when an editor closes a project
-
-An editor counts as open on a project while one of its processes runs inside the project directory. When that stops being true and services are still running, DevLinger notifies once, and the button stops only the services listed in that notification. Containers started by the Supabase CLI do not record their directory, so they join the one project in use with the same name.
-
-### Keep an open menu open
-
-GNOME closes an open tray menu every time the menu layout changes. Menu rows keep stable IDs between scans, and DevLinger skips the update when nothing changed. A refresh no longer closes the menu you are reading.
-
-### Measure the whole scan
-
-I compared the revision before the listener index and path resolution changes with the branch containing them. Across five alternating samples per version, the median scan time fell by **44%**. The benchmark observed 145 user processes and eight listeners, with no recognized services. It measured elapsed time for `Scan`, on one host, with Docker state and other activity left uncontrolled.
-
-Elapsed time depends on the machine, so it cannot guard against regressions in CI. The tests now run discovery and menu layout on a fixed workload and fail when allocations exceed a budget. Raising a budget requires a stated product reason.
+GNOME closes a tray menu whenever its layout changes, so Dev Linger only touches the menu when something has. It stays open while you're reading it.

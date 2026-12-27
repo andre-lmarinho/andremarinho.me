@@ -4,11 +4,11 @@
 
 His work covers interface development, APIs, data modeling, authentication, tenant isolation, payments, automated testing, deployment, and maintenance. Accessibility and performance are part of his engineering practice.
 
-His professional background includes financial planning, logistics dashboards, and business intelligence. He founded Duonorth in 2017, shifted its focus to web development in 2020, and became an independent software engineer after the company closed in June 2023.
+He currently works with a software house, alongside design and product. Before software, he worked in finance and led a logistics team of 16. In 2017 he founded Duonorth, a consulting and web development company that grew to a team of nine and served over 100 clients. He has been an independent software engineer since July 2023.
 
 He is a native Portuguese speaker and fluent in English.
 
-Project case studies document his role, key features, technical decisions, and supporting evidence, with links to public source code and technical notes where available. Some screenshots are recreations of the delivered interface, as noted in their captions. Individual contributions are distinguished from team deliveries. Reported measurements include their original context and limitations.
+Each project page says what the product does, what André did and with whom, and the decisions behind it, with links to source code, technical notes, and architecture maps where they exist.
 
 ## Profile
 

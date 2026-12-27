@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.4.0",
+  "project": {
+    "id": "northstar",
+    "name": "Northstar",
+    "description": "Product analytics that connects what people do in a product to revenue, conversion, and activation.",
+    "mode": "existing"
+  },
+  "strategies": {},
+  "pieces": [
+    {
+      "id": "dashboard",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "Dashboard (React)"
+      },
+      "status": "existing",
+      "notes": "Funnels, segments, trends, and experiments, with charts drawn in SVG.",
+      "app": {
+        "role": "web",
+        "eco": "ts"
+      }
+    },
+    {
+      "id": "collection",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "Data collection (Go)"
+      },
+      "status": "existing",
+      "notes": "Receives SDK events, server events, webhooks, and CSV imports.",
+      "app": {
+        "role": "api",
+        "eco": "go"
+      }
+    },
+    {
+      "id": "api",
+      "kind": "app",
+      "tech": "custom",
+      "custom": {
+        "name": "Analytics API"
+      },
+      "status": "existing",
+      "notes": "Answers the dashboard with the period, comparison, and sample of each number.",
+      "app": {
+        "role": "api",
+        "eco": "ts"
+      }
+    },
+    {
+      "id": "clickhouse",
+      "kind": "analytics-db",
+      "tech": "clickhouse",
+      "status": "existing",
+      "notes": "Events and analytical queries."
+    },
+    {
+      "id": "postgres",
+      "kind": "database",
+      "tech": "postgres",
+      "status": "existing",
+      "notes": "Workspaces, sources, definitions, and experiments."
+    },
+    {
+      "id": "customer",
+      "kind": "external",
+      "tech": "custom",
+      "custom": {
+        "name": "Customer product"
+      },
+      "status": "existing",
+      "notes": "Sends the events."
+    }
+  ],
+  "connections": [
+    {
+      "id": "customer--collection",
+      "from": "customer",
+      "to": "collection",
+      "kind": "calls",
+      "via": "sdk, webhook, csv",
+      "status": "existing"
+    },
+    {
+      "id": "collection--clickhouse",
+      "from": "collection",
+      "to": "clickhouse",
+      "kind": "writes",
+      "status": "existing"
+    },
+    {
+      "id": "dashboard--api",
+      "from": "dashboard",
+      "to": "api",
+      "kind": "calls",
+      "via": "http",
+      "status": "existing"
+    },
+    {
+      "id": "api--clickhouse",
+      "from": "api",
+      "to": "clickhouse",
+      "kind": "reads",
+      "via": "sql",
+      "status": "existing"
+    },
+    {
+      "id": "api--postgres",
+      "from": "api",
+      "to": "postgres",
+      "kind": "reads-writes",
+      "via": "sql",
+      "status": "existing"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "model",
+      "text": "Facts, behaviors, and results stay separate",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "Events, signals, and outcomes keep the same meaning from collection to the chart.",
+      "pieces": ["collection", "clickhouse", "postgres"]
+    },
+    {
+      "id": "trust",
+      "text": "Every number shows what is behind it",
+      "source": "free",
+      "priority": "must",
+      "acceptance": "The period, comparison, sample, and confidence appear next to the number.",
+      "pieces": ["dashboard", "api"]
+    },
+    {
+      "id": "fast",
+      "text": "Queries answer while people explore",
+      "source": "free",
+      "priority": "should",
+      "acceptance": "Queries over 3 million events finish in under 3 seconds at p95.",
+      "pieces": ["clickhouse"]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "two-stores",
+      "subject": {
+        "pieces": ["clickhouse", "postgres"]
+      },
+      "question": "Where should events and definitions live?",
+      "reason": "ClickHouse answers queries over millions of events, and PostgreSQL keeps the definitions people edit.",
+      "outcome": "adopt"
+    },
+    {
+      "id": "svg",
+      "subject": {
+        "pieces": ["dashboard"]
+      },
+      "question": "How should the charts be drawn?",
+      "reason": "Drawing them in SVG gave control over annotations and states without shipping a chart library.",
+      "outcome": "adopt",
+      "alternatives": ["A general-purpose chart library"]
+    }
+  ],
+  "flows": []
+}
