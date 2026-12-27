@@ -85,7 +85,7 @@ it("describes section pages without article metadata", async () => {
   });
   expect(head.meta("og:type")).toEqual(["profile"]);
   expect(head.meta("og:title")).toEqual(["About - André Marinho"]);
-  expect(head.link(markdown)).toBeUndefined();
+  expect(head.link(markdown)).toBe(`${siteUrl}/about/index.md`);
   expect(head.meta("article:author")).toEqual([]);
 });
 

@@ -127,6 +127,7 @@ html {
   }
 
   .prose a,
+  .page-description a,
   .text-link {
     color: var(--color-primary);
     text-decoration: underline;
@@ -141,6 +142,7 @@ html {
   }
 
   .prose a:hover,
+  .page-description a:hover,
   .text-link:hover {
     text-decoration-color: currentColor;
   }
