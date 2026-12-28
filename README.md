@@ -13,14 +13,14 @@ I wrote it from scratch. A portfolio claiming I write software should be softwar
 
 ## Selected work
 
-**[LawFlow](https://andremarinho.me/projects/lawflow)**<br>
-A sales workflow platform for law firms, in production with paying subscribers.
-
 **[Turistar](https://andremarinho.me/projects/turistar)**<br>
 An open-source trip planner with shared itineraries, maps and budgets.
 
-**[From login to dashboard in 760 ms](https://andremarinho.me/posts/removing-login-dashboard-waterfall)**<br>
-It used to take about 7.4 seconds, with most steps waiting for the one before.
+**[Architecture Planner](https://andremarinho.me/projects/architecture-planner)**<br>
+A visual map for planning a system and every change to it.
+
+**[One request instead of one per trip](https://andremarinho.me/posts/dashboard-summaries-instead-of-snapshots)**<br>
+Turistar's dashboard downloaded every itinerary just to count its activities.
 
 **[When versions and state disagree](https://andremarinho.me/posts/event-version-and-stale-snapshot)**<br>
 A snapshot had the right version number and the wrong itinerary. No transaction had failed.

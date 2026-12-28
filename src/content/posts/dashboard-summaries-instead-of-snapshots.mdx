@@ -328,4 +328,4 @@ A query-specific read model is useful when several interface elements depend on 
 
 Turistar uses the second approach and calculates the summary on request. The query still grows with the number of trips, because the map needs all of them. If that becomes slow, separate queries, pagination, or stored summaries are the next options.
 
-I did something similar in LawFlow by [moving revenue aggregation from Node.js to PostgreSQL](/posts/postgres-dashboard-revenue-aggregation).
+The same idea applies to totals: see [moving revenue aggregation from Node.js to PostgreSQL](/posts/postgres-dashboard-revenue-aggregation).

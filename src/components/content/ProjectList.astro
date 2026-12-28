@@ -10,14 +10,15 @@ type Props = {
   projects: CollectionEntry<"projects">[];
   titleAs?: "h2" | "h3";
 };
-const illustrations = import.meta.glob<AstroComponentFactory | undefined>(
+const covers = import.meta.glob<AstroComponentFactory>(
   "/src/content/projects/*/Cover.astro",
   { eager: true, import: "default" },
 );
 const { projects, titleAs = "h3" }: Props = Astro.props;
-const twoColumns =
-  projects.length > 1 &&
-  projects.every(({ data }) => data.category === "case-study");
+const twoColumns = projects.length > 1;
+const sizes = twoColumns
+  ? "(min-width: 64rem) 362px, (min-width: 40rem) 45vw, calc(100vw - 62px)"
+  : "(min-width: 51rem) 752px, calc(100vw - 62px)";
 ---
 
 <ol
@@ -25,23 +26,19 @@ const twoColumns =
 >
   {projects.map((project) => {
     const { id, data } = project;
-    const Illustration =
-      illustrations[`/src/content/projects/${id}/Cover.astro`];
+    const Cover = covers[`/src/content/projects/${id}/Cover.astro`];
     return (
       <li>
         <a
           href={contentPath(project)}
-          data-illustrated={Illustration ? "" : undefined}
           class="content-row group flex h-full flex-col gap-2 rounded-md border border-border p-1.5"
         >
-          {data.category === "case-study" && Illustration && (
-            <div
-              class="overflow-hidden rounded-md border border-border mb-1.5"
-              style={`view-transition-name:project-cover-${id}`}
-            >
-              <Illustration />
-            </div>
-          )}
+          <div
+            class="overflow-hidden rounded-md border border-border mb-1.5"
+            style={`view-transition-name:project-cover-${id}`}
+          >
+            <Cover sizes={sizes} />
+          </div>
           <div class="flex min-w-0 flex-1 flex-col px-1.5 py-1">
             <TitleArrow>
               <MorphTitle
@@ -54,7 +51,7 @@ const twoColumns =
             <p class="text-sm leading-relaxed text-muted-foreground">
               {data.summary}
             </p>
-            {data.category === "case-study" && data.tags.length > 0 && (
+            {data.tags.length > 0 && (
               <TagLine tags={data.tags} class="mt-auto pt-3" />
             )}
           </div>
@@ -63,30 +60,3 @@ const twoColumns =
     );
   })}
 </ol>
-
-<script>
-// Without hover, an illustrated cover plays while its card crosses the middle
-// of the screen and returns to rest once it leaves.
-let observer: IntersectionObserver | undefined;
-
-document.addEventListener("astro:page-load", () => {
-  observer?.disconnect();
-  if (
-    !matchMedia("(hover: none) and (prefers-reduced-motion: no-preference)")
-      .matches
-  ) {
-    return;
-  }
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        target.toggleAttribute("data-in-view", isIntersecting);
-      }
-    },
-    { rootMargin: "-45% 0px" },
-  );
-  for (const card of document.querySelectorAll("[data-illustrated]")) {
-    observer.observe(card);
-  }
-});
-</script>

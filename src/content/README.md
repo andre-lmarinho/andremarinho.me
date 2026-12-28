@@ -24,15 +24,12 @@ Add `posts/<slug>.mdx`.
 
 ## Projects
 
-Keep the case study and its cover together. Developer tools only need
-`index.mdx`.
+Keep the project page and its cover together.
 
 ```text
 projects/<slug>/
   index.mdx
   Cover.astro
-  art.ts
-  architecture.json
 ```
 
 | Field            | Required | Value                                            |
@@ -40,41 +37,20 @@ projects/<slug>/
 | `title`          | yes      | Project name                                     |
 | `summary`        | yes      | Short description for project cards              |
 | `seoDescription` | yes      | Longer description for metadata and text exports |
-| `category`       | no       | `case-study` (default) or `developer-tool`       |
 | `link`           | no       | Public address of the project                    |
-| `result`         | no       | Main result, with `value` and `text`             |
 | `architecture`   | no       | Link to the project map in Architecture Planner  |
 | `date`           | no       | Date used for sorting                            |
 | `tags`           | no       | Technologies and topics                          |
 
-Open with what the product does and its main result, which goes in `result` and
-appears under the title. Then say what André did and with whom, and tell the
-decisions that shaped the product under headings that name them. Leave out
-caveats and explanations the reader wouldn't ask for.
-
-### Architecture maps
-
-`projects/<slug>/architecture.json` holds the map of a project whose code is
-private or has no map of its own. It carries only what the project
-page already makes public. Architecture Planner reads it from the `main` branch.
+Open with what the product does and its main result. Then say what André did
+and with whom, and tell the decisions that shaped the product under headings
+that name them. Leave out caveats and explanations the reader wouldn't ask for.
 
 ### Covers
 
-Each case study has an illustrated `Cover.astro` next to `index.mdx`. Its
-geometry lives in `art.ts`, which exports two SVG renderers:
-
-- `renderCoverSvg` draws the interactive cover used by `Cover.astro`.
-- `renderOpenGraphSvg` draws the static dark version for the social preview.
-
-The Open Graph endpoint imports every `src/content/projects/*/art.ts` and calls
-`renderOpenGraphSvg`, so keep that export name. Developer tools have no cover.
-Their social preview shows only the title and summary.
-
-Draw the interactive cover with the theme tokens, make it complete at rest, and
-play it when its `.content-row` is hovered, focused by keyboard or marked
-`data-in-view` (set on touch screens as the card crosses the middle of the
-viewport). Avoid SVG ids and prefix any `@property`, since both are global to
-the page.
+`Cover.astro` fills the top of the project card. Use a 16:9 image from the
+project page with an empty `alt`, since the title sits right below it, and pass
+on the `sizes` prop it receives.
 
 ### Screenshots
 
@@ -93,12 +69,11 @@ import demo from "./demo.webp";
 _What this screen shows._
 ```
 
-### Home page order
+### Order
 
-`FEATURED_PROJECTS` in [`Projects.astro`](../components/home/Projects.astro) and
-`FEATURED_TOOLS` in [`DevTools.astro`](../components/home/DevTools.astro) choose
-and order the projects on the home page. Slugs without a matching project are
-skipped.
+`FEATURED_PROJECTS` in [`content.ts`](../lib/content.ts) chooses and orders the
+projects on the home page. They also come first at `/projects`, followed by the
+rest, newest first. Slugs without a matching project are skipped.
 
 ## Components
 

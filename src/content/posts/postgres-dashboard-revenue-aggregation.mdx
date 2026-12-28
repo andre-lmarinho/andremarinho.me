@@ -1,45 +1,33 @@
 ---
 title: "PostgreSQL vs. Application-Side Aggregation: Dashboard Performance"
-description: How moving revenue aggregation from Node.js to PostgreSQL reduced dashboard payload from 1–3 MB to under 1 KB, with SQL examples, JSONB migration, time zone handling, and tenant authorization.
+description: When to move revenue aggregation from Node.js to PostgreSQL, with SQL examples, JSONB migration, time zone handling, and tenant authorization.
 date: 2026-11-12
 tags: Backend, Performance
-project: lawflow
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleComparison from "@/components/content/ArticleComparison.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 A dashboard that shows totals does not need every record behind them. Fetching them all means PostgreSQL has to send them, and the application has to parse them, just to get a few numbers.
 
-That was the case in [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms, built with PostgreSQL, Supabase, and TypeScript. I moved revenue aggregation from Node.js into PostgreSQL and took the acceptance timestamp out of JSONB into its own column.
-
-In an isolated comparison with approximately 1,000 seeded accepted proposals, the results were:
-
-| Metric                         | Application-side aggregation | PostgreSQL aggregation |
-| ------------------------------ | ---------------------------: | ---------------------: |
-| Database-to-Node payload       |                      ~1–3 MB |                  &lt;1 KB |
-| `dashboard.get` execution time |                ~600–1,500 ms |              ~50–80 ms |
-| tRPC handler                   |                    212 lines |               10 lines |
-
-With approximately 50 proposals, the difference was negligible. The gain grew with the proposal history.
+The example here is the revenue dashboard of a multi-tenant store built with PostgreSQL, Supabase, and TypeScript. It moves the aggregation from Node.js into PostgreSQL and takes the payment timestamp out of JSONB into its own column.
 
 ## Why application-side aggregation becomes expensive
 
-The original dashboard handler selected `value` and `acceptance_data` from every accepted proposal. The second field is a JSONB document that includes the acceptance timestamp.
+Suppose the dashboard handler selects `total` and `payment_data` from every paid order. The second field is a JSONB document that includes the payment timestamp.
 
-The application extracted those timestamps, filtered the records, calculated totals, and went through the whole history again for each of six months.
+The application extracts those timestamps, filters the records, calculates totals, and goes through the history again for each month on the chart. That work grows with every order.
 
 <ArticleFigure
   label="FIG. 01"
-  meta="LAWFLOW / DATA BOUNDARY"
-  caption="The application-side path moves every accepted proposal across the network. The PostgreSQL path moves only the summary, while the database still reads the same records."
+  meta="DASHBOARD / DATA BOUNDARY"
+  caption="The application-side path moves every paid order across the network. The PostgreSQL path moves only the summary, while the database still reads the same records."
   width="full"
 >
 
 <svg width="660" viewBox="0 0 660 300" role="img" aria-labelledby="fig-revenue-boundary">
-  <title id="fig-revenue-boundary">Before, PostgreSQL reads accepted proposals, transfers the records to Node.js, which parses them, extracts acceptance dates and calculates totals. After, PostgreSQL reads the same records and calculates the aggregates, so only a summary under one kilobyte crosses to Node.js.</title>
+  <title id="fig-revenue-boundary">Before, PostgreSQL reads paid orders, transfers the records to Node.js, which parses them, extracts payment dates and calculates totals. After, PostgreSQL reads the same records and calculates the aggregates, so only the summary crosses to Node.js.</title>
   <defs>
     <marker id="fig-revenue-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-muted-foreground"/>
@@ -50,7 +38,7 @@ The application extracted those timestamps, filtered the records, calculated tot
   </defs>
   <g class="font-body" text-anchor="middle">
     <rect x="4" y="4" width="652" height="132" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-muted-foreground"/>
-    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted-foreground">Application-side aggregation · ~1–3 MB cross the network</text>
+    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted-foreground">Application-side aggregation · every record crosses the network</text>
     <g class="fill-background stroke-muted-foreground">
       <rect x="16" y="50" width="112" height="46" rx="4"/>
       <rect x="164" y="50" width="136" height="46" rx="4"/>
@@ -74,7 +62,7 @@ The application extracted those timestamps, filtered the records, calculated tot
     </g>
 
     <rect x="4" y="152" width="652" height="144" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-primary"/>
-    <text x="16" y="172" font-size="10" text-anchor="start" class="fill-primary">PostgreSQL aggregation · under 1 KB crosses the network</text>
+    <text x="16" y="172" font-size="10" text-anchor="start" class="fill-primary">PostgreSQL aggregation · only the summary crosses the network</text>
     <g class="fill-background stroke-muted-foreground">
       <rect x="16" y="196" width="200" height="46" rx="4"/>
       <rect x="236" y="196" width="188" height="46" rx="4" class="fill-primary/7 stroke-primary"/>
@@ -98,36 +86,32 @@ The application extracted those timestamps, filtered the records, calculated tot
 
 </ArticleFigure>
 
-PostgreSQL still reads the same proposals. It just no longer sends them to Node.js.
+PostgreSQL still reads the same orders. It just no longer sends them to Node.js.
 
 ## Extract frequently queried timestamps from JSONB
 
 JSONB works well for data that does not fit a fixed schema. Once a field is used to filter, order, or report, a typed column is clearer.
 
-In LawFlow, the acceptance timestamp was embedded in `acceptance_data`. Extracting it through PostgREST also introduced behavior that varied between versions.
-
-I added an `accepted_at` column and backfilled the existing records. The change has this general shape:
+Here, the payment timestamp is embedded in `payment_data`. Add a `paid_at` column and backfill the existing records:
 
 ```sql
-ALTER TABLE proposals
-ADD COLUMN accepted_at timestamptz;
+ALTER TABLE orders
+ADD COLUMN paid_at timestamptz;
 ```
 
-Reporting queries no longer need to extract and cast a JSON value, and the column can have its own index. The other acceptance fields stay in JSONB.
+Reporting queries no longer need to extract and cast a JSON value, and the column can have its own index. The other payment fields stay in JSONB.
 
 ### Account for incomplete backfills and concurrent writes
 
 A new column does not fill itself. Old records, application instances still running the previous code, and records created during the backfill can all miss the value.
 
-LawFlow's revenue function therefore reads `accepted_at` first and falls back to the value in `acceptance_data`. Before casting, it checks that the JSON string starts like a timestamp.
+During the transition, the revenue query can read `paid_at` first and fall back to the value in `payment_data`. Check the JSON string before casting it. Checking only that it starts like a timestamp is not enough, because an invalid calendar date can still pass.
 
-That check does not catch everything. An invalid calendar date can still pass it.
-
-For a similar migration, I would test:
+I would test:
 
 - Records with a populated typed timestamp.
 - Historical records that require the JSONB fallback.
-- Missing acceptance timestamps.
+- Missing payment timestamps.
 - Malformed JSON timestamp values.
 - Records written during the migration.
 
@@ -135,20 +119,20 @@ The fallback also costs time until the typed column is filled everywhere.
 
 ## Aggregate multiple revenue periods with SQL FILTER
 
-PostgreSQL's `FILTER` clause calculates several totals over the same records in one query. LawFlow's revenue calculation follows this structure:
+PostgreSQL's `FILTER` clause calculates several totals over the same records in one query:
 
 ```sql
-coalesce(sum(value) filter (
-  where date_part('year', accepted_local) = report_year
+coalesce(sum(total) filter (
+  where date_part('year', paid_local) = report_year
 ), 0) as revenue_year,
 
-coalesce(sum(value) filter (
-  where date_part('year', accepted_local) = report_year
-    and date_part('month', accepted_local) = report_month
+coalesce(sum(total) filter (
+  where date_part('year', paid_local) = report_year
+    and date_part('month', paid_local) = report_month
 ), 0) as revenue_month
 ```
 
-The function computes `accepted_local` and the reporting period before applying these expressions.
+The query computes `paid_local`, the payment time in the reporting time zone, and the reporting period before applying these expressions.
 
 Each aggregate receives only the rows that match its filter, and `COALESCE` turns an empty result into zero.
 
@@ -156,91 +140,91 @@ PostgreSQL documents this behavior in its [aggregate expression reference](https
 
 ### Build monthly revenue series in PostgreSQL
 
-This example groups accepted proposals by calendar month. It is not LawFlow's complete `dashboard_revenue` function, which also applies acceptance rules, a reporting interval, and authorization.
+This example groups paid orders by calendar month. A complete function also needs a reporting interval and authorization.
 
 ```sql
 SELECT
   date_trunc(
     'month',
-    accepted_at AT TIME ZONE 'America/Sao_Paulo'
+    paid_at AT TIME ZONE 'America/New_York'
   )::date AS month,
-  sum(value) AS revenue
-FROM proposals
+  sum(total) AS revenue
+FROM orders
 WHERE workspace_id = $1
-  AND accepted_at IS NOT NULL
+  AND paid_at IS NOT NULL
 GROUP BY 1
 ORDER BY 1;
 ```
 
-The query returns one row per populated month rather than one row per accepted proposal.
+The query returns one row per populated month rather than one row per paid order.
 
 Months without revenue do not appear. The application can fill them with zero, or SQL can generate the calendar and left join the results.
 
 ## Store an instant and report it in the business time zone
 
-A monthly total depends on the time zone that decides where the month ends. Consider a proposal accepted at:
+A monthly total depends on the time zone that decides where the month ends. Consider an order paid at:
 
 ```text
 2026-07-01 01:30:00 UTC
 ```
 
-In São Paulo, that instant corresponds to:
+In New York, that instant corresponds to:
 
 ```text
-2026-06-30 22:30:00
+2026-06-30 21:30:00
 ```
 
-A UTC report counts it in July, a São Paulo report in June. Neither is wrong: the business decides which calendar it reports on.
+A UTC report counts it in July, a New York report in June. Neither is wrong: the business decides which calendar it reports on.
 
 <ArticleComparison
   label="Same instant, two calendars"
   leftTitle="UTC report"
   left="2026-07-01 01:30 UTC falls in July."
-  rightTitle="São Paulo report"
-  right="The same instant is 2026-06-30 22:30 locally, so it falls in June."
+  rightTitle="New York report"
+  right="The same instant is 2026-06-30 21:30 locally, so it falls in June."
 />
 
-LawFlow converts acceptance timestamps to `America/Sao_Paulo` before calculating periods. PostgreSQL can express that with `AT TIME ZONE`:
+Convert payment timestamps to the business time zone before calculating periods. PostgreSQL can express that with `AT TIME ZONE`:
 
 ```sql
 SELECT
   timestamptz '2026-07-01 01:30:00+00'
-    AT TIME ZONE 'America/Sao_Paulo';
+    AT TIME ZONE 'America/New_York';
 ```
 
-The example returns June 30 at 22:30.
+The example returns June 30 at 21:30.
 
 Set the reporting time zone explicitly instead of relying on the session's default, and test month boundaries, year boundaries, and time zone transitions.
 
 ## Consider date ranges and index usage
 
-Applying a function such as `date_part()` to a timestamp is convenient, but a plain index on that column cannot serve it as a range. For a bounded report, compare the timestamp with the start and end of the period instead. June 2026 in São Paulo would be:
+Applying a function such as `date_part()` to a timestamp is convenient, but a plain index on that column cannot serve it as a range. For a bounded report, compare the timestamp with the start and end of the period instead. June 2026 in New York would be:
 
 ```sql
-WHERE accepted_at >= (
+WHERE paid_at >= (
   timestamp '2026-06-01 00:00:00'
-    AT TIME ZONE 'America/Sao_Paulo'
+    AT TIME ZONE 'America/New_York'
 )
-AND accepted_at < (
+AND paid_at < (
   timestamp '2026-07-01 00:00:00'
-    AT TIME ZONE 'America/Sao_Paulo'
+    AT TIME ZONE 'America/New_York'
 )
 ```
 
 The inclusive start and exclusive end avoid counting the same boundary instant in two adjacent periods.
 
-An index for this query could look like this. I did not add or benchmark it in LawFlow:
+An index for this query could look like this:
 
 ```sql
-CREATE INDEX proposals_workspace_accepted_at_idx
-ON proposals (workspace_id, accepted_at);
+CREATE INDEX orders_workspace_paid_at_idx
+ON orders (workspace_id, paid_at);
 ```
 
 A query that totals most of a tenant's records may still be better off with a sequential scan, and the JSONB fallback makes the index harder to use. Check with `EXPLAIN (ANALYZE, BUFFERS)`.
 
 ## Expose the aggregate through a Supabase RPC
 
-LawFlow exposes the calculation as a PostgreSQL function named `dashboard_revenue`. Each layer now has one job:
+Supabase can expose the calculation as a PostgreSQL function. Each layer then has one job:
 
 | Layer                   | Responsibility                                        |
 | ----------------------- | ----------------------------------------------------- |
@@ -250,15 +234,15 @@ LawFlow exposes the calculation as a PostgreSQL function named `dashboard_revenu
 | PostgreSQL function     | Calculate revenue aggregates                          |
 | Pure date-range library | Handle application reporting-period calculations      |
 
-The handler went from 212 lines to 10. The logic did not disappear: it moved into the database function, repository, service, and a calculation library. The date logic can now be tested without calling the tRPC handler.
+The logic does not disappear. It moves out of the handler, and the date logic can be tested without calling tRPC.
 
 Supabase's [database functions documentation](https://supabase.com/docs/guides/database/functions) describes exposing PostgreSQL functions through RPC.
 
 ## Preserve tenant authorization when aggregating in PostgreSQL
 
-Revenue totals are sensitive even without the proposals behind them.
+Revenue totals are sensitive even without the orders behind them.
 
-The LawFlow function receives a workspace ID, filters proposals by it, and runs with `SECURITY DEFINER`. Only `service_role` can execute it.
+One option is a function that receives a workspace ID, filters orders by it, runs with `SECURITY DEFINER`, and can be executed only by `service_role`.
 
 A `SECURITY DEFINER` function runs with its owner's privileges, and the service role bypasses Row-Level Security. The server must therefore confirm that the caller belongs to the workspace before calling it. An ID sent by the browser is not enough.
 
@@ -272,7 +256,7 @@ Authenticated request
   → Return aggregates for that workspace
 ```
 
-For a similar implementation, I would verify that:
+I would verify that:
 
 - Unauthorized users cannot retrieve another workspace's totals.
 - Anonymous and ordinary authenticated roles cannot execute a restricted function.
@@ -286,7 +270,7 @@ See the Supabase documentation on [database functions](https://supabase.com/docs
 
 ## PostgreSQL aggregation vs. caching in Node.js
 
-A cache would avoid repeating the calculation, but every miss would still transfer all the proposals, and it would need invalidation whenever one was accepted or changed. Moving the aggregation removed the transfer itself.
+A cache would avoid repeating the calculation, but every miss would still transfer all the orders, and it would need invalidation whenever one was paid or changed. Moving the aggregation removes the transfer itself.
 
 The approaches serve different purposes:
 
@@ -297,31 +281,14 @@ The approaches serve different purposes:
 | Cached application result    | Avoids repeated calculation on cache hits | Requires expiration or invalidation rules      |
 | Materialized summaries       | Can avoid repeated historical aggregation | Requires a refresh or update strategy          |
 
-LawFlow calculates the totals on request. A materialized view or precomputed table could help if the calculation itself became slow, but the measurements did not show that need.
+Start by calculating the totals on request. A materialized view or precomputed table can help later, if the calculation itself becomes slow.
 
 ## Measure the boundary the optimization changes
 
-I compared the two implementations in June 2026 using an isolated environment with approximately 1,000 seeded accepted proposals.
+Compare both versions with the same data, at more than one size. With a few dozen orders the difference can be negligible, and it grows with the history.
 
-<ArticleBenchmark
-  label="Benchmark / LawFlow · payload"
-  before="~1–3 MB"
-  after="&lt;1 KB"
-  beforeLabel="Application-side"
-  afterLabel="PostgreSQL"
-  note="Payload between PostgreSQL and Node.js · ~1,000 seeded accepted proposals · June 2026 · handler 212 → 10 lines"
-/>
+Record the payload between PostgreSQL and Node.js as well as the time. Timing the whole operation does not say how much came from the database, the network, or JSON parsing.
 
-<ArticleBenchmark
-  label="Benchmark / LawFlow · execution"
-  before="~600–1,500 ms"
-  after="~50–80 ms"
-  beforeLabel="Application-side"
-  afterLabel="PostgreSQL"
-  note="dashboard.get execution · ~1,000 seeded accepted proposals · June 2026 · operation-level timing, not isolated per stage"
-/>
-
-These figures come from one isolated environment, not production. The timing covers the whole operation, so I cannot say how much came from the database, the network, or JSON parsing.
 
 ## When should aggregation run in the database?
 
@@ -343,7 +310,7 @@ Revenue totals and monthly series qualify. A calculation that needs most of the 
 
 </ArticleDecision>
 
-I used a similar approach in Turistar, where [dashboard summaries replaced full itinerary snapshots](/posts/dashboard-summaries-instead-of-snapshots).
+I used this approach in [Turistar](/projects/turistar), where [dashboard summaries replaced full itinerary snapshots](/posts/dashboard-summaries-instead-of-snapshots). That post has the benchmark.
 
 ## References
 

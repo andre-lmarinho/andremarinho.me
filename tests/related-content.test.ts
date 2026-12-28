@@ -28,7 +28,6 @@ const content = vi.hoisted(() => {
       description: `About ${id}.`,
       summary: `About ${id}.`,
       seoDescription: `About the ${id} project.`,
-      category: "case-study",
       tags: [],
       ...data,
     },
@@ -56,12 +55,9 @@ vi.mock("astro:content", () => ({
     const entries = name === "posts" ? content.posts : content.projects;
     return entries.find((entry) => entry.id === id);
   },
-  getCollection: async (
-    name: string,
-    filter?: (entry: { id: string }) => boolean,
-  ) => {
+  getCollection: async (name: string) => {
     const entries = name === "posts" ? content.posts : content.projects;
-    return filter ? entries.filter(filter) : entries;
+    return entries;
   },
 }));
 

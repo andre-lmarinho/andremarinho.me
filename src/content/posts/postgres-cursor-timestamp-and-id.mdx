@@ -3,7 +3,6 @@ title: "Supabase Cursor Pagination with Duplicate Timestamps"
 description: Implement cursor pagination in Supabase with a composite timestamp and ID cursor, PostgreSQL indexes, stable ordering, and next-page detection without a total count.
 date: 2026-07-23
 tags: Backend, Performance
-project: lawflow
 ---
 
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
@@ -11,11 +10,9 @@ import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 Cursor pagination based on a timestamp alone can skip or repeat records when several rows share that timestamp. Adding a unique ID to the cursor fixes it.
 
-I ran into this while replacing offset pagination in the read-notification history of [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms. Users load older notifications instead of jumping to a page number, and each deeper offset made PostgreSQL read and discard more rows.
+The example here is a notification history. People load older notifications instead of jumping to a page number, and with an offset, each deeper page makes PostgreSQL read and discard more rows. A cursor containing `sent_at` and `id` avoids that.
 
-I replaced the offset with a cursor containing `sent_at` and `id`. In a comparison using approximately 50,000 seeded notifications, the cursor query kept the cost of the fiftieth page close to that of the first. I did not keep the execution times or query plans, so I can't put a number on the difference.
-
-I made the change ahead of growth. At the product's current volume, users would not notice the difference.
+On a small table, nobody would notice the difference. It matters as the history grows.
 
 ## Offset pagination vs. keyset pagination
 
@@ -51,13 +48,13 @@ The two terms go together: the cursor is what the client sends, and keyset pagin
 
 Notifications can share the same `sent_at` value, especially when several records are generated in one batch.
 
-Consider the following illustrative records, ordered by timestamp and ID. Integer IDs make the example easier to read; LawFlow uses UUIDs.
+Consider the following illustrative records, ordered by timestamp and ID. Integer IDs make the example easier to read. The same logic works with UUIDs.
 
 With a page size of two, the first page ends at ID `104`, with a timestamp of `14:01:00`.
 
 <ArticleFigure
   label="FIG. 01"
-  meta="LAWFLOW / CURSOR BOUNDARY"
+  meta="NOTIFICATIONS / CURSOR BOUNDARY"
   caption="A timestamp-only cursor resumes after 14:01:00 and skips the two records that share that timestamp but were not yet displayed."
 >
 
@@ -130,7 +127,7 @@ type NotificationCursor = {
 
 For descending chronological order, the next page contains records with either an older timestamp or an equal timestamp and a smaller ID.
 
-The following SQL represents the pagination condition used in LawFlow:
+The following SQL expresses that condition:
 
 ```sql
 SELECT id, sent_at, title
@@ -182,11 +179,11 @@ A matching composite B-tree index can also serve this comparison as a range.
 
 The comparison must match the sort direction: `>` for ascending order on both fields. Mixed directions and nullable columns need a different predicate.
 
-LawFlow uses the expanded condition rather than the row-comparison syntax. PostgreSQL documents the underlying behavior in its [row constructor comparison reference](https://www.postgresql.org/docs/current/functions-comparisons.html).
+The Supabase example below uses the expanded condition. PostgreSQL documents the row-comparison behavior in its [row constructor comparison reference](https://www.postgresql.org/docs/current/functions-comparisons.html).
 
 ## Implement cursor pagination with the Supabase JavaScript client
 
-The Supabase repository expresses the continuation predicate using `.or()` with a nested `and()` condition.
+With the Supabase client, the continuation predicate uses `.or()` with a nested `and()` condition.
 
 The following simplified example shows the query construction:
 
@@ -215,17 +212,17 @@ if (error) {
 }
 ```
 
-Supabase's `.or()` method accepts raw PostgREST filter syntax, so the cursor values must be validated first. LawFlow's API checks the timestamp and the UUID before they reach the repository.
+Supabase's `.or()` method accepts raw PostgREST filter syntax, so the cursor values must be validated first. Check the timestamp and the ID format before building the filter.
 
-The timestamp also stays in the format the server returned. Passing it through a JavaScript `Date` can drop the digits after milliseconds and move the cursor.
+Keep the timestamp in the format the server returned. Passing it through a JavaScript `Date` can drop the digits after milliseconds and move the cursor.
 
 ### Keep authorization independent of the cursor
 
-A cursor marks a position in a query, not permission to read it. Every page keeps its workspace, recipient, and read-status filters, and the workspace and recipient come from the authorized server context.
+A cursor marks a position in a query, not permission to read it. Every page needs its workspace, recipient, and read-status filters, and the workspace and recipient must come from the authorized server context.
 
 ## Detect the next page with LIMIT + 1
 
-The history only needs to know whether more records remain. For a page of 20, the repository requests 21 rows. If the extra row comes back, there is another page.
+The history only needs to know whether more records remain. For a page of 20, request 21 rows. If the extra row comes back, there is another page.
 
 A simplified representation of this response handling is:
 
@@ -258,17 +255,17 @@ For example:
 
 If the client used row 21 as its cursor, the next query would exclude a notification that had never been displayed.
 
-The extra row replaces a separate count request. The cost is that the interface cannot show a total, which it does not need.
+The extra row replaces a separate count request. The cost is that the interface cannot show a total.
 
 ## Choose PostgreSQL indexes that support the cursor and filters
 
-PostgreSQL still needs an index that finds the next rows efficiently. LawFlow had two relevant definitions:
+PostgreSQL still needs an index that finds the next rows efficiently. Consider two definitions that each cover part of the query:
 
 ```sql
--- Existing access path
+-- Filters, without the tie-breaker
 (workspace_id, user_id, sent_at DESC)
 
--- Added by the pagination migration
+-- Full ordering, without the filters
 (sent_at DESC, id DESC)
 ```
 
@@ -280,7 +277,7 @@ Neither covers all the filters and the full ordering, so PostgreSQL may need to 
 
 ### Evaluate a composite index for the complete query
 
-An index closer to this query could look like this. I did not add or benchmark it:
+An index closer to this query could look like this:
 
 ```sql
 CREATE INDEX notifications_read_history_idx
@@ -322,20 +319,9 @@ Fetching fields such as `title` may still require reading the table.
 
 PostgreSQL's documentation on [multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html) and [indexes and ordering](https://www.postgresql.org/docs/current/indexes-ordering.html) explains the relevant access-path behavior.
 
-## Comparing offset and cursor pagination with 50,000 notifications
+## Compare offset and cursor pagination in your own database
 
-In June 2026, I compared the first and fiftieth pages of both versions using `EXPLAIN ANALYZE` against approximately 50,000 seeded notifications.
-
-| Query strategy    | First page                          | Fiftieth page                                                                     |
-| ----------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
-| Offset pagination | No preceding page prefix to discard | Additional work to compute and discard the preceding rows                         |
-| Cursor pagination | Initial ordered query               | Continuation from the previous cursor, with observed cost close to the first page |
-
-I did not keep the execution times or the query plans, so I have no latency figure to give.
-
-### How to evaluate the query plan
-
-To compare them in your own application, run equivalent queries on the same dataset:
+Run equivalent queries on the same dataset:
 
 ```sql
 EXPLAIN (ANALYZE, BUFFERS)
@@ -367,7 +353,7 @@ The cursor is a fixed position, not a frozen copy of the data. New notifications
 
 Order by fields that do not change during normal use.
 
-LawFlow refreshes the read history from the first page when it needs a fresh view and merges loaded notifications by ID.
+When the interface needs a fresh view, reload from the first page and merge the loaded notifications by ID.
 
 ## When to use cursor pagination instead of OFFSET
 
@@ -384,7 +370,7 @@ If you use keyset pagination:
 - Use indexes that support the query's filters and ordering.
 - Evaluate concurrent changes to the underlying records.
 
-For duplicate writes in the same notification system, see [fixing Supabase upsert errors with PostgreSQL partial unique indexes](/posts/partial-index-supabase-upsert).
+For duplicate writes in a notification table, see [fixing Supabase upsert errors with PostgreSQL partial unique indexes](/posts/partial-index-supabase-upsert).
 
 ## References
 

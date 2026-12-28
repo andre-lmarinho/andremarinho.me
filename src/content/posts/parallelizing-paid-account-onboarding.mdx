@@ -1,30 +1,28 @@
 ---
 title: "Handling Partial Failures in Parallel TypeScript Operations"
-description: How to handle partial failures, in-flight promises, and compensating transactions in TypeScript. A payment onboarding case study that reduced median signup time from 5.4 to 4.4 seconds.
+description: How to handle partial failures, in-flight promises, and compensating transactions in TypeScript, using a paid signup flow as the example.
 date: 2026-11-20
 tags: Backend, Performance
-project: lawflow
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 When two operations run in parallel, the first failure is not the end of the work. A database write can fail while an external API request is still running. If cleanup starts before that request finishes, it can miss a resource created afterward.
 
-I ran into this while speeding up paid signup in LawFlow, a multi-tenant sales platform for law firms. Creating the payment customer while the local account was being set up cut the median from 5.4 to 4.4 seconds in payment-provider sandbox runs. It also created in-between states that the rollback had to handle.
+Paid signup is a good example. Creating the payment customer while the local account is being set up shortens the wait. It also creates in-between states that the rollback has to handle.
 
 ## Identify independent operations before introducing concurrency
 
-The original onboarding flow executed six operations in sequence.
+Consider a signup flow that runs six operations in sequence.
 
-Creating a payment customer required only the billing information supplied during signup. It did not depend on the local user, workspace, or membership records.
+Creating a payment customer requires only the billing information supplied during signup. It does not depend on the local user, workspace, or membership records.
 
-The billing account was the first operation that needed both the workspace and the external customer ID, so that is where the two paths have to meet.
+The billing account is the first operation that needs both the workspace and the external customer ID, so that is where the two paths have to meet.
 
 <ArticleFigure
   label="FIG. 01"
-  meta="LAWFLOW / ONBOARDING"
+  meta="SIGNUP / DEPENDENCIES"
   caption="The sequence waits for every operation in turn. Because customer creation needs only billing data, it can run beside local setup, and both branches meet at the billing account."
   width="full"
 >
@@ -99,9 +97,9 @@ The billing account was the first operation that needed both the workspace and t
 
 </ArticleFigure>
 
-I split the billing service in two: one operation creates the customer at the payment provider, and the other saves the billing account locally. Callers that did not need concurrency kept the original combined operation.
+That takes two billing operations: one creates the customer at the payment provider, and the other saves the billing account locally.
 
-The flow could then start the external request, finish the local setup, and wait for the customer ID before saving the billing account.
+The flow can then start the external request, finish the local setup, and wait for the customer ID before saving the billing account.
 
 <ArticleDecision
   title="Overlap the request, keep the dependency."
@@ -128,7 +126,7 @@ Cleanup has already run, but the external customer now exists without a local ac
 
 ## Track the external promise until it settles
 
-I start customer creation first, capture its outcome, and wait for that outcome even when the local setup fails. This simplified example leaves out the service calls and rollback details:
+Start customer creation first, capture its outcome, and wait for that outcome even when the local setup fails. This simplified example leaves out the service calls and rollback details:
 
 ```ts
 type CustomerResult =
@@ -194,7 +192,7 @@ The trade-off is on the failure path. If local setup fails quickly, the error ha
 
 A database transaction cannot roll back an HTTP request to a payment provider. External side effects need their own undo operations, commonly called compensating transactions.
 
-Customer creation and billing account persistence used to be one operation. Splitting them meant an external customer could exist before the local billing account, so the rollback had to cover that state:
+Once customer creation and billing account persistence are separate, an external customer can exist before the local billing account. The rollback has to cover that state:
 
 | State when onboarding fails                             | Compensation                                         |
 | ------------------------------------------------------- | ---------------------------------------------------- |
@@ -202,19 +200,17 @@ Customer creation and billing account persistence used to be one operation. Spli
 | External customer and billing account exist             | Use the billing-account cleanup operation            |
 | Local membership, workspace, or user exists             | Remove the local records in reverse dependency order |
 
-The local cleanup removes the membership before the workspace and the workspace before the user, respecting their foreign-key dependencies.
+The local cleanup should remove the membership before the workspace and the workspace before the user, respecting their foreign-key dependencies.
 
-The billing persistence operation also attempts to delete the newly created customer if its insert fails or if it finds an existing billing account.
+Each row in that table deserves its own test, because each one is a state the sequential flow never had.
 
-The onboarding tests covered the additional rollback states introduced by the optimization.
-
-Cleanup can fail too. The implementation catches errors from the deletion requests, and recovering from them needs additional controls.
+Cleanup can fail too, and recovering from that needs additional controls.
 
 ## Handle ambiguous failures with idempotency and reconciliation
 
 A payment provider can create a customer and the response can still time out. The application sees a failure, the provider sees a success, and without the customer ID the application may have no direct way to delete it.
 
-Two mechanisms help here. Neither is part of the change described in this post.
+Two mechanisms help here. Neither is part of the example above.
 
 **Idempotency.** If the provider supports it, a stable idempotency key ties repeated requests to the same operation, so retrying after a timeout does not create a second customer.
 
@@ -224,30 +220,14 @@ Compensating operations should also be safe to retry where the underlying API pe
 
 ## Measure the critical path, not the number of concurrent operations
 
-The gain came from overlapping independent work. No required operation was removed.
+The gain comes from overlapping independent work. No required operation is removed.
 
-| Measurement                  |     Recorded result |
-| ---------------------------- | ------------------: |
-| Sequential onboarding median |               5.4 s |
-| Concurrent onboarding median |               4.4 s |
-| Absolute reduction           |               1.0 s |
-| Relative reduction           |               18.5% |
-| Subscription creation        | Approximately 2.2 s |
+The most this can save is the shorter of the two branches. If local setup takes longer than creating the customer, the customer request stops adding to the total, and the local setup still counts in full.
 
-<ArticleBenchmark
-  label="Benchmark / LawFlow"
-  before="5.4 s"
-  after="4.4 s"
-  beforeLabel="Sequential"
-  afterLabel="Concurrent"
-  note="Median onboarding · payment-provider sandbox · 18.5% reduction · recorded runs 4.2–5.0 s with one 9 s outlier · subscription creation ~2.2 s remains on the path"
-/>
+Subscription creation stays on the path because it depends on the earlier steps. A background job could shorten the response, but the application would then need a pending state, handling for later failures, and a rule for when an account is ready.
 
-The recorded runs ranged from 4.2 to 5.0 seconds, with a 9-second outlier.
+Compare medians over several runs, and look at the outliers too. A payment provider's sandbox does not behave like production traffic.
 
-These were real requests to a payment-provider sandbox, not production traffic.
-
-Subscription creation still took a significant part of the time because it depends on the earlier steps. A background job could shorten the response, but the application would then need a pending state, handling for later failures, and a rule for when an account is ready. I kept it inside the existing flow.
 
 ## When to use this approach
 
