@@ -3,10 +3,8 @@ title: "Fixing Supabase Upsert Error 42P10 with Partial Unique Indexes"
 description: Why Supabase upsert fails with PostgreSQL partial unique indexes, how to resolve error 42P10, and when replacing a partial index is safe.
 date: 2026-10-01
 tags: Backend, Engineering
-project: lawflow
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleComparison from "@/components/content/ArticleComparison.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 
@@ -14,9 +12,7 @@ A Supabase upsert can fail even when PostgreSQL has a unique index on every colu
 
 If the index is partial, matching its columns may not be enough. PostgreSQL also needs a conflict target that fits the index's predicate, and the Supabase JavaScript upsert API accepts only columns.
 
-I ran into this in [LawFlow](/projects/lawflow), a multi-tenant sales platform for law firms, when I replaced individual notification inserts with one batched upsert.
-
-The fix turned approximately 30–60 insert statements into one and cut elapsed time by roughly 20–40% in an isolated test. The work was in finding out why the index did not match, without weakening the uniqueness rule.
+This tends to show up when individual inserts become one batched upsert. The fix has to make the index match without weakening the uniqueness rule. A notification table is the example here.
 
 ## Why Supabase upsert returns PostgreSQL error 42P10
 
@@ -34,19 +30,17 @@ Common causes include:
 - The conflict target contains a different set of columns from the unique index.
 - The matching index is partial, but the conflict target does not supply a compatible predicate.
 
-The third case caused the LawFlow failure.
+This post is about the third case.
 
-Opening the notification panel recalculated reminders from leads, proposals, and activities, which could produce notifications that already existed. A deduplication key identified each one, unique per workspace and recipient.
-
-The existing index had this shape:
+Suppose an application generates reminders and can produce one that already exists. A deduplication key identifies each notification, unique per workspace and recipient:
 
 ```sql
-CREATE UNIQUE INDEX idx_notifications_dedupe_per_user
+CREATE UNIQUE INDEX notifications_dedupe_idx
 ON notifications (workspace_id, user_id, dedupe_key)
 WHERE dedupe_key IS NOT NULL;
 ```
 
-The corresponding Supabase operation was:
+The corresponding Supabase operation is:
 
 ```ts
 const { error } = await db.from("notifications").upsert(payload, {
@@ -57,11 +51,11 @@ const { error } = await db.from("notifications").upsert(payload, {
 if (error) throw new Error(error.message);
 ```
 
-Although the columns matched, PostgreSQL could not infer the partial index from that conflict target.
+Although the columns match, PostgreSQL cannot infer the partial index from that conflict target.
 
 ## Reproduce the partial unique index problem in PostgreSQL
 
-This minimal SQL example shows the same problem without LawFlow's schema or a Supabase client.
+This minimal SQL example shows the same problem without a Supabase client.
 
 Create a temporary table with a partial unique index:
 
@@ -122,26 +116,24 @@ The Supabase [JavaScript upsert API](https://supabase.com/docs/reference/javascr
 
 A partial unique index enforces uniqueness only among rows that satisfy its predicate.
 
-Removing that predicate can change a business rule. In LawFlow it was redundant, because all three indexed columns were already `NOT NULL`:
+Removing that predicate can change a business rule. It is redundant when all three indexed columns are already `NOT NULL`:
 
 - `workspace_id`
 - `user_id`
 - `dedupe_key`
 
-Every notification already satisfied `dedupe_key IS NOT NULL`, so the partial index covered the whole table.
-
-I replaced it with a non-partial unique index:
+Every notification then satisfies `dedupe_key IS NOT NULL`, so the partial index covers the whole table. A non-partial unique index can replace it:
 
 ```sql
-CREATE UNIQUE INDEX idx_notifications_dedupe_per_user
+CREATE UNIQUE INDEX notifications_dedupe_idx
 ON notifications (workspace_id, user_id, dedupe_key);
 ```
 
-The uniqueness rule stayed the same, and PostgreSQL could now match the index from the columns alone.
+The uniqueness rule stays the same, and PostgreSQL can match the index from the columns alone.
 
 These are the definitions before and after the migration, not commands to run together.
 
-The Supabase upsert did not require another change:
+The Supabase upsert does not need another change:
 
 ```ts
 await db.from("notifications").upsert(payload, {
@@ -152,7 +144,7 @@ await db.from("notifications").upsert(payload, {
 
 ### Check nullable columns before changing the index
 
-By default, a PostgreSQL unique index treats null values as distinct, so several rows with null in an indexed column can coexist. LawFlow's `NOT NULL` constraints ruled that out.
+By default, a PostgreSQL unique index treats null values as distinct, so several rows with null in an indexed column can coexist. `NOT NULL` constraints rule that out.
 
 If your columns are nullable, decide how nulls should behave before removing the predicate. Current PostgreSQL versions also support `NULLS NOT DISTINCT`, which changes that behavior.
 
@@ -192,7 +184,7 @@ In Supabase, one option is a PostgreSQL function called through RPC. It must kee
 
 Another option is direct SQL with `ON CONFLICT DO NOTHING` and no conflict target. It ignores any uniqueness conflict, including ones unrelated to deduplication.
 
-LawFlow did not need either one. The right fix depends on the uniqueness rule, not on the error message:
+The right fix depends on the uniqueness rule, not on the error message:
 
 | Situation                                                        | Appropriate approach                                         |
 | ---------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -234,9 +226,9 @@ Together they show whether the conflict target matches an index and whether the 
 
 Supabase's `ignoreDuplicates: true` behaves like `DO NOTHING`: an existing notification is left alone.
 
-That matters because new notifications are written with `read: false`. Updating an existing row with that payload would mark a read notification as unread.
+That matters when new notifications are written with `read: false`. Updating an existing row with that payload would mark a read notification as unread.
 
-The desired behavior was:
+The desired behavior is:
 
 | Existing notification        | Result                                          |
 | ---------------------------- | ----------------------------------------------- |
@@ -246,9 +238,9 @@ The desired behavior was:
 
 ## Keep deduplication in the database
 
-Before this change, five functions calculated notifications and wrote them one by one. Duplicates raised PostgreSQL error `23505`, which the repository caught, so a normal panel opening could produce dozens of expected errors.
+When each notification is inserted on its own, every duplicate raises PostgreSQL error `23505`, and normal use fills the logs with expected errors.
 
-Those functions now only return candidate rows. The service collects them and sends one batch to the repository, which returns immediately if the batch is empty.
+With a batched upsert, the application collects the candidate rows, sends them once, and skips the call if there are none.
 
 Checking for existing keys before inserting would add reads and still leave a race between concurrent requests:
 
@@ -261,34 +253,18 @@ Request B: insert notification
 
 An in-memory set would remove duplicates inside one request, but not across processes or browser tabs. The unique index covers all of them.
 
-Database errors unrelated to duplicates still propagate.
+Database errors unrelated to duplicates should still propagate.
 
 ## Measure statement count separately from latency
 
-I measured the change in June 2026, using an isolated workspace seeded with leads, proposals, and activities.
+A batch turns one statement per notification into a single statement. Latency can improve much less than that: concurrent inserts already overlap, and PostgreSQL still checks every row against the index. Measure both.
 
-The comparison counted notification-generation write statements when opening the notification panel with unread notifications.
-
-<ArticleBenchmark
-  label="Benchmark / LawFlow"
-  before="~30–60"
-  after="1"
-  beforeLabel="Individual inserts"
-  afterLabel="One batch"
-  note="Write statements when opening the notification panel · June 2026 · duplicate-key errors (23505) ~30–60 → 0 · statement reduction ~97–98% · elapsed time ~20–40% lower"
-/>
-
-The old inserts already ran concurrently through `Promise.all`, and PostgreSQL still checks every row against the index. That is why latency improved much less than the statement count.
-
-This was an isolated test with seeded data. A smaller workspace would gain less.
 
 ## Test the conflict behavior at the database boundary
 
-The repository tests checked batch payloads, conflict options, timestamp mapping, and empty-input behavior. Service tests checked which notification candidates the calculation rules generated.
-
 A mocked repository cannot show whether PostgreSQL accepts the conflict target. That needs the real statement against the real schema.
 
-I would add integration checks for:
+I would write integration checks for:
 
 - Inserting a new notification.
 - Repeating the operation with the same deduplication key.

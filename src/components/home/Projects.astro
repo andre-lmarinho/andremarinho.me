@@ -2,8 +2,7 @@
 import { getEntry } from "astro:content";
 import ProjectList from "@/components/content/ProjectList.astro";
 import Icon from "@/components/ui/Icon.astro";
-
-const FEATURED_PROJECTS = ["lawflow", "turistar", "anvil", "northstar"];
+import { FEATURED_PROJECTS } from "@/lib/content";
 
 const projects = (
   await Promise.all(FEATURED_PROJECTS.map((id) => getEntry("projects", id)))

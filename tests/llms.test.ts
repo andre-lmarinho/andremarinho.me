@@ -34,26 +34,14 @@ const content = vi.hoisted(() => {
 });
 
 vi.mock("astro:content", () => ({
-  getEntry: async (name: string, id: string) => {
+  getCollection: async (name: string) => {
     const entries =
       name === "posts"
         ? content.posts
         : name === "components"
           ? content.components
           : content.projects;
-    return entries.find((entry) => entry.id === id);
-  },
-  getCollection: async (
-    name: string,
-    filter?: (entry: { id: string }) => boolean,
-  ) => {
-    const entries =
-      name === "posts"
-        ? content.posts
-        : name === "components"
-          ? content.components
-          : content.projects;
-    return filter ? entries.filter(filter) : entries;
+    return entries;
   },
 }));
 

@@ -1,0 +1,14 @@
+---
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import map from "./map.webp";
+
+type Props = { sizes: string };
+const { sizes } = Astro.props;
+---
+
+<ResponsiveImage
+  src={map}
+  alt=""
+  sizes={sizes}
+  class="aspect-video w-full object-cover"
+/>

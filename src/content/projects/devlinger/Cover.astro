@@ -1,0 +1,9 @@
+---
+import ResponsiveImage from "@/components/ui/ResponsiveImage.astro";
+import menu from "./menu.webp";
+
+type Props = { sizes: string };
+const { sizes } = Astro.props;
+---
+
+<ResponsiveImage src={menu} alt="" sizes={sizes} />

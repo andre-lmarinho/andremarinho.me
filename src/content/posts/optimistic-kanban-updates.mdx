@@ -1,38 +1,34 @@
 ---
 title: "Optimistic Kanban Updates with TanStack Query: Rollback and Refetch"
-description: How optimistic updates reduced Kanban drag-and-drop feedback from 350–700 ms to under 16 ms in a React app, with cache rollback, server reconciliation, and concurrent mutation limitations.
+description: How optimistic updates take the network out of Kanban drag-and-drop feedback in a React app, with cache rollback, server reconciliation, and concurrent mutation limitations.
 date: 2026-11-25
 tags: Frontend, Performance
-project: lawflow
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
 
 Moving a card between Kanban columns should feel immediate, even when saving the change requires a network request.
 
-In LawFlow, a multi-tenant sales platform for law firms, the board originally waited for a stage mutation and a subsequent refetch before displaying a dropped card in its new column. In an isolated test, visual feedback took approximately 350–700 ms.
+Take a task board that waits for a mutation and then a refetch before showing a dropped card in its new column. The card stays behind for two round trips.
 
-I replaced that sequence with an optimistic cache update using TanStack Query and tRPC. In the same type of test, the card repainted in less than 16 ms.
-
-The server still validates and saves the change. The card just no longer waits for it.
+An optimistic cache update, here with TanStack Query and tRPC, moves the card first. The server still validates and saves the change. The card just no longer waits for it.
 
 The cost is that the interface shows something the server has not confirmed yet, so failed requests, overlapping moves, and changes that need confirmation each need their own handling.
 
 ## Remove network requests from the visual feedback path
 
-The client already knew which card had moved and where. It could update the cache right away and let the server validate the change afterward.
+The client already knows which card moved and where. It can update the cache right away and let the server validate the change afterward.
 
 <ArticleFigure
   label="FIG. 01"
-  meta="LAWFLOW / FEEDBACK PATH"
-  caption="The original path waited for a mutation and a refetch before repainting. The optimistic path repaints from the cache and reconciles with the server afterward."
+  meta="KANBAN / FEEDBACK PATH"
+  caption="The first path waits for a mutation and a refetch before repainting. The optimistic path repaints from the cache and reconciles with the server afterward."
   width="full"
 >
 
 <svg width="660" viewBox="0 0 660 336" role="img" aria-labelledby="fig-optimistic-path">
-  <title id="fig-optimistic-path">The original Kanban path runs drop, mutation, response, refetch, response, cache update and repaint in sequence, taking about 350 to 700 milliseconds. The optimistic path runs drop, cancel, snapshot, cache update and repaint in under 16 milliseconds, while mutation and reconciliation continue separately.</title>
+  <title id="fig-optimistic-path">The original Kanban path runs drop, mutation, response, refetch, response, cache update and repaint in sequence, so the card waits for two round trips. The optimistic path runs drop, cache update and repaint with no round trip, while mutation and reconciliation continue separately.</title>
   <defs>
     <marker id="fig-optimistic-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0 L8 4 L0 8" fill="none" stroke-width="1.5" class="stroke-muted-foreground"/>
@@ -43,7 +39,7 @@ The client already knew which card had moved and where. It could update the cach
   </defs>
   <g class="font-body" text-anchor="middle">
     <rect x="4" y="4" width="652" height="150" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-muted-foreground"/>
-    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted-foreground">Waits for the server · ~350–700 ms</text>
+    <text x="16" y="24" font-size="10" text-anchor="start" class="fill-muted-foreground">Waits for the server</text>
     <g class="fill-background stroke-muted-foreground">
       <rect x="16" y="40" width="76" height="30" rx="3"/>
       <rect x="108" y="40" width="76" height="30" rx="3"/>
@@ -71,10 +67,10 @@ The client already knew which card had moved and where. It could update the cach
       <path d="M552 55 H568"/>
     </g>
     <path d="M16 100 H644" fill="none" class="stroke-muted-foreground"/>
-    <text x="330" y="118" font-size="9" class="font-mono fill-muted-foreground">~350–700 ms</text>
+    <text x="330" y="118" font-size="9" class="font-mono fill-muted-foreground">2 round trips</text>
 
     <rect x="4" y="172" width="652" height="154" rx="6" fill="none" stroke-dasharray="4 4" class="stroke-primary"/>
-    <text x="16" y="192" font-size="10" text-anchor="start" class="fill-primary">Optimistic update · &lt;16 ms</text>
+    <text x="16" y="192" font-size="10" text-anchor="start" class="fill-primary">Optimistic update</text>
     <g class="fill-background stroke-muted-foreground">
       <rect x="16" y="208" width="100" height="30" rx="3"/>
       <rect x="176" y="208" width="200" height="30" rx="3"/>
@@ -90,7 +86,7 @@ The client already knew which card had moved and where. It could update the cach
       <path d="M376 223 H544"/>
     </g>
     <path d="M16 252 H644" fill="none" class="stroke-muted-foreground"/>
-    <text x="330" y="268" font-size="9" class="font-mono fill-primary">&lt;16 ms</text>
+    <text x="330" y="268" font-size="9" class="font-mono fill-primary">0 round trips</text>
     <rect x="16" y="280" width="628" height="40" rx="4" stroke-dasharray="3 4" class="fill-background stroke-muted-foreground"/>
     <text x="330" y="297" font-size="9.5" class="fill-foreground">Mutation → response → rollback or refetch</text>
     <text x="330" y="312" font-size="9" class="fill-muted-foreground">Reconciliation continues after repaint</text>
@@ -99,23 +95,23 @@ The client already knew which card had moved and where. It could update the cach
 
 </ArticleFigure>
 
-I considered a spinner, but it would keep the delay in an interaction that rarely failed.
+A spinner would explain the delay, but it would keep it in an interaction that rarely fails.
 
 ## Implement optimistic cache updates with TanStack Query
 
-This excerpt keeps the essential operations of the implementation, with names simplified:
+This example shows the essential operations:
 
 ```ts
-onMutate: async ({ clientId, newStage }) => {
-  await utils.leads.cancel();
+onMutate: async ({ taskId, newStage }) => {
+  await utils.tasks.cancel();
 
-  const snapshot = utils.leads.getData();
+  const snapshot = utils.tasks.getData();
 
-  utils.leads.setData(undefined, (previous) =>
-    previous?.map((client) =>
-      client.id === clientId
-        ? { ...client, stage: newStage }
-        : client,
+  utils.tasks.setData(undefined, (previous) =>
+    previous?.map((task) =>
+      task.id === taskId
+        ? { ...task, stage: newStage }
+        : task,
     ),
   );
 
@@ -124,12 +120,12 @@ onMutate: async ({ clientId, newStage }) => {
 
 onError: (_error, _variables, context) => {
   if (context?.snapshot) {
-    utils.leads.setData(undefined, context.snapshot);
+    utils.tasks.setData(undefined, context.snapshot);
   }
 },
 
 onSettled: () => {
-  void utils.leads.invalidate();
+  void utils.tasks.invalidate();
 },
 ```
 
@@ -173,11 +169,11 @@ If the server has already saved B, the next refetch brings it back. If B is stil
 
 The refetch has an ordering problem too. When one mutation finishes, its refetch can return while another is still pending and erase that second move. Canceling queries when a mutation starts does not stop refetches that begin later.
 
-These are known limits of this strategy. I did not test LawFlow with overlapping mutations.
+These are known limits of this strategy.
 
 ### Alternatives to whole-list rollback
 
-There are several ways to handle concurrent optimistic changes. I have not implemented these in LawFlow:
+There are several ways to handle concurrent optimistic changes:
 
 | Strategy               | Benefit                                                | Limitation                                          |
 | ---------------------- | ------------------------------------------------------ | --------------------------------------------------- |
@@ -196,51 +192,37 @@ The right choice depends on whether concurrent changes touch different cards, th
 
 A stage change can also need confirmation. The interface has already shown the move, but the server is waiting for the user to decide.
 
-In LawFlow, the confirmation branch reads the cache after the optimistic update and writes that same value back before opening the dialog. That does not restore the snapshot taken in `onMutate`.
-
-The refetch may correct the board afterward, but canceling the dialog does not guarantee that the card goes back immediately.
+It is easy to get this wrong. If the confirmation step reads the cache after the optimistic update, it reads the new stage, not the one saved in `onMutate`. Canceling the dialog then leaves the card in the wrong column until a refetch corrects it.
 
 Confirmation needs its own state that separates the requested stage, the last confirmed stage, and the user's decision.
 
 ## Reconcile server state without hiding failures
 
-Every card move still triggers a refetch of the list. On larger pipelines that cost remains, even though the interface responds immediately.
+In this example, every card move still triggers a refetch of the list. On larger boards that cost remains, even though the interface responds immediately.
 
 Updating the cache from the mutation response would avoid the refetch, if the response contained enough data to update the affected records correctly.
 
 Invalidating a query in one tab does not update other tabs or clients. They need their own refetch or synchronization.
 
-There is also a gap in the interface: when a move is rejected, the card returns to its original column without a message. The user sees the correction but may not know why, or whether to try again.
+The rollback also needs a message. If a rejected card just returns to its original column, the user sees the correction but may not know why, or whether to try again.
 
 ## Measuring Kanban interaction latency
 
-I measured the change in June 2026 in an isolated environment, counting frames between dropping a card and its repaint in the destination column.
+Measure the time between dropping a card and its repaint in the destination column. What changes is the work on that path:
 
-| Metric                                     |      Before |    After |
+| Step                                       |      Before |    After |
 | ------------------------------------------ | ----------: | -------: |
-| Drop-to-repaint time                       | ~350–700 ms |   &lt;16 ms |
 | Network round trips before visual feedback |           2 |        0 |
 | Mutation request                           |    Required | Required |
 | Reconciliation refetch                     |    Required | Required |
 
-<ArticleBenchmark
-  label="Benchmark / LawFlow"
-  before="~350–700 ms"
-  after="&lt;16 ms"
-  beforeLabel="Mutation + refetch"
-  afterLabel="Optimistic update"
-  note="Drop-to-repaint, isolated test · two round trips before feedback → none · mutation and reconciliation refetch still required · June 2026"
-/>
-
-The original scenario assumed two sequential round trips to a Supabase instance in São Paulo.
-
-The test measured how fast the board responds, not how fast the change is saved. Other browsers, devices, or board sizes may give different results.
+This is how fast the board responds, not how fast the change is saved. Test with a slow connection, because a local server hides the difference.
 
 ## Regression testing optimistic Kanban interactions
 
 A performance test can show that a card moves immediately, but not that the board stays correct when requests fail or finish out of order.
 
-These are the tests I would still add:
+These are the tests I would write:
 
 | Scenario                            | Expected behavior                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------------- |

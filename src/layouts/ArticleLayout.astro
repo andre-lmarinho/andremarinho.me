@@ -28,7 +28,6 @@ const { Content } = await render(entry);
 const link = entry.collection === "projects" ? entry.data.link : undefined;
 const architecture =
   entry.collection === "projects" ? entry.data.architecture : undefined;
-const result = entry.collection === "projects" ? entry.data.result : undefined;
 ---
 
 <BaseLayout
@@ -51,15 +50,6 @@ const result = entry.collection === "projects" ? entry.data.result : undefined;
         id={`${collection}-${id}`}
         class="page-heading text-3xl leading-tight sm:text-4xl"
       />
-
-      {result && (
-        <p class="flex flex-col gap-x-4 gap-y-1 text-lg leading-snug text-balance sm:flex-row sm:items-baseline sm:text-xl">
-          <strong class="shrink-0 text-4xl leading-none font-semibold tracking-tight text-primary sm:text-5xl">
-            {result.value}
-          </strong>{" "}
-          {result.text}
-        </p>
-      )}
 
       {(data.tags.length > 0 || link || architecture) && (
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">

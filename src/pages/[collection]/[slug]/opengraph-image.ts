@@ -3,11 +3,6 @@ import { createOpenGraphImage } from "@/lib/opengraph";
 
 type Card = Parameters<typeof createOpenGraphImage>[0];
 
-const illustrations = import.meta.glob<{ renderOpenGraphSvg: () => string }>(
-  "/src/content/projects/*/art.ts",
-  { eager: true },
-);
-
 function contentCard(entry: ContentEntry): Card {
   const { title } = entry.data;
   const path = contentPath(entry);
@@ -21,10 +16,6 @@ function contentCard(entry: ContentEntry): Card {
         title,
         path,
         description: entry.data.summary,
-        illustration:
-          illustrations[
-            `/src/content/projects/${entry.id}/art.ts`
-          ]?.renderOpenGraphSvg(),
       };
   }
 }

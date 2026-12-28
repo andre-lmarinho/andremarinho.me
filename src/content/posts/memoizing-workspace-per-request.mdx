@@ -1,12 +1,10 @@
 ---
 title: "Avoiding Duplicate Authorization Queries in tRPC Batches"
-description: How request-scoped promise memoization reduced duplicate database queries in tRPC batch requests while preserving multi-tenant authorization boundaries.
+description: How request-scoped promise memoization removes duplicate database queries from tRPC batch requests while preserving multi-tenant authorization boundaries.
 date: 2026-12-09
 tags: Backend, Performance
-project: lawflow
 ---
 
-import ArticleBenchmark from "@/components/content/ArticleBenchmark.astro";
 import ArticleComparison from "@/components/content/ArticleComparison.astro";
 import ArticleDecision from "@/components/content/ArticleDecision.astro";
 import ArticleFigure from "@/components/content/ArticleFigure.astro";
@@ -14,11 +12,11 @@ import ArticleSource from "@/components/content/ArticleSource.astro";
 
 Batching several tRPC procedures into one HTTP request saves network requests. It does not stop each procedure from running the same database query.
 
-In LawFlow, a multi-tenant sales platform for law firms, each protected procedure looked up the user's workspace on its own, so one batched request could run the same membership query four to six times.
+Take a multi-tenant application where each protected procedure looks up the user's workspace on its own. A batch of three procedures runs the same membership query three times.
 
-I reduced that to one lookup per successful batch by keeping the pending promise in the request context. In an isolated test, that meant approximately 80% fewer membership queries.
+Keeping the pending promise in the request context reduces that to one lookup per successful batch. The code in this post is a small, self-contained example with tests.
 
-The procedures already ran concurrently, so the measured gain is less database work, not a faster response. Nothing is cached between HTTP requests.
+Procedures in a batch can already run concurrently, so the gain is less database work, not necessarily a faster response. Nothing is cached between HTTP requests.
 
 ## Why tRPC batching does not deduplicate database queries
 
@@ -35,7 +33,7 @@ The resulting lifecycle is:
 
 <ArticleFigure
   label="FIG. 01"
-  meta="LAWFLOW / REQUEST LIFECYCLE"
+  meta="TRPC / REQUEST LIFECYCLE"
   caption="Each HTTP request owns an independent workspace promise. Procedures reuse the lookup only within that request."
   width="full"
 >
@@ -132,7 +130,7 @@ Caching the promise closes that window, because there is something to await from
 
 <ArticleFigure
   label="FIG. 02"
-  meta="LAWFLOW / REQUESTS"
+  meta="TRPC / SHARED PROMISE"
   caption="Concurrent procedures await one shared promise, so the batch performs a single membership query."
 >
 
@@ -162,7 +160,7 @@ Caching the promise closes that window, because there is something to await from
     <text x="194" y="240" font-size="10" text-anchor="start" class="fill-primary">×1</text>
     <rect x="73" y="252" width="210" height="50" rx="5" class="fill-background stroke-muted-foreground"/>
     <text x="178" y="274" class="fill-foreground">Membership query</text>
-    <text x="178" y="290" font-size="10.5" class="font-mono fill-muted-foreground">workspace_members</text>
+    <text x="178" y="290" font-size="10.5" class="font-mono fill-muted-foreground">memberships</text>
     <path d="M73 277 H30 V33 H84" fill="none" stroke-dasharray="3 4" marker-end="url(#fig-shared-arrow)" class="stroke-muted-foreground"/>
     <text x="24" y="170" font-size="10" transform="rotate(-90 24 170)" class="fill-muted-foreground">shared result</text>
   </g>
@@ -180,7 +178,7 @@ The promise represents both the pending operation and its eventual result, so co
 
 ## Implement request-scoped promise memoization
 
-LawFlow creates one workspace context per HTTP request. This simplified example shows where the cached promise lives and for how long:
+Create one workspace context per HTTP request. This example shows where the cached promise lives and for how long:
 
 ```ts
 export function createWorkspaceContext(
@@ -231,11 +229,11 @@ A protected procedure can then use the workspace context:
 const list = protectedProcedure.query(async ({ ctx }) => {
   const workspaceId = await ctx.workspace.getId();
 
-  return listLeads(workspaceId);
+  return listProjects(workspaceId);
 });
 ```
 
-In LawFlow, authentication runs after the context is created, so the resolver reads the user ID only when `getId()` runs. Procedures that do not need a workspace never trigger the query.
+The resolver runs only when a procedure calls `getId()`. Procedures that do not need a workspace never trigger the query.
 
 The resulting lifecycle is:
 
@@ -261,7 +259,7 @@ HTTP request B
 
 Workspace membership decides which tenant data a user can see, and it can change when someone is invited or removed. A cache shared across requests would need a policy for those changes.
 
-I considered three approaches:
+There are three approaches to compare:
 
 | Approach                              | Benefit                                     | Limitation                                                |
 | ------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
@@ -269,11 +267,11 @@ I considered three approaches:
 | Cache across requests with a TTL      | Can reduce queries across multiple requests | Requires identity-aware cache keys and invalidation rules |
 | Memoize within the request            | Deduplicates concurrent lookups             | Does not reuse results across requests                    |
 
-I chose request-scoped memoization because it removes the duplicates without keeping authorization data longer than one request. The next request looks the membership up again.
+Request-scoped memoization removes the duplicates without keeping authorization data longer than one request. The next request looks the membership up again.
 
 A membership change during a request does not affect a result that request has already read.
 
-The cache does not replace authorization either. A workspace ID sent by the client only says which workspace was requested, and LawFlow never falls back to it when authentication, membership, or data access fails.
+The cache does not replace authorization either. A workspace ID sent by the client only says which workspace was requested. The server should never fall back to it when authentication, membership, or data access fails.
 
 If one request can resolve several users or workspaces, the cache needs a key that covers every input that can change the result.
 
@@ -287,7 +285,7 @@ DataLoader also removes repeated lookups within a request, but it fits a differe
 | DataLoader                         | Consumers request multiple entities by key, with opportunities for batching and deduplication |
 | Eager context resolution           | Nearly every request requires the same data before procedure execution                        |
 
-LawFlow has one workspace per request and no group of IDs to batch, so a memoized promise is enough.
+With one workspace per request and no group of IDs to batch, a memoized promise is enough.
 
 Resolving the workspace when the context is created would also avoid repeats, but it would run the query even when no procedure needs it.
 
@@ -363,22 +361,12 @@ They do not show that the application creates the context at the right place. Th
 
 ## Measure database work separately from response latency
 
-I measured the original change in June 2026 in an isolated environment, counting queries against the `workspace_members` table for batched HTTP requests.
-
-<ArticleBenchmark
-  label="Benchmark / LawFlow"
-  before="~4–6"
-  after="1"
-  note="Membership queries per tested batch · ~75–83% fewer queries · duplicate lookups ~3–5 → 0 · no cache shared across HTTP requests · isolated environment, June 2026"
-/>
+Count the queries against the membership table for each batched HTTP request, before and after the change. The first test above shows the expected result: three concurrent callers, one lookup.
 
 The saving depends on the batch: four procedures avoid three repeated queries, six avoid five, and a single one has nothing to remove.
 
-Because the procedures already ran concurrently, going from five queries to one does not make the request five times faster. The test counted queries only.
+If the procedures already run concurrently, going from five queries to one does not make the request five times faster. Measure latency on its own.
 
-## Keep the optimization independent of application bootstrap
-
-I first shipped this with a larger server-side bootstrap change, and it was reverted with it. I brought the memoization back on its own because it solved a separate problem.
 
 ## When request-scoped promise memoization is useful
 

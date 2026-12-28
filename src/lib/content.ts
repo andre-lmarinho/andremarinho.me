@@ -12,6 +12,8 @@ export function contentDescription(entry: ContentEntry) {
     : entry.data.description;
 }
 
+export const FEATURED_PROJECTS = ["turistar", "devlinger"];
+
 export async function getPosts() {
   const entries = await getCollection("posts");
   return entries.sort((a, b) =>

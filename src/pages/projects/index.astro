@@ -1,20 +1,18 @@
 ---
 import ProjectList from "@/components/content/ProjectList.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getProjects } from "@/lib/content";
+import { FEATURED_PROJECTS, getProjects } from "@/lib/content";
 
 const projects = await getProjects();
-const caseStudies = projects.filter(
-  ({ data }) => data.category === "case-study",
+const featured = FEATURED_PROJECTS.flatMap(
+  (id) => projects.find((project) => project.id === id) ?? [],
 );
-const developerTools = projects.filter(
-  ({ data }) => data.category === "developer-tool",
-);
+const others = projects.filter(({ id }) => !FEATURED_PROJECTS.includes(id));
 ---
 
 <BaseLayout
   title="Projects"
-  description="Case studies of products and open-source tools I've worked on, including a sales workflow platform for law firms, a shared trip planner, and an email agent that asks before it sends."
+  description="Products and open-source tools I've built, including a shared trip planner, a visual map for software architecture, and a Linux app that finds forgotten dev servers."
 >
   <div class="page-container">
     <h1 class="page-heading">Projects</h1>
@@ -23,16 +21,8 @@ const developerTools = projects.filter(
       and the decisions behind them.
     </p>
 
-    <section class="mt-8" aria-labelledby="case-studies">
-      <h2 id="case-studies" class="sr-only">Case studies</h2>
-      <ProjectList projects={caseStudies} />
-    </section>
-
-    <section class="mt-16" aria-labelledby="developer-tools-heading">
-      <h2 id="developer-tools-heading" class="section-heading">
-        Developer tools
-      </h2>
-      <ProjectList projects={developerTools} />
-    </section>
+    <div class="mt-8">
+      <ProjectList projects={[...featured, ...others]} titleAs="h2" />
+    </div>
   </div>
 </BaseLayout>
